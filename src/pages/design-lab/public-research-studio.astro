@@ -4,7 +4,10 @@ import Nav from "../../components/Nav.astro";
 import Footer from "../../components/Footer.astro";
 import DesignLabBanner from "../../components/design-lab/DesignLabBanner.astro";
 import { getCollection, getEntry } from "astro:content";
+import { Picture } from "astro:assets";
 import { formatDate, readingTime } from "../../lib/format";
+import heroPixels from "../../assets/hero/pixels-depth-lidar-spatial-decision.png";
+import heroRobotics from "../../assets/hero/robotics-vision-pipeline-in-action.png";
 
 const ipt = await getEntry("projects", "ipt-infrastructure-perception-tracking-and-event-analytics");
 const liftdepth = await getEntry("projects", "liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk");
@@ -31,9 +34,12 @@ const socials = configEntry?.data.socials ?? [];
     or results were invented — but the phrasing is new.
   - Research-direction paragraph and closing personal statement.
 
-  All imagery is real system output already in public/images/projects/.
-  The hero, quad-crop, and pipeline strip are CSS crops/arrangements of
-  those files — no pixels were edited, nothing was generated.
+  Imagery policy: the ONLY generated/editorial visuals on this page are
+  the two hero illustrations in src/assets/hero/ — and their captions say
+  so explicitly ("editorial visualization" / "concept illustration").
+  Every project section below uses real system output already in
+  public/images/projects/, CSS-cropped/arranged only — no pixels edited,
+  no project evidence replaced with artwork.
 -->
 <Base title="Design Lab · Public Research Studio" noindex>
   <DesignLabBanner active="/design-lab/public-research-studio" />
@@ -42,29 +48,49 @@ const socials = configEntry?.data.socials ?? [];
   <main class="flex-1" style="--prs-accent:#4338ca; --prs-accent-bright:#8b83f0; --prs-rust:#c05a32;">
 
     <!-- ══════════ 1 · Immersive technical hero (always dark) ══════════ -->
-    <section class="relative overflow-hidden bg-[#131217] text-[#ece9e3]">
-      <!-- BEV image as the world: anchored right, blended into graphite so
-           it reads as an environment, not a pasted screenshot.
-           object-position is deliberate art direction: it crops away the
-           tool's burned-in header banner ("BEV Tracking View" / the yellow
-           risk title bar at the top of the source PNG) and centers the
-           tracked vehicles + LiDAR ridge structure instead. -->
-      <div class="absolute inset-y-0 right-0 w-full lg:w-[58%] overflow-hidden" aria-hidden="true">
-        <!-- The img box is 135% of the container height and bottom-anchored:
-             the top ~26% of the source (where the tool's banner text lives)
-             is clipped off entirely rather than merely dimmed. -->
-        <img
-          src="/images/projects/bev-image-mqwlhfj0.png"
-          alt=""
-          class="absolute bottom-0 right-0 w-full h-[135%] object-cover opacity-25 lg:opacity-95"
-          style="object-position: 72% 30%;"
+    <!-- Two editorial illustrations alternate as one slow crossfading
+         environment: (1) pixels -> depth -> LiDAR -> spatial decision,
+         (2) that spatial understanding supporting robotic action.
+         These are the only generated visuals on the page; their captions
+         label them as editorial/conceptual, never as system output. -->
+    <section id="hero" class="relative overflow-hidden bg-[#131217] text-[#ece9e3]">
+      <div class="absolute inset-y-0 right-0 w-full lg:w-[58%] overflow-hidden">
+        <!-- Slide 1: default-visible, also the no-JS static fallback. -->
+        <Picture
+          src={heroPixels}
+          alt="Conceptual progression from camera pixels through depth and point-cloud geometry into a spatial scene."
+          formats={["avif", "webp"]}
+          fallbackFormat="jpg"
+          widths={[640, 960, 1280, 1672]}
+          sizes="(min-width: 1024px) 58vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          pictureAttributes={{ class: "hero-slide is-active absolute inset-0", "data-hero-slide": "0" }}
+          class="w-full h-full object-cover opacity-60 lg:opacity-95 hero-crop-1"
         />
-        <div class="absolute inset-0 bg-gradient-to-r from-[#131217] via-[#131217]/75 to-transparent lg:via-35%"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#131217] via-transparent to-[#131217]/45"></div>
+        <!-- Slide 2: hidden until crossfade; must not block first paint.
+             It sits in-viewport so the browser fetches it right after
+             render; JS additionally waits for its load event before
+             starting autoplay, so the first fade can't reveal a blank. -->
+        <Picture
+          src={heroRobotics}
+          alt="Conceptual robotics perception pipeline connecting visual sensing, three-dimensional geometry, and manipulator action."
+          formats={["avif", "webp"]}
+          fallbackFormat="jpg"
+          widths={[640, 960, 1280, 1672]}
+          sizes="(min-width: 1024px) 58vw, 100vw"
+          loading="lazy"
+          decoding="async"
+          pictureAttributes={{ class: "hero-slide absolute inset-0", "data-hero-slide": "1" }}
+          class="w-full h-full object-cover opacity-60 lg:opacity-95 hero-crop-2"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-[#131217] via-[#131217]/75 to-transparent lg:via-35% pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#131217] via-transparent to-[#131217]/45 pointer-events-none"></div>
       </div>
 
-      <div class="relative max-w-6xl mx-auto px-6 pt-24 pb-16 lg:pt-36 lg:pb-24 lg:min-h-[600px] flex flex-col justify-center">
-        <div class="max-w-xl">
+      <div class="relative max-w-6xl mx-auto px-6 pt-24 pb-16 lg:pt-36 lg:pb-24 lg:min-h-[600px] flex flex-col justify-center pointer-events-none">
+        <div class="max-w-xl pointer-events-auto">
           <p class="font-mono text-xs text-[#8b8578] mb-6">Hitesh Kumar &middot; perception / geometry / robotics</p>
           <h1 class="font-serif text-4xl sm:text-5xl font-semibold leading-[1.12] mb-6">
             I build perception systems that turn pixels and points into
@@ -83,20 +109,28 @@ const socials = configEntry?.data.socials ?? [];
             </a>
           </div>
         </div>
-
-        <!-- world-frame axis glyph: one restrained, domain-true mark -->
-        <div class="hidden lg:flex absolute bottom-8 right-10 items-end gap-3" aria-hidden="true">
-          <svg width="54" height="54" viewBox="0 0 54 54" fill="none">
-            <path d="M8 46 L8 10 M8 46 L44 46" stroke="#8b8578" stroke-width="1.2"/>
-            <path d="M8 10 l-3.5 6 h7 Z M44 46 l-6 -3.5 v7 Z" fill="#8b8578"/>
-          </svg>
-          <span class="font-mono text-[10px] text-[#8b8578] leading-tight pb-1">world<br/>frame</span>
-        </div>
       </div>
 
-      <p class="relative max-w-6xl mx-auto px-6 pb-5 font-mono text-[11px] text-[#8b8578]">
-        fig. 01 &mdash; LiDAR bird's-eye view: tracked road users and crossing-risk groups &middot; IPT, real system output
-      </p>
+      <div class="relative max-w-6xl mx-auto px-6 pb-4 flex items-end justify-between gap-6">
+        <div class="min-w-0">
+          <p data-hero-caption="0" class="font-mono text-[11px] text-[#8b8578]">
+            fig. 01a &mdash; editorial visualization &middot; pixels, depth and point geometry becoming a spatial representation
+          </p>
+          <p data-hero-caption="1" class="font-mono text-[11px] text-[#8b8578]" hidden>
+            fig. 01b &mdash; concept illustration &middot; visual and geometric understanding progressing toward robotic action
+          </p>
+        </div>
+        <!-- Manual controls: revealed by JS (inert dots would mislead
+             no-JS visitors). Small visual marks, ~40px hit targets. -->
+        <div data-hero-controls class="hidden shrink-0 gap-0.5 -mr-3 -mb-2.5" role="group" aria-label="Hero visual selection">
+          <button type="button" data-hero-goto="0" aria-pressed="true" aria-label="Show visual 1: pixels, depth and point geometry" class="p-3 group cursor-pointer">
+            <span class="hero-dot block w-2 h-2 rounded-full border border-[#8b8578] group-aria-pressed:bg-[#ece9e3] group-aria-pressed:border-[#ece9e3] transition-colors"></span>
+          </button>
+          <button type="button" data-hero-goto="1" aria-pressed="false" aria-label="Show visual 2: perception progressing toward robotic action" class="p-3 group cursor-pointer">
+            <span class="hero-dot block w-2 h-2 rounded-full border border-[#8b8578] group-aria-pressed:bg-[#ece9e3] group-aria-pressed:border-[#ece9e3] transition-colors"></span>
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- ══════════ 2 · Transition statement ══════════ -->
@@ -374,3 +408,111 @@ const socials = configEntry?.data.socials ?? [];
 
   <Footer />
 </Base>
+
+<style is:global>
+  /* Hero crossfade: opacity-only, no slide/zoom/pan. The global
+     prefers-reduced-motion kill-switch (global.css) collapses this
+     transition to ~0ms, so manual switching stays available with a
+     near-instant change. */
+  .hero-slide {
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+  .hero-slide.is-active {
+    opacity: 1;
+  }
+
+  /* Per-image art direction. Image 1 has a near-black ground and reads
+     left-to-right (camera -> planes -> LiDAR world), so the crop favors
+     the plane sequence. Image 2's left third is light beige (would sit
+     badly behind the headline and fight the graphite blend), so its crop
+     pushes hard right toward the mug + gripper focal point. */
+  .hero-crop-1 { object-position: 62% 45%; }
+  .hero-crop-2 { object-position: 84% 50%; }
+  @media (max-width: 1023px) {
+    .hero-crop-1 { object-position: 42% 45%; }
+    .hero-crop-2 { object-position: 74% 50%; }
+  }
+</style>
+
+<script>
+  const hero = document.getElementById("hero");
+  const slides = Array.from(document.querySelectorAll<HTMLElement>("[data-hero-slide]"));
+  const captions = Array.from(document.querySelectorAll<HTMLElement>("[data-hero-caption]"));
+  const controls = document.querySelector<HTMLElement>("[data-hero-controls]");
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-hero-goto]"));
+
+  if (hero && slides.length === 2 && controls) {
+    const HOLD = 8000; // hold per image (spec: 7-9s); fade is 1.5s in CSS
+    const MANUAL_HOLD = 12000; // longer hold after an explicit choice
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let current = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let hovered = false;
+    let focused = false;
+    let img2ready = false;
+
+    // JS is available -> reveal the manual controls (kept hidden by
+    // default so no-JS visitors don't see inert buttons).
+    controls.classList.remove("hidden");
+    controls.classList.add("flex");
+
+    function show(i: number) {
+      current = i;
+      slides.forEach((s, idx) => s.classList.toggle("is-active", idx === i));
+      captions.forEach((c, idx) => (c.hidden = idx !== i));
+      buttons.forEach((b, idx) => b.setAttribute("aria-pressed", String(idx === i)));
+    }
+
+    function canAuto() {
+      return img2ready && !reduced.matches && !hovered && !focused;
+    }
+
+    function stop() {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+
+    function schedule(delay: number) {
+      stop();
+      if (!canAuto()) return;
+      timer = setTimeout(() => {
+        show(1 - current);
+        schedule(HOLD);
+      }, delay);
+    }
+
+    // Never fade before image 2 has actually loaded — avoids revealing
+    // an empty frame on the first transition.
+    const img2 = slides[1].querySelector("img");
+    const markReady = () => {
+      img2ready = true;
+      schedule(HOLD);
+    };
+    if (img2?.complete) markReady();
+    else img2?.addEventListener("load", markReady, { once: true });
+
+    hero.addEventListener("mouseenter", () => { hovered = true; stop(); });
+    hero.addEventListener("mouseleave", () => { hovered = false; schedule(HOLD); });
+    controls.addEventListener("focusin", () => { focused = true; stop(); });
+    controls.addEventListener("focusout", (e) => {
+      if (!controls.contains(e.relatedTarget as Node)) {
+        focused = false;
+        schedule(HOLD);
+      }
+    });
+
+    buttons.forEach((b) => {
+      b.addEventListener("click", () => {
+        show(Number(b.dataset.heroGoto));
+        schedule(MANUAL_HOLD);
+      });
+    });
+
+    reduced.addEventListener("change", () => {
+      if (reduced.matches) stop();
+      else schedule(HOLD);
+    });
+  }
+</script>
