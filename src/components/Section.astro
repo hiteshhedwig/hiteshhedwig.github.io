@@ -1,0 +1,33 @@
+---
+// Shared section-width primitive. Replaces ad hoc, uncoordinated
+// max-w-5xl / max-w-4xl / max-w-3xl wrappers repeated across every page.
+//
+// - "wide"  — the page canvas most sections use (nav/footer width)
+// - "prose" — reading measure for long-form text (65-72ch)
+// - "full"  — no width constraint, for full-bleed media
+interface Props {
+  width?: "wide" | "prose" | "full";
+  bg?: "cream" | "warm-white" | "paper" | "none";
+  class?: string;
+}
+
+const { width = "wide", bg = "none", class: className = "" } = Astro.props;
+
+const widths: Record<string, string> = {
+  wide: "max-w-6xl mx-auto px-6",
+  prose: "max-w-[68ch] mx-auto px-6",
+  full: "w-full",
+};
+const bgs: Record<string, string> = {
+  cream: "bg-cream",
+  "warm-white": "bg-warm-white",
+  paper: "bg-paper",
+  none: "",
+};
+---
+
+<section class:list={[bgs[bg]]}>
+  <div class:list={[widths[width], className]}>
+    <slot />
+  </div>
+</section>

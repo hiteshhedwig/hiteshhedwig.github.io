@@ -1,30 +1,103 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens.
+ *
+ * Same semantic names as before (cream/ink/accent/border/...) so every
+ * existing Tailwind utility class (bg-cream, text-ink, border-border, ...)
+ * keeps working unchanged. Dark mode is implemented by overriding these
+ * CSS custom properties under [data-theme="dark"] / prefers-color-scheme,
+ * not by adding dark: variants everywhere.
+ */
 @theme {
-  --font-serif: "Lora", "Georgia", serif;
-  --font-sans: "Inter", "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+  --font-serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
 
-  --color-cream: #faf7f2;
-  --color-cream-dark: #f0ebe3;
-  --color-warm-white: #fefcf9;
-  --color-paper: #f5f0e8;
-  --color-ink: #2c2418;
-  --color-ink-light: #5c5347;
-  --color-ink-lighter: #8a7f72;
-  --color-accent: #c45d3e;
-  --color-accent-light: #e8a490;
-  --color-sage: #7a8f6e;
-  --color-sage-light: #d4dece;
-  --color-sky: #5b7fa5;
-  --color-sky-light: #c4d5e6;
-  --color-border: #e0d8cc;
-  --color-border-dark: #c8bfb0;
+  /* Surfaces */
+  --color-cream: #f7f6f3;       /* page background */
+  --color-cream-dark: #efece5;  /* inset surface */
+  --color-warm-white: #fffefb;  /* raised surface (cards, nav) */
+  --color-paper: #f1efe9;       /* secondary surface */
+
+  /* Text */
+  --color-ink: #23201b;
+  --color-ink-light: #6b6459;
+  --color-ink-lighter: #8b8578;
+
+  /* Accent — restrained indigo */
+  --color-accent: #4f46c9;
+  --color-accent-light: #ecebfb;
+  --color-accent-hover: #4038b8;
+
+  /* Muted semantic (topic/status only, never the sole signal) */
+  --color-sage: #4f7d5f;
+  --color-sage-light: #e1ecdf;
+  --color-sky: #3a6ea8;
+  --color-sky-light: #dfe9f4;
+
+  /* Borders */
+  --color-border: #e2ded4;
+  --color-border-dark: #cfc9bb;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}
+
+/* True dark neutral — not an inverted gray */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --color-cream: #16151a;
+    --color-cream-dark: #100f13;
+    --color-warm-white: #1e1d24;
+    --color-paper: #201f26;
+
+    --color-ink: #ece9e3;
+    --color-ink-light: #a29d94;
+    --color-ink-lighter: #7d7970;
+
+    --color-accent: #9d95ff;
+    --color-accent-light: #2a2740;
+    --color-accent-hover: #b0a9ff;
+
+    --color-sage: #7fbf95;
+    --color-sage-light: #1d2c24;
+    --color-sky: #7fb0e6;
+    --color-sky-light: #1e2733;
+
+    --color-border: #302f39;
+    --color-border-dark: #403f4b;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-cream: #16151a;
+  --color-cream-dark: #100f13;
+  --color-warm-white: #1e1d24;
+  --color-paper: #201f26;
+
+  --color-ink: #ece9e3;
+  --color-ink-light: #a29d94;
+  --color-ink-lighter: #7d7970;
+
+  --color-accent: #9d95ff;
+  --color-accent-light: #2a2740;
+  --color-accent-hover: #b0a9ff;
+
+  --color-sage: #7fbf95;
+  --color-sage-light: #1d2c24;
+  --color-sky: #7fb0e6;
+  --color-sky-light: #1e2733;
+
+  --color-border: #302f39;
+  --color-border-dark: #403f4b;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: light dark;
   }
 
   body {
@@ -37,6 +110,29 @@
   ::selection {
     background-color: var(--color-accent-light);
     color: var(--color-ink);
+  }
+
+  /* Keyboard-only focus ring — two-layer halo, works on any surface color */
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-cream), 0 0 0 4px var(--color-accent);
+    border-radius: 4px;
+  }
+
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 1rem;
+    z-index: 100;
+    background: var(--color-ink);
+    color: var(--color-cream);
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    transition: top var(--duration-base) ease;
+  }
+  .skip-link:focus {
+    top: 1rem;
   }
 }
 
@@ -56,4 +152,19 @@
   .fade-up-delay-1 { transition-delay: 0.1s; }
   .fade-up-delay-2 { transition-delay: 0.2s; }
   .fade-up-delay-3 { transition-delay: 0.3s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .fade-up {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

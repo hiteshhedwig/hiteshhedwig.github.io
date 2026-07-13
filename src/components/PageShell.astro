@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "./Nav.astro";
+import Footer from "./Footer.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: "website" | "article";
+  publishedTime?: Date;
+  updatedTime?: Date;
+  noindex?: boolean;
+}
+
+const props = Astro.props;
+---
+
+<Base {...props}>
+  <Nav />
+  <main id="main" class="flex-1">
+    <slot />
+  </main>
+  <Footer />
+</Base>

@@ -4,22 +4,50 @@ import { getEntry } from "astro:content";
 const configEntry = await getEntry("site", "config");
 const config = configEntry?.data;
 const year = new Date().getFullYear();
+
+const primary = [
+  { href: "/projects", label: "Work" },
+  { href: "/research", label: "Research" },
+  { href: "/blog", label: "Writing" },
+  { href: "/about", label: "About" },
+];
+const secondary = [
+  { href: "/demos", label: "Demo archive" },
+  { href: "/bookmarks", label: "Bookmarks" },
+];
 ---
 
 <footer class="border-t border-border bg-warm-white mt-auto">
-  <div class="max-w-5xl mx-auto px-6 py-8">
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-ink-lighter">
-      {config?.footerQuote && (
-        <p class="font-serif italic">"{config.footerQuote}"</p>
-      )}
-      {config?.socials && config.socials.length > 0 && (
-        <div class="flex gap-4">
-          {config.socials.map((s) => (
-            <a href={s.href} class="hover:text-accent transition-colors">{s.label}</a>
+  <div class="max-w-6xl mx-auto px-6 py-10">
+    <div class="flex flex-col sm:flex-row sm:justify-between gap-8">
+      <div class="max-w-sm">
+        <a href="/" class="font-serif text-lg font-semibold text-ink">hitesh.one</a>
+        {config?.footerQuote && (
+          <p class="font-serif italic text-ink-lighter text-sm mt-2">"{config.footerQuote}"</p>
+        )}
+      </div>
+
+      <div class="flex gap-10 text-sm">
+        <div class="space-y-2">
+          {primary.map((l) => (
+            <a href={l.href} class="block text-ink-light hover:text-accent transition-colors">{l.label}</a>
           ))}
         </div>
-      )}
+        <div class="space-y-2">
+          {secondary.map((l) => (
+            <a href={l.href} class="block text-ink-light hover:text-accent transition-colors">{l.label}</a>
+          ))}
+        </div>
+        {config?.socials && config.socials.length > 0 && (
+          <div class="space-y-2">
+            {config.socials.map((s) => (
+              <a href={s.href} class="block text-ink-light hover:text-accent transition-colors">{s.label}</a>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
-    <p class="text-center text-xs text-ink-lighter mt-4">&copy; {year} Hitesh. Made with care.</p>
+
+    <p class="text-xs text-ink-lighter mt-8 pt-6 border-t border-border">&copy; {year} Hitesh. Made with care.</p>
   </div>
 </footer>

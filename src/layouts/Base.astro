@@ -1,32 +1,75 @@
 ---
 import "../styles/global.css";
+import "@fontsource-variable/newsreader/wght.css";
+import "@fontsource-variable/newsreader/wght-italic.css";
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
 
 interface Props {
   title?: string;
   description?: string;
+  ogImage?: string;
+  ogType?: "website" | "article";
+  publishedTime?: Date;
+  updatedTime?: Date;
+  noindex?: boolean;
 }
 
-const { title = "Hitesh — Robotics, Perception & AI", description = "Personal corner of the internet. Projects, writing, and things I find interesting." } = Astro.props;
+const {
+  title = "Hitesh — Robotics, Perception & AI",
+  description = "AI and robotics engineer working across perception, geometry, and embodied intelligence. Projects, writing, and research notes.",
+  ogImage,
+  ogType = "website",
+  publishedTime,
+  updatedTime,
+  noindex = false,
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const resolvedOgImage = ogImage ? new URL(ogImage, Astro.site) : new URL("/favicon.svg", Astro.site);
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
+    <script is:inline>
+      // Applies a saved theme choice before first paint to avoid a flash of
+      // the wrong theme. If nothing is saved, CSS prefers-color-scheme
+      // handles the system default — no JS needed for that path.
+      try {
+        const stored = localStorage.getItem("theme");
+        if (stored === "light" || stored === "dark") {
+          document.documentElement.setAttribute("data-theme", stored);
+        }
+      } catch (e) {}
+    </script>
+
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonicalURL} />
+    {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400&display=swap"
-      rel="stylesheet"
-    />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={resolvedOgImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={resolvedOgImage} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+    {updatedTime && <meta property="article:modified_time" content={updatedTime.toISOString()} />}
+
+    <link rel="alternate" type="application/rss+xml" title="Hitesh — Writing" href="/rss.xml" />
   </head>
   <body class="min-h-screen flex flex-col">
+    <a href="#main" class="skip-link">Skip to content</a>
     <slot />
   </body>
 </html>
