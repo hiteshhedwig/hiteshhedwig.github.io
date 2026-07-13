@@ -1,0 +1,80 @@
+---
+// Reads headings straight from the rendered .article-prose content
+// client-side — no separate heading-extraction pass needed in
+// frontmatter. Astro's markdown pipeline auto-assigns heading ids.
+//
+// Rendered twice on an article page (variant="desktop" in the sticky
+// rail column, variant="mobile" as an inline collapsible above the
+// prose) so each lives in the right place in the grid. Astro dedupes
+// the identical <script> across both usages, so heading-extraction
+// still only runs once.
+interface Props {
+  variant: "desktop" | "mobile";
+}
+const { variant } = Astro.props;
+---
+
+{variant === "desktop" && (
+  <nav id="toc-desktop" class="sticky top-24 text-sm" aria-label="Table of contents">
+    <p class="font-mono text-xs text-ink-lighter uppercase tracking-wider mb-3">On this page</p>
+    <ol class="space-y-2"></ol>
+  </nav>
+)}
+
+{variant === "mobile" && (
+  <details id="toc-mobile" class="xl:hidden border border-border rounded-lg mb-8">
+    <summary class="cursor-pointer px-4 py-3 text-sm font-medium text-ink select-none">
+      On this page
+    </summary>
+    <ol class="px-4 pb-4 space-y-2 text-sm"></ol>
+  </details>
+)}
+
+<script>
+  const headings = Array.from(
+    document.querySelectorAll<HTMLHeadingElement>(".article-prose h2, .article-prose h3")
+  ).filter((h) => h.id);
+
+  const desktop = document.getElementById("toc-desktop");
+  const mobile = document.getElementById("toc-mobile");
+
+  if (headings.length < 2) {
+    desktop?.remove();
+    mobile?.remove();
+  } else {
+    const desktopList = desktop?.querySelector("ol") ?? null;
+    const mobileList = mobile?.querySelector("ol") ?? null;
+    const desktopLinks: HTMLAnchorElement[] = [];
+
+    for (const h of headings) {
+      const indent = h.tagName === "H3" ? "pl-4" : "";
+      for (const list of [desktopList, mobileList]) {
+        if (!list) continue;
+        const li = document.createElement("li");
+        li.className = indent;
+        const a = document.createElement("a");
+        a.href = `#${h.id}`;
+        a.textContent = h.textContent;
+        a.className = "block text-ink-lighter hover:text-accent transition-colors py-0.5 pl-3 -ml-px border-l border-transparent";
+        li.appendChild(a);
+        list.appendChild(li);
+        if (list === desktopList) desktopLinks.push(a);
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const link = desktopLinks.find((a) => a.getAttribute("href") === `#${entry.target.id}`);
+          if (!link) continue;
+          link.classList.toggle("text-accent", entry.isIntersecting);
+          link.classList.toggle("border-accent", entry.isIntersecting);
+          link.classList.toggle("text-ink-lighter", !entry.isIntersecting);
+          link.classList.toggle("border-transparent", !entry.isIntersecting);
+        }
+      },
+      { rootMargin: "-96px 0px -70% 0px" }
+    );
+    headings.forEach((h) => observer.observe(h));
+  }
+</script>

@@ -1,8 +1,8 @@
 ---
-import Base from "../../layouts/Base.astro";
-import Nav from "../../components/Nav.astro";
-import Footer from "../../components/Footer.astro";
-import { getCollection, render } from "astro:content";
+import PageShell from "../../components/PageShell.astro";
+import TableOfContents from "../../components/TableOfContents.astro";
+import { getCollection, getEntry, render } from "astro:content";
+import { formatDate, readingTime } from "../../lib/format";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog", ({ data }) => !data.draft);
@@ -15,58 +15,139 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-}
+const allPosts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const currentIndex = allPosts.findIndex((p) => p.id === post.id);
+const prevPost = allPosts[currentIndex + 1]; // older
+const nextPost = allPosts[currentIndex - 1]; // newer
+
+const related = allPosts
+  .filter((p) => p.id !== post.id && p.data.tags.some((t) => post.data.tags.includes(t)))
+  .slice(0, 3);
+
+const relatedProject = post.data.relatedProject
+  ? await getEntry("projects", post.data.relatedProject)
+  : null;
+
+const mins = readingTime(post.body);
 ---
 
-<Base title={`${post.data.title} — Hitesh`}>
-  <Nav />
-
-  <main class="flex-1">
+<PageShell
+  title={`${post.data.title} — Hitesh`}
+  description={post.data.summary}
+  ogType="article"
+  ogImage={post.data.heroImage}
+  publishedTime={post.data.date}
+  updatedTime={post.data.updated}
+>
+  <article>
+    <!-- Header -->
     <section class="bg-cream">
-      <div class="max-w-3xl mx-auto px-6 pt-16 pb-8">
-        <a href="/blog" class="text-sm text-ink-lighter hover:text-accent transition-colors fade-up">
-          &larr; Back to blog
-        </a>
-        <div class="mt-4 fade-up">
-          <span class="text-sm font-mono text-ink-lighter">{formatDate(post.data.date)}</span>
-          <h1 class="font-serif text-3xl sm:text-4xl font-semibold mt-2 mb-3">{post.data.title}</h1>
-          <div class="flex gap-2">
-            {post.data.tags.map((tag) => (
-              <span class="text-xs px-2 py-0.5 rounded-full bg-cream-dark text-ink-lighter">
-                {tag}
-              </span>
-            ))}
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-8">
+        <div class="max-w-[68ch] mx-auto">
+          <a href="/blog" class="text-sm text-ink-lighter hover:text-accent transition-colors fade-up">
+            &larr; Back to Writing
+          </a>
+          <div class="mt-5 fade-up">
+            <span class="text-xs font-mono text-accent uppercase tracking-wider">{post.data.type}</span>
+            <h1 class="font-serif text-3xl sm:text-4xl font-semibold mt-2 mb-2 leading-tight">{post.data.title}</h1>
+            {post.data.subtitle && (
+              <p class="text-lg text-ink-light leading-relaxed mb-4">{post.data.subtitle}</p>
+            )}
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-lighter font-mono">
+              <span>{formatDate(post.data.date)}</span>
+              {post.data.updated && (
+                <>
+                  <span aria-hidden="true">&middot;</span>
+                  <span>Updated {formatDate(post.data.updated)}</span>
+                </>
+              )}
+              <span aria-hidden="true">&middot;</span>
+              <span>{mins} min read</span>
+            </div>
+            {post.data.tags.length > 0 && (
+              <div class="flex gap-2 flex-wrap mt-4">
+                {post.data.tags.map((tag) => (
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-cream-dark text-ink-lighter">{tag}</span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
     </section>
 
+    {post.data.heroImage && (
+      <div class="max-w-6xl mx-auto px-6 mb-2 fade-up">
+        <img
+          src={post.data.heroImage}
+          alt={post.data.heroAlt || ""}
+          loading="eager"
+          class="w-full rounded-xl border border-border object-cover max-h-[480px]"
+        />
+      </div>
+    )}
+
+    <!-- Body -->
     <section class="bg-warm-white">
-      <div class="max-w-3xl mx-auto px-6 py-10">
-        <div class="prose prose-neutral max-w-none text-ink-light leading-relaxed
-          [&_p]:mb-4 [&_strong]:text-ink [&_strong]:font-medium
-          [&_h2]:font-serif [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-ink [&_h2]:mt-10 [&_h2]:mb-4
-          [&_h3]:font-semibold [&_h3]:text-ink [&_h3]:mt-8 [&_h3]:mb-3
-          [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-4
-          [&_li]:mb-1
-          [&_blockquote]:border-l-2 [&_blockquote]:border-accent [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-ink-lighter
-          [&_code]:font-mono [&_code]:text-sm [&_code]:bg-cream-dark [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded
-          [&_pre]:bg-cream-dark [&_pre]:p-4 [&_pre]:rounded-xl [&_pre]:overflow-x-auto [&_pre]:mb-4
-          [&_pre_code]:bg-transparent [&_pre_code]:p-0
-          [&_a]:text-accent [&_a]:underline [&_a:hover]:text-ink
-          [&_img]:rounded-xl [&_img]:border [&_img]:border-border [&_img]:my-6
-          [&_hr]:border-border [&_hr]:my-8
-          fade-up">
-          <Content />
+      <div class="max-w-6xl mx-auto px-6 py-12">
+        <div class="grid xl:grid-cols-[1fr_220px] gap-12 max-w-[calc(68ch+220px+3rem)] mx-auto">
+          <div class="min-w-0">
+            <TableOfContents variant="mobile" />
+
+            <div class="prose article-prose max-w-none fade-up">
+              <Content />
+            </div>
+
+            {relatedProject && (
+              <a
+                href={`/projects/${relatedProject.id}`}
+                class="group block mt-10 border border-border rounded-xl p-5 hover:border-border-dark hover:shadow-md transition-all"
+              >
+                <p class="text-xs font-mono text-ink-lighter uppercase tracking-wider mb-1.5">Related project</p>
+                <h3 class="font-medium group-hover:text-accent transition-colors">{relatedProject.data.title}</h3>
+                <p class="text-sm text-ink-light mt-1">{relatedProject.data.description}</p>
+              </a>
+            )}
+
+            {related.length > 0 && (
+              <div class="mt-12 pt-8 border-t border-border">
+                <h2 class="font-serif text-lg font-semibold mb-4">Related writing</h2>
+                <div class="space-y-4">
+                  {related.map((p) => (
+                    <a href={`/blog/${p.id}`} class="group block hover:pl-1 transition-all">
+                      <h3 class="font-medium group-hover:text-accent transition-colors">{p.data.title}</h3>
+                      <p class="text-sm text-ink-light mt-0.5">{p.data.summary}</p>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div class="mt-12 pt-8 border-t border-border flex flex-col sm:flex-row justify-between gap-4 text-sm">
+              {prevPost ? (
+                <a href={`/blog/${prevPost.id}`} class="group max-w-xs">
+                  <span class="text-ink-lighter block mb-1">&larr; Previous</span>
+                  <span class="text-ink group-hover:text-accent transition-colors">{prevPost.data.title}</span>
+                </a>
+              ) : <span />}
+              {nextPost && (
+                <a href={`/blog/${nextPost.id}`} class="group max-w-xs sm:text-right">
+                  <span class="text-ink-lighter block mb-1">Next &rarr;</span>
+                  <span class="text-ink group-hover:text-accent transition-colors">{nextPost.data.title}</span>
+                </a>
+              )}
+            </div>
+          </div>
+
+          <div class="hidden xl:block">
+            <TableOfContents variant="desktop" />
+          </div>
         </div>
       </div>
     </section>
-  </main>
-
-  <Footer />
-</Base>
+  </article>
+</PageShell>
 
 <script>
   const observer = new IntersectionObserver(

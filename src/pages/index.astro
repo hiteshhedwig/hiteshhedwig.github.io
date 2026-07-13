@@ -4,6 +4,7 @@ import Sidebar from "../components/Sidebar.astro";
 import HeroGeometry from "../components/HeroGeometry.astro";
 import { getCollection } from "astro:content";
 import { tagStyle } from "../lib/tags";
+import { formatDate, readingTime } from "../lib/format";
 
 const allProjects = await getCollection("projects");
 const featuredProjects = allProjects
@@ -15,14 +16,6 @@ const allPosts = await getCollection("blog", ({ data }) => !data.draft);
 const recentPosts = allPosts
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-}
-function readingTime(body: string): number {
-  const words = body.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.round(words / 200));
-}
 
 const configEntry = await getCollection("site", ({ id }) => id === "config");
 const socials = configEntry[0]?.data.socials ?? [];

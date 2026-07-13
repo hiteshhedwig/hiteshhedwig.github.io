@@ -12,6 +12,18 @@ const SCHEMAS = {
       { key: "summary", type: "text", placeholder: "One line shown on the listing page." },
       { key: "tags", type: "tags" },
       { key: "draft", type: "bool", label: "Draft (hidden from site)" },
+      {
+        key: "type",
+        type: "select",
+        options: ["Article", "Research note", "Technical explainer", "Tutorial", "Paper review", "Project retrospective", "Essay"],
+        hint: "Defaults to Article if unset.",
+      },
+      { key: "subtitle", type: "text", placeholder: "One-line dek shown under the title." },
+      { key: "featured", type: "bool", label: "Featured on the Writing index" },
+      { key: "heroImage", type: "text", placeholder: "/images/blog/foo.jpg — drag an image into the body editor below, then copy its path here" },
+      { key: "heroAlt", type: "text", placeholder: "Alt text for the hero image" },
+      { key: "updated", type: "date", label: "Last updated (optional)" },
+      { key: "relatedProject", type: "text", placeholder: "Project filename slug, e.g. tumtraf-v2x-infrastructure-3d-visualizer" },
     ],
   },
   projects: {

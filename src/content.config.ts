@@ -2,6 +2,16 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
+const ARTICLE_TYPES = [
+  "Article",
+  "Research note",
+  "Technical explainer",
+  "Tutorial",
+  "Paper review",
+  "Project retrospective",
+  "Essay",
+] as const;
+
 const blog = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
   schema: z.object({
@@ -10,6 +20,15 @@ const blog = defineCollection({
     summary: z.string(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    // Added for the editorial redesign. All optional so every existing post
+    // keeps rendering unchanged with sensible fallbacks (type -> "Article").
+    type: z.enum(ARTICLE_TYPES).default("Article"),
+    subtitle: z.string().optional(),
+    featured: z.boolean().default(false),
+    heroImage: z.string().optional(),
+    heroAlt: z.string().optional(),
+    updated: z.coerce.date().optional(),
+    relatedProject: z.string().optional(), // projects collection id/slug
   }),
 });
 
