@@ -1,249 +1,277 @@
 ---
-import Base from "../layouts/Base.astro";
-import Nav from "../components/Nav.astro";
-import Footer from "../components/Footer.astro";
+import PageShell from "../components/PageShell.astro";
 import Sidebar from "../components/Sidebar.astro";
-import CVWidgets from "../components/CVWidgets.astro";
+import HeroGeometry from "../components/HeroGeometry.astro";
 import { getCollection } from "astro:content";
+import { tagStyle } from "../lib/tags";
 
 const allProjects = await getCollection("projects");
 const featuredProjects = allProjects
   .sort((a, b) => a.data.order - b.data.order)
   .slice(0, 3);
+const [leadProject, ...restProjects] = featuredProjects;
 
 const allPosts = await getCollection("blog", ({ data }) => !data.draft);
 const recentPosts = allPosts
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
 
-const colorMap = ["bg-sky-light", "bg-sage-light", "bg-accent-light/40"];
-
-const TAG_PALETTES = [
-  { bg: "rgba(196,93,62,0.12)",   color: "rgba(160,60,30,0.9)"   },
-  { bg: "rgba(91,127,165,0.15)",  color: "rgba(50,90,140,0.9)"   },
-  { bg: "rgba(122,143,110,0.15)", color: "rgba(70,100,60,0.9)"   },
-  { bg: "rgba(140,100,170,0.14)", color: "rgba(100,60,140,0.9)"  },
-  { bg: "rgba(170,140,60,0.15)",  color: "rgba(120,90,20,0.9)"   },
-  { bg: "rgba(170,80,100,0.13)",  color: "rgba(130,45,65,0.9)"   },
-  { bg: "rgba(60,150,140,0.14)",  color: "rgba(25,105,95,0.9)"   },
-  { bg: "rgba(60,80,150,0.14)",   color: "rgba(30,50,120,0.9)"   },
-  { bg: "rgba(130,140,60,0.14)",  color: "rgba(85,95,15,0.9)"    },
-  { bg: "rgba(80,130,160,0.14)",  color: "rgba(40,90,130,0.9)"   },
-  { bg: "rgba(160,100,60,0.13)",  color: "rgba(120,65,20,0.9)"   },
-  { bg: "rgba(100,60,130,0.13)",  color: "rgba(70,30,105,0.9)"   },
-];
-const allTagsSorted = [...new Set(allProjects.flatMap((p) => p.data.tags))].sort();
-const tagColorMap = new Map(allTagsSorted.map((tag, i) => [tag, TAG_PALETTES[i % TAG_PALETTES.length]]));
-function tagStyle(tag: string) {
-  const p = tagColorMap.get(tag) ?? TAG_PALETTES[0];
-  return `background:${p.bg};color:${p.color}`;
-}
-
 function formatDate(date: Date): string {
   return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }
+function readingTime(body: string): number {
+  const words = body.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
+const configEntry = await getCollection("site", ({ id }) => id === "config");
+const socials = configEntry[0]?.data.socials ?? [];
 ---
 
-<Base>
-  <Nav />
-
-  <main class="flex-1">
-    <!-- Hero -->
-    <section class="bg-cream relative overflow-hidden">
-      <div class="max-w-5xl mx-auto px-6 pt-16 pb-14 relative">
-        <div class="flex items-start gap-12">
-          <div class="flex-1 space-y-6 fade-up">
-            <p class="text-ink-lighter text-sm font-mono">hello, world</p>
-            <h1 class="font-serif text-4xl sm:text-5xl font-semibold leading-tight">
-              <span id="typewriter-heading"></span><span id="cursor-heading" class="text-accent animate-pulse">|</span>
-            </h1>
-            <p class="text-ink-light text-lg max-w-xl leading-relaxed">
-              Roboticist and perception engineer. I love the intersection of cameras, code,
-              and clever algorithms.
-              <span id="typewriter-sub"></span><span id="cursor-sub" class="text-accent animate-pulse hidden">|</span>
-            </p>
-            <div class="flex gap-4 pt-2">
-              <a
-                href="/projects"
-                class="group px-5 py-2.5 bg-ink text-cream rounded-lg text-sm font-medium hover:bg-ink-light transition-all hover:shadow-md hover:-translate-y-0.5"
-              >
-                See my work
-              </a>
-              <a
-                href="/about"
-                class="px-5 py-2.5 border border-border-dark text-ink-light rounded-lg text-sm font-medium hover:border-ink-lighter hover:text-ink transition-all hover:-translate-y-0.5"
-              >
-                More about me
-              </a>
-            </div>
-            <CVWidgets />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Featured Projects -->
-    <section class="bg-warm-white">
-      <div class="max-w-5xl mx-auto px-6 py-14">
-        <div class="flex items-start gap-10">
-          <div class="flex-1">
-            <div class="flex items-center justify-between mb-8 fade-up">
-              <h2 class="font-serif text-2xl font-semibold">Featured Projects</h2>
-              <a href="/projects" class="text-sm text-ink-lighter hover:text-accent transition-colors">
-                View all &rarr;
-              </a>
-            </div>
-            <div class="grid gap-4">
-              {featuredProjects.map((project, i) => (
-                <a
-                  href={`/projects/${project.id}`}
-                  class:list={[
-                    "group block border border-border rounded-xl p-5 hover:border-border-dark hover:shadow-md transition-all bg-cream/50 hover:-translate-y-0.5 fade-up",
-                    `fade-up-delay-${i + 1}`,
-                  ]}
-                >
-                  <div class="flex items-start gap-4">
-                    <div class={`w-2 h-2 rounded-full mt-2.5 shrink-0 ${colorMap[i] || "bg-sky-light"}`} />
-                    <div class="space-y-2 flex-1">
-                      <h3 class="font-medium group-hover:text-accent transition-colors">
-                        {project.data.title}
-                      </h3>
-                      <p class="text-sm text-ink-light leading-relaxed">{project.data.description}</p>
-                      <div class="flex gap-2 flex-wrap">
-                        {project.data.tags.map((tag) => (
-                          <span class="text-xs font-mono px-2 py-0.5 rounded-md" style={tagStyle(tag)}>
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <div class="hidden lg:block">
-            <Sidebar />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Recent Writing -->
-    <section class="bg-cream">
-      <div class="max-w-5xl mx-auto px-6 py-14">
-        <div class="max-w-3xl">
-          <div class="flex items-center justify-between mb-8 fade-up">
-            <h2 class="font-serif text-2xl font-semibold">Recent Writing</h2>
-            <a href="/blog" class="text-sm text-ink-lighter hover:text-accent transition-colors">
-              All posts &rarr;
+<!--
+  CONTENT NEEDED: hero copy below is a conservative synthesis of the existing
+  src/content/site/about.md bio ("robotics and perception engineer... making
+  robots do useful things in the real world") plus real project tags
+  (Computer Vision / 3D Perception / Calibration / LiDAR). The "embodied,
+  learning-based robotics" phrase is framed as an explicitly-hedged direction
+  of interest, not a claimed outcome, per the redesign brief. Flagged in the
+  final report for you to tighten in your own voice.
+-->
+<PageShell>
+  <!-- Hero -->
+  <section class="bg-cream relative overflow-hidden">
+    <div class="max-w-6xl mx-auto px-6 pt-20 pb-16">
+      <div class="grid md:grid-cols-[1fr_auto] gap-12 items-center">
+        <div class="space-y-6 fade-up">
+          <p class="text-ink-lighter text-sm font-mono">Hitesh Kumar &middot; AI &amp; Robotics Engineer</p>
+          <h1 class="font-serif text-4xl sm:text-5xl font-semibold leading-[1.15] max-w-xl">
+            I build systems that help machines see, understand, and move.
+          </h1>
+          <p class="text-ink-light text-lg max-w-xl leading-relaxed">
+            Roboticist and perception engineer working across cameras, 3D geometry, and calibration —
+            currently exploring how that geometric grounding carries into embodied, learning-based robotics.
+          </p>
+          <div class="flex gap-4 pt-2">
+            <a
+              href="/projects"
+              class="px-5 py-2.5 bg-ink text-cream rounded-lg text-sm font-medium hover:bg-ink-light transition-all hover:shadow-md hover:-translate-y-0.5"
+            >
+              See my work
+            </a>
+            <a
+              href="/about"
+              class="px-5 py-2.5 border border-border-dark text-ink-light rounded-lg text-sm font-medium hover:border-ink-lighter hover:text-ink transition-all hover:-translate-y-0.5"
+            >
+              About me
             </a>
           </div>
-          <div class="space-y-0">
-            {recentPosts.map((post, i) => (
+        </div>
+        <div class="hidden md:flex justify-end fade-up fade-up-delay-1">
+          <HeroGeometry />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Selected Work -->
+  <section class="bg-warm-white">
+    <div class="max-w-6xl mx-auto px-6 py-16">
+      <div class="flex items-start gap-10">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between mb-8 fade-up">
+            <h2 class="font-serif text-2xl font-semibold">Selected Work</h2>
+            <a href="/projects" class="text-sm text-ink-lighter hover:text-accent transition-colors">
+              View all &rarr;
+            </a>
+          </div>
+
+          {leadProject && (
+            <a
+              href={`/projects/${leadProject.id}`}
+              class="group block border border-border rounded-xl overflow-hidden hover:border-border-dark hover:shadow-md transition-all bg-cream/50 fade-up mb-4"
+            >
+              <div class="flex flex-col sm:flex-row">
+                {leadProject.data.images[0] && (
+                  <div class="sm:w-2/5 aspect-video sm:aspect-auto overflow-hidden bg-paper shrink-0">
+                    <img
+                      src={leadProject.data.images[0].src}
+                      alt={leadProject.data.images[0].alt}
+                      loading="lazy"
+                      width="480"
+                      height="320"
+                      class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                    />
+                  </div>
+                )}
+                <div class="p-6 space-y-3 flex-1">
+                  <div class="flex items-center gap-2 text-xs font-mono text-ink-lighter">
+                    <span>{leadProject.data.status}</span>
+                    <span>&middot;</span>
+                    <span>{leadProject.data.year}</span>
+                  </div>
+                  <h3 class="font-serif text-xl font-medium group-hover:text-accent transition-colors">
+                    {leadProject.data.title}
+                  </h3>
+                  <p class="text-sm text-ink-light leading-relaxed">{leadProject.data.description}</p>
+                  <div class="flex gap-2 flex-wrap pt-1">
+                    {leadProject.data.tags.slice(0, 3).map((tag) => (
+                      <span class="text-xs font-mono px-2 py-0.5 rounded-md" style={tagStyle(tag)}>{tag}</span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </a>
+          )}
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            {restProjects.map((project, i) => (
               <a
-                href={`/blog/${post.id}`}
+                href={`/projects/${project.id}`}
                 class:list={[
-                  "group block py-4 border-b border-border last:border-b-0 hover:pl-2 transition-all fade-up",
+                  "group block border border-border rounded-xl p-5 hover:border-border-dark hover:shadow-md transition-all bg-cream/50 hover:-translate-y-0.5 fade-up",
                   `fade-up-delay-${i + 1}`,
                 ]}
               >
-                <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-                  <span class="text-sm text-ink-lighter font-mono shrink-0">{formatDate(post.data.date)}</span>
-                  <div>
-                    <h3 class="font-medium group-hover:text-accent transition-colors">{post.data.title}</h3>
-                    <p class="text-sm text-ink-light mt-1">{post.data.summary}</p>
-                  </div>
+                <div class="flex items-center gap-2 text-xs font-mono text-ink-lighter mb-2">
+                  <span>{project.data.status}</span>
+                  <span>&middot;</span>
+                  <span>{project.data.year}</span>
+                </div>
+                <h3 class="font-medium group-hover:text-accent transition-colors mb-1.5">
+                  {project.data.title}
+                </h3>
+                <p class="text-sm text-ink-light leading-relaxed mb-3">{project.data.description}</p>
+                <div class="flex gap-2 flex-wrap">
+                  {project.data.tags.slice(0, 2).map((tag) => (
+                    <span class="text-xs font-mono px-2 py-0.5 rounded-md" style={tagStyle(tag)}>{tag}</span>
+                  ))}
                 </div>
               </a>
             ))}
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- Quote -->
-    <section class="bg-warm-white">
-      <div class="max-w-5xl mx-auto px-6 py-14">
-        <div class="bg-paper border border-border rounded-xl p-8 text-center fade-up max-w-2xl mx-auto">
-          <p class="font-serif italic text-ink-light text-lg">
-            "The best way to learn is to build something, break it, then write about it."
-          </p>
-          <p class="text-xs text-ink-lighter mt-2">— something I keep telling myself</p>
+        <div class="hidden lg:block">
+          <Sidebar />
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Sidebar for mobile -->
-    <section class="bg-cream lg:hidden">
-      <div class="max-w-5xl mx-auto px-6 py-10">
-        <Sidebar />
+  <!--
+    CONTENT NEEDED: "threads" below are grounded in real project tags
+    (Computer Vision / 3D Perception / Calibration / LiDAR / BEV) and the
+    config.md status line. The third thread states an interest, not a
+    result, per "do not present future interests as completed research."
+    Flagged in the final report — you may want to sharpen or reorder these.
+  -->
+  <section class="bg-cream">
+    <div class="max-w-6xl mx-auto px-6 py-16">
+      <div class="max-w-2xl mb-10 fade-up">
+        <h2 class="font-serif text-2xl font-semibold mb-3">Current Research Direction</h2>
+        <p class="text-ink-light leading-relaxed">
+          My work sits at the intersection of geometry and perception — and I'm increasingly interested
+          in how that grounding transfers to robots that learn, not just perceive.
+        </p>
       </div>
-    </section>
-  </main>
+      <div class="grid sm:grid-cols-3 gap-6">
+        <div class="fade-up">
+          <h3 class="font-medium text-ink mb-2">Geometric perception</h3>
+          <p class="text-sm text-ink-light leading-relaxed">
+            Camera calibration, structure from motion, and the mathematical foundations that make
+            3D reconstruction trustworthy.
+          </p>
+        </div>
+        <div class="fade-up fade-up-delay-1">
+          <h3 class="font-medium text-ink mb-2">Multi-sensor 3D understanding</h3>
+          <p class="text-sm text-ink-light leading-relaxed">
+            Fusing camera, LiDAR, and infrastructure viewpoints into a coherent bird's-eye-view
+            of a scene — and reasoning about where that view can be trusted.
+          </p>
+        </div>
+        <div class="fade-up fade-up-delay-2">
+          <h3 class="font-medium text-ink mb-2">Toward embodied, learning-based robotics</h3>
+          <p class="text-sm text-ink-light leading-relaxed">
+            Exploring how geometric grounding carries into robots that learn behavior rather than
+            follow hand-tuned pipelines — early interest, not yet a track record.
+          </p>
+        </div>
+      </div>
+      <a href="/research" class="inline-block mt-8 text-sm text-accent hover:text-ink transition-colors fade-up">
+        More on my research direction &rarr;
+      </a>
+    </div>
+  </section>
 
-  <Footer />
-</Base>
+  <!-- Selected Writing -->
+  <section class="bg-warm-white">
+    <div class="max-w-6xl mx-auto px-6 py-16">
+      <div class="max-w-[68ch] mx-auto">
+        <div class="flex items-center justify-between mb-8 fade-up">
+          <h2 class="font-serif text-2xl font-semibold">Selected Writing</h2>
+          <a href="/blog" class="text-sm text-ink-lighter hover:text-accent transition-colors">
+            All writing &rarr;
+          </a>
+        </div>
+        <div>
+          {recentPosts.map((post, i) => (
+            <a
+              href={`/blog/${post.id}`}
+              class:list={[
+                "group block py-5 border-b border-border last:border-b-0 hover:pl-2 transition-all fade-up",
+                `fade-up-delay-${i + 1}`,
+              ]}
+            >
+              <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+                <span class="text-xs text-ink-lighter font-mono shrink-0 sm:w-32">
+                  {formatDate(post.data.date)} &middot; {readingTime(post.body)} min
+                </span>
+                <div>
+                  <h3 class="font-medium group-hover:text-accent transition-colors">{post.data.title}</h3>
+                  <p class="text-sm text-ink-light mt-1">{post.data.summary}</p>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="bg-cream">
+    <div class="max-w-6xl mx-auto px-6 py-16">
+      <div class="max-w-2xl fade-up">
+        <h2 class="font-serif text-2xl font-semibold mb-3">Get in touch</h2>
+        <p class="text-ink-light leading-relaxed mb-6">
+          I like hearing from people working on interesting problems — collaboration, robotics
+          chats, or just a hello.
+        </p>
+        {socials.length > 0 && (
+          <div class="flex flex-wrap gap-3">
+            {socials.map((s) => (
+              <a
+                href={s.href}
+                class="px-4 py-2 border border-border-dark rounded-lg text-sm text-ink-light hover:text-accent hover:border-accent hover:-translate-y-0.5 hover:shadow-md transition-all"
+              >
+                {s.label}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Sidebar for mobile -->
+  <section class="bg-warm-white lg:hidden">
+    <div class="max-w-6xl mx-auto px-6 py-10">
+      <Sidebar />
+    </div>
+  </section>
+</PageShell>
 
 <script>
-  function typewrite(element: HTMLElement, text: string, speed: number): Promise<void> {
-    const tokens: { value: string; visible: boolean }[] = [];
-    let i = 0;
-    while (i < text.length) {
-      if (text[i] === '<') {
-        const closeIdx = text.indexOf('>', i);
-        if (closeIdx !== -1) {
-          tokens.push({ value: text.slice(i, closeIdx + 1), visible: false });
-          i = closeIdx + 1;
-          continue;
-        }
-      }
-      tokens.push({ value: text[i], visible: true });
-      i++;
-    }
-
-    return new Promise((resolve) => {
-      let current = 0;
-      function type() {
-        if (current >= tokens.length) { resolve(); return; }
-        let nextStop = current;
-        while (nextStop < tokens.length && !tokens[nextStop].visible) nextStop++;
-        if (nextStop < tokens.length) nextStop++;
-        current = nextStop;
-        element.innerHTML = tokens.slice(0, current).map(t => t.value).join('');
-        if (current < tokens.length) {
-          setTimeout(type, speed);
-        } else {
-          resolve();
-        }
-      }
-      type();
-    });
-  }
-
-  async function runTypewriter() {
-    const heading = document.getElementById('typewriter-heading')!;
-    const cursorHeading = document.getElementById('cursor-heading')!;
-    const sub = document.getElementById('typewriter-sub')!;
-    const cursorSub = document.getElementById('cursor-sub')!;
-
-    const headingText = `I'm <span class="text-accent">Hitesh</span>.<br/>I build things that<br/><span id="cv-verb-see" class="relative">see</span>, <em id="cv-verb-think" class="relative">think</em> & <em id="cv-verb-move" class="relative">move</em>.`;
-    const subText = `This is my little corner of the internet where I share what I'm building and learning.`;
-
-    await typewrite(heading, headingText, 40);
-    cursorHeading.classList.add('hidden');
-    cursorSub.classList.remove('hidden');
-    await new Promise(r => setTimeout(r, 300));
-    await typewrite(sub, subText, 25);
-    setTimeout(() => {
-      cursorSub.classList.add('opacity-0');
-      cursorSub.style.transition = 'opacity 1s';
-    }, 1500);
-  }
-
-  runTypewriter();
-
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {

@@ -1,12 +1,15 @@
 ---
 // Cycles light -> dark -> system. "System" clears the stored preference and
 // lets the prefers-color-scheme CSS in global.css take over.
+//
+// Uses a class, not an id: Nav renders this twice (desktop + mobile
+// controls), and two elements sharing one id would mean only the first
+// ever gets wired up (document.getElementById only returns one match).
 ---
 
 <button
-  id="theme-toggle"
   type="button"
-  class="w-8 h-8 grid place-items-center rounded-md border border-border text-ink-light hover:text-ink hover:border-border-dark transition-colors"
+  class="theme-toggle w-8 h-8 grid place-items-center rounded-md border border-border text-ink-light hover:text-ink hover:border-border-dark transition-colors"
   aria-label="Toggle color theme"
 >
   <svg data-icon="light" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="hidden">
@@ -25,29 +28,32 @@
 <script>
   const KEY = "theme";
   const order = ["system", "light", "dark"] as const;
-  const btn = document.getElementById("theme-toggle")!;
-  const icons = {
-    light: btn.querySelector('[data-icon="light"]')!,
-    dark: btn.querySelector('[data-icon="dark"]')!,
-    system: btn.querySelector('[data-icon="system"]')!,
-  };
+  type Mode = (typeof order)[number];
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".theme-toggle"));
 
-  function current(): (typeof order)[number] {
+  function current(): Mode {
     const stored = localStorage.getItem(KEY);
     return stored === "light" || stored === "dark" ? stored : "system";
   }
 
-  function paint(mode: (typeof order)[number]) {
-    for (const k of Object.keys(icons) as (keyof typeof icons)[]) {
-      icons[k].classList.toggle("hidden", k !== mode);
+  function paint(mode: Mode) {
+    for (const btn of buttons) {
+      const icons = {
+        light: btn.querySelector('[data-icon="light"]')!,
+        dark: btn.querySelector('[data-icon="dark"]')!,
+        system: btn.querySelector('[data-icon="system"]')!,
+      };
+      for (const k of Object.keys(icons) as (keyof typeof icons)[]) {
+        icons[k].classList.toggle("hidden", k !== mode);
+      }
+      btn.setAttribute(
+        "aria-label",
+        mode === "system" ? "Theme: matching system" : `Theme: ${mode}`
+      );
     }
-    btn.setAttribute(
-      "aria-label",
-      mode === "system" ? "Theme: matching system" : `Theme: ${mode}`
-    );
   }
 
-  function apply(mode: (typeof order)[number]) {
+  function apply(mode: Mode) {
     if (mode === "system") {
       localStorage.removeItem(KEY);
       document.documentElement.removeAttribute("data-theme");
@@ -60,8 +66,10 @@
 
   paint(current());
 
-  btn.addEventListener("click", () => {
-    const next = order[(order.indexOf(current()) + 1) % order.length];
-    apply(next);
-  });
+  for (const btn of buttons) {
+    btn.addEventListener("click", () => {
+      const next = order[(order.indexOf(current()) + 1) % order.length];
+      apply(next);
+    });
+  }
 </script>
