@@ -133,80 +133,69 @@ const socials = configEntry?.data.socials ?? [];
       </div>
     </section>
 
-    <!-- ══════════ 2 · Transition statement ══════════ -->
+    <!-- ══════════ 2 · Transition statement (compact bridge) ══════════ -->
     <section class="bg-paper border-b border-border">
-      <div class="max-w-[68ch] mx-auto px-6 py-16">
+      <div class="max-w-[68ch] mx-auto px-6 py-12">
         <p class="font-serif text-2xl leading-relaxed text-ink">
           Perception gives a machine its world; geometry keeps that world honest.
-          <span class="text-ink-light">The work below is about constructing that world carefully —
-          from raw sensors to spatial understanding — and about what a robot could learn to do inside it.</span>
+          <span class="text-ink-light">The work below constructs that world carefully — and asks what
+          a robot could learn to do inside it.</span>
         </p>
       </div>
     </section>
 
-    <!-- ══════════ 3 · Selected Work ══════════ -->
+    <!-- ══════════ 3 · Selected Work — one flagship, two compact ══════════ -->
+    <!-- Full problem/system/tension/output dossiers live on the project
+         detail pages; the homepage only makes the strongest case to click. -->
     <section id="work" class="bg-cream">
-      <div class="max-w-6xl mx-auto px-6 pt-20 pb-4 flex items-baseline justify-between">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-2 flex items-baseline justify-between">
         <h2 class="font-serif text-3xl font-semibold">Selected Work</h2>
-        <p class="font-mono text-xs text-ink-lighter">03 case studies &middot; <a href="/projects" class="hover:text-accent transition-colors underline decoration-border underline-offset-4">all work &rarr;</a></p>
+        <p class="font-mono text-xs text-ink-lighter">03 projects &middot; <a href="/projects" class="hover:text-accent transition-colors underline decoration-border underline-offset-4">all work &rarr;</a></p>
       </div>
 
-      <!-- ── Project 01 · IPT — dominant road scene + BEV layer ── -->
+      <!-- Flagship · IPT -->
       {ipt && (
-        <div class="max-w-6xl mx-auto px-6 py-16">
-          <div class="grid lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-14 items-center">
-            <div>
-              <!-- Cover composition: top-right quadrant of the real 4-camera
-                   composite (one dominant scene with 3D boxes), with the
-                   project's real BEV output layered as an inset -->
-              <figure class="m-0 relative">
-                <div class="relative rounded-xl overflow-hidden border border-border bg-[#131217]" style="aspect-ratio: 505/438;">
-                  <img
-                    src="/images/projects/infra-image-mqwlhdup.png"
-                    alt="Infrastructure camera view with tracked 3D bounding boxes over a road intersection, from the IPT pipeline"
-                    class="absolute top-0 right-0 w-[200%] max-w-none"
-                    loading="lazy"
-                  />
-                </div>
-                <div class="absolute bottom-4 left-4 w-[36%] rounded-lg overflow-hidden border border-[#3a3944] shadow-sm">
-                  <img
-                    src="/images/projects/bev-image-mqwlhfj0.png"
-                    alt="The same scene as tracked bird's-eye view"
-                    class="w-full h-auto"
-                    loading="lazy"
-                  />
-                  <p class="font-mono text-[10px] text-[#c7c2b8] bg-[#131217] px-2 py-1">bev / tracking</p>
-                </div>
-                <figcaption class="font-mono text-[11px] text-ink-lighter mt-3">
-                  fig. 02 &mdash; camera frame with projected 3D boxes; inset: the same scene in BEV
-                </figcaption>
-              </figure>
-            </div>
+        <div class="max-w-6xl mx-auto px-6 py-10">
+          <div class="grid lg:grid-cols-[1.15fr_1fr] gap-8 lg:gap-12 items-center">
+            <figure class="m-0 relative">
+              <!-- Cover composition: one dominant quadrant of the real
+                   4-camera composite, with the project's real BEV output
+                   layered as an inset -->
+              <div class="relative rounded-xl overflow-hidden border border-border bg-[#131217]" style="aspect-ratio: 505/438;">
+                <img
+                  src="/images/projects/infra-image-mqwlhdup.png"
+                  alt="Infrastructure camera view with tracked 3D bounding boxes over a road intersection, from the IPT pipeline"
+                  class="absolute top-0 right-0 w-[200%] max-w-none"
+                  loading="lazy"
+                />
+              </div>
+              <div class="absolute bottom-4 left-4 w-[36%] rounded-lg overflow-hidden border border-[#3a3944] shadow-sm">
+                <img
+                  src="/images/projects/bev-image-mqwlhfj0.png"
+                  alt="The same scene as tracked bird's-eye view"
+                  class="w-full h-auto"
+                  loading="lazy"
+                />
+                <p class="font-mono text-[10px] text-[#c7c2b8] bg-[#131217] px-2 py-1">bev / tracking</p>
+              </div>
+              <figcaption class="font-mono text-[11px] text-ink-lighter mt-3">
+                fig. 02 &mdash; camera frame with projected 3D boxes; inset: the same scene in BEV
+              </figcaption>
+            </figure>
 
             <div>
-              <p class="font-mono text-xs mb-3"><span style="color:var(--prs-rust)">project 01</span> <span class="text-ink-lighter">&middot; {ipt.data.status.toLowerCase()} &middot; {ipt.data.year}</span></p>
-              <h3 class="font-serif text-2xl font-semibold mb-5 leading-snug">
+              <p class="font-mono text-xs mb-3"><span style="color:var(--prs-rust)">flagship</span> <span class="text-ink-lighter">&middot; {ipt.data.status.toLowerCase()} &middot; {ipt.data.year}</span></p>
+              <h3 class="font-serif text-2xl font-semibold mb-4 leading-snug">
                 <a href={`/projects/${ipt.id}`} class="hover:text-accent transition-colors">Infrastructure perception from cameras and LiDAR</a>
               </h3>
-              <dl class="space-y-4 text-sm leading-relaxed">
-                <div>
-                  <dt class="font-mono text-xs text-ink-lighter mb-0.5">problem</dt>
-                  <dd class="text-ink-light">Roadside sensors can see what a single vehicle can't — but raw infrastructure feeds aren't decisions.</dd>
-                </div>
-                <div>
-                  <dt class="font-mono text-xs text-ink-lighter mb-0.5">system</dt>
-                  <dd class="text-ink-light">CoopDet3D detections on TUMTraf-V2X data, online BEV tracking, multi-camera 3D box projection, and traffic-event analytics, packaged as an interactive viewer.</dd>
-                </div>
-                <div>
-                  <dt class="font-mono text-xs mb-0.5" style="color:var(--prs-rust)">technical tension</dt>
-                  <dd class="text-ink-light">Object identities have to stay consistent when the same vehicle is tracked in BEV and re-projected across several cameras, frame after frame.</dd>
-                </div>
-                <div>
-                  <dt class="font-mono text-xs text-ink-lighter mb-0.5">output</dt>
-                  <dd class="text-ink-light">A tracked BEV scene with group-crossing risk events — the flagship demo scene shown above.</dd>
-                </div>
-              </dl>
-              <div class="flex gap-5 mt-6 text-sm">
+              <p class="text-sm text-ink-light leading-relaxed mb-4">
+                Roadside sensors can see what a single vehicle can't — but raw infrastructure feeds
+                aren't decisions. IPT turns TUMTraf-V2X roadside data into a live tracked bird's-eye
+                view with group-crossing risk events: CoopDet3D detections, online BEV tracking, and
+                multi-camera 3D box projection. The hard part is consistency — the same vehicle has to
+                keep its identity across cameras, frame after frame.
+              </p>
+              <div class="flex gap-5 text-sm">
                 <a href={`/projects/${ipt.id}`} class="font-medium" style="color:var(--prs-accent)">Explore the case study &rarr;</a>
                 {ipt.data.demoPath && <a href={`/demo/${ipt.id}`} class="text-ink-lighter hover:text-ink transition-colors">Live demo</a>}
               </div>
@@ -215,188 +204,135 @@ const socials = configEntry?.data.socials ?? [];
         </div>
       )}
 
-      <!-- ── Project 02 · LiftDepth — pipeline progression on graphite ── -->
-      {liftdepth && (
-        <div class="border-y border-border bg-[#17161b] text-[#ece9e3]">
-          <div class="max-w-6xl mx-auto px-6 py-16">
-            <p class="font-mono text-xs mb-3"><span style="color:var(--prs-rust)">project 02</span> <span class="text-[#8b8578]">&middot; {liftdepth.data.status.toLowerCase()} &middot; {liftdepth.data.year}</span></p>
-            <h3 class="font-serif text-2xl font-semibold mb-8 leading-snug max-w-2xl">
-              <a href={`/projects/${liftdepth.id}`} class="hover:opacity-80 transition-opacity">One camera, no LiDAR: metric space from monocular video</a>
-            </h3>
-
-            <!-- The pipeline as it actually runs: same KITTI frame in RGB and
-                 metric depth (two wide strips), then the BEV products -->
-            <figure class="m-0">
-              <div class="grid lg:grid-cols-[1.7fr_1fr_1fr] gap-4">
-                <div class="flex flex-col gap-4">
-                  <div>
-                    <img src="/images/projects/rgb-input-live-tracks-mqznabys.png" alt="KITTI RGB frame with live object tracks" class="w-full h-auto rounded-lg border border-[#33323b]" loading="lazy" />
-                    <p class="font-mono text-[11px] text-[#8b8578] mt-1.5">01 &mdash; rgb input + tracks</p>
-                  </div>
-                  <div>
-                    <img src="/images/projects/da2metricdepth-mqzna3r7.png" alt="Metric depth estimate of the same frame" class="w-full h-auto rounded-lg border border-[#33323b]" loading="lazy" />
-                    <p class="font-mono text-[11px] text-[#8b8578] mt-1.5">02 &mdash; metric depth <span style="color:var(--prs-accent-bright)">(same frame)</span></p>
-                  </div>
-                </div>
-                <div>
-                  <img src="/images/projects/object-occupancy-grid-mqzna58a.png" alt="Object occupancy footprints in bird's-eye view" class="w-full h-full max-h-[380px] object-cover rounded-lg border border-[#33323b]" loading="lazy" />
-                  <p class="font-mono text-[11px] text-[#8b8578] mt-1.5">03 &mdash; object occupancy</p>
-                </div>
-                <div>
-                  <img src="/images/projects/risk-map-mqznadc3.png" alt="Object-aware risk heatmap in bird's-eye view" class="w-full h-full max-h-[380px] object-cover rounded-lg border border-[#33323b]" loading="lazy" />
-                  <p class="font-mono text-[11px] mt-1.5" style="color:var(--prs-rust)">04 &mdash; risk map</p>
-                </div>
-              </div>
-              <figcaption class="font-mono text-[11px] text-[#8b8578] mt-4">
-                fig. 03 &mdash; the pipeline, left to right: pixels &rarr; metric depth &rarr; BEV footprints &rarr; risk. All frames are real outputs from one KITTI sequence.
-              </figcaption>
-            </figure>
-
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-10 text-sm leading-relaxed">
-              <div>
-                <p class="font-mono text-xs text-[#8b8578] mb-1">problem</p>
-                <p class="text-[#c7c2b8]">A single RGB camera has no depth — yet occupancy and risk live in metric, bird's-eye space.</p>
-              </div>
-              <div>
-                <p class="font-mono text-xs text-[#8b8578] mb-1">system</p>
-                <p class="text-[#c7c2b8]">Depth Anything V2 for metric depth, SegFormer for road masks, YOLO tracking — lifted to BEV with KITTI camera intrinsics.</p>
-              </div>
-              <div>
-                <p class="font-mono text-xs mb-1" style="color:var(--prs-rust)">technical tension</p>
-                <p class="text-[#c7c2b8]">Monocular depth is noisy; road masks and compact object footprints keep the grid honest instead of smearing dense-depth blobs.</p>
-              </div>
-              <div>
-                <p class="font-mono text-xs text-[#8b8578] mb-1">output</p>
-                <p class="text-[#c7c2b8]">Synchronized RGB, depth, segmentation, occupancy, and risk views in one interactive demo.</p>
-              </div>
-            </div>
-
-            <div class="flex gap-5 mt-8 text-sm">
-              <a href={`/projects/${liftdepth.id}`} class="font-medium" style="color:var(--prs-accent-bright)">Explore the case study &rarr;</a>
-              {liftdepth.data.demoPath && <a href={`/demo/${liftdepth.id}`} class="text-[#8b8578] hover:text-[#ece9e3] transition-colors">Live demo</a>}
-            </div>
-          </div>
-        </div>
-      )}
-
-      <!-- ── Project 03 · TUMTraf — projection geometry, light-native ── -->
-      {tumtraf && (
-        <div class="max-w-6xl mx-auto px-6 py-16">
-          <div class="grid lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-14 items-center">
-            <div class="order-2 lg:order-1">
-              <p class="font-mono text-xs mb-3"><span style="color:var(--prs-rust)">project 03</span> <span class="text-ink-lighter">&middot; {tumtraf.data.status.toLowerCase()} &middot; {tumtraf.data.year}</span></p>
-              <h3 class="font-serif text-2xl font-semibold mb-5 leading-snug">
-                <a href={`/projects/${tumtraf.id}`} class="hover:text-accent transition-colors">Making LiDAR&ndash;camera geometry visible</a>
-              </h3>
-              <dl class="space-y-4 text-sm leading-relaxed">
-                <div>
-                  <dt class="font-mono text-xs text-ink-lighter mb-0.5">problem</dt>
-                  <dd class="text-ink-light">Calibration and projection errors hide inside matrices — you can't debug geometry you can't see.</dd>
-                </div>
-                <div>
-                  <dt class="font-mono text-xs text-ink-lighter mb-0.5">system</dt>
-                  <dd class="text-ink-light">A browser-based viewer for TUMTraf-V2X: point clouds, camera frustums, 3D box selection, LiDAR-to-camera projection overlays, and multi-camera rays.</dd>
-                </div>
-                <div>
-                  <dt class="font-mono text-xs mb-0.5" style="color:var(--prs-rust)">technical tension</dt>
-                  <dd class="text-ink-light">A small extrinsic perturbation silently misplaces every projected box — the viewer includes a calibration-perturbation demo precisely to make that failure visible.</dd>
-                </div>
-                <div>
-                  <dt class="font-mono text-xs text-ink-lighter mb-0.5">output</dt>
-                  <dd class="text-ink-light">An interactive inspection tool for LiDAR&ndash;camera spatial relationships — running live in this site's demo archive.</dd>
-                </div>
-              </dl>
-              <div class="flex gap-5 mt-6 text-sm">
-                <a href={`/projects/${tumtraf.id}`} class="font-medium" style="color:var(--prs-accent)">Explore the case study &rarr;</a>
-                {tumtraf.data.demoPath && <a href={`/demo/${tumtraf.id}`} class="text-ink-lighter hover:text-ink transition-colors">Live demo</a>}
-              </div>
-            </div>
-
-            <figure class="m-0 relative order-1 lg:order-2">
-              <div class="rounded-xl overflow-hidden border border-border bg-warm-white">
+      <!-- Secondary row · TUMTraf + LiftDepth -->
+      <div class="max-w-6xl mx-auto px-6 pb-12">
+        <div class="grid sm:grid-cols-2 gap-8 pt-8 border-t border-border">
+          {tumtraf && (
+            <div>
+              <a href={`/projects/${tumtraf.id}`} class="group block rounded-xl overflow-hidden border border-border bg-warm-white mb-4">
                 <img
                   src="/images/projects/3d-pointcloud-mr0y6jd0.png"
                   alt="3D scene with LiDAR point cloud, camera frustums, and projection rays from the TUMTraf-V2X visualizer"
-                  class="w-full h-auto"
+                  class="w-full h-auto aspect-[16/10] object-cover group-hover:scale-[1.02] transition-transform duration-500"
                   loading="lazy"
                 />
+              </a>
+              <h3 class="font-medium text-lg mb-1.5 leading-snug">
+                <a href={`/projects/${tumtraf.id}`} class="hover:text-accent transition-colors">Making LiDAR&ndash;camera geometry visible</a>
+              </h3>
+              <p class="text-sm text-ink-light leading-relaxed mb-3">
+                A browser-based viewer for point clouds, camera frustums, and projection rays —
+                including a calibration-perturbation demo that shows how a small extrinsic error
+                misplaces every projected box.
+              </p>
+              <div class="flex gap-5 text-sm">
+                <a href={`/projects/${tumtraf.id}`} class="font-medium" style="color:var(--prs-accent)">Case study &rarr;</a>
+                {tumtraf.data.demoPath && <a href={`/demo/${tumtraf.id}`} class="text-ink-lighter hover:text-ink transition-colors">Demo</a>}
               </div>
-              <div class="absolute bottom-4 right-4 w-[34%] rounded-lg overflow-hidden border border-border-dark shadow-sm bg-warm-white">
+            </div>
+          )}
+          {liftdepth && (
+            <div>
+              <a href={`/projects/${liftdepth.id}`} class="group block rounded-xl overflow-hidden bg-[#151016] mb-4">
                 <img
-                  src="/images/projects/basler-image-mr0y6kl0.png"
-                  alt="The corresponding infrastructure camera image with detections"
-                  class="w-full h-auto"
+                  src="/images/projects/da2metricdepth-mqzna3r7.png"
+                  alt="Metric depth estimate of a KITTI driving frame from the LiftDepth Risk pipeline"
+                  class="w-full h-auto aspect-[16/10] object-cover group-hover:scale-[1.02] transition-transform duration-500"
                   loading="lazy"
                 />
-                <p class="font-mono text-[10px] text-ink-light bg-paper px-2 py-1 border-t border-border">infra camera view</p>
+              </a>
+              <h3 class="font-medium text-lg mb-1.5 leading-snug">
+                <a href={`/projects/${liftdepth.id}`} class="hover:text-accent transition-colors">Metric space from one camera</a>
+              </h3>
+              <p class="text-sm text-ink-light leading-relaxed mb-3">
+                A camera-only pipeline that lifts KITTI driving video into metric depth, road-aware
+                BEV occupancy, and object-level risk maps — compact object footprints instead of
+                noisy dense-depth blobs.
+              </p>
+              <div class="flex gap-5 text-sm">
+                <a href={`/projects/${liftdepth.id}`} class="font-medium" style="color:var(--prs-accent)">Case study &rarr;</a>
+                {liftdepth.data.demoPath && <a href={`/demo/${liftdepth.id}`} class="text-ink-lighter hover:text-ink transition-colors">Demo</a>}
               </div>
-              <figcaption class="font-mono text-[11px] text-ink-lighter mt-3">
-                fig. 04 &mdash; each frustum is a real infrastructure camera; rays connect image pixels to the shared world frame
-              </figcaption>
-            </figure>
-          </div>
+            </div>
+          )}
         </div>
-      )}
-    </section>
-
-    <!-- ══════════ 4 · Research direction ══════════ -->
-    <section class="bg-paper border-y border-border">
-      <div class="max-w-[68ch] mx-auto px-6 py-16">
-        <p class="font-mono text-xs text-ink-lighter mb-4">research direction</p>
-        <p class="font-serif text-xl leading-relaxed text-ink mb-4">
-          Today my depth is in perception and geometry — calibration, multi-sensor 3D understanding,
-          and the mathematics that keep reconstruction trustworthy.
-        </p>
-        <p class="text-ink-light leading-relaxed">
-          What pulls me forward is the question of transfer: whether that geometric grounding can make
-          learning-based robots more sample-efficient and more honest about what they know. It's an
-          early-stage interest in embodied intelligence, not a track record —
-          <a href="/research" class="font-medium" style="color:var(--prs-accent)">here's where it currently stands &rarr;</a>
-        </p>
       </div>
     </section>
 
-    <!-- ══════════ 5 · Selected Writing ══════════ -->
-    <section class="bg-cream">
+    <!-- ══════════ 4 · Research direction (compact, dark) ══════════ -->
+    <section class="bg-[#17161b] text-[#ece9e3]">
       <div class="max-w-6xl mx-auto px-6 py-16">
+        <div class="grid lg:grid-cols-[1fr_1.2fr] gap-8 lg:gap-14">
+          <div>
+            <p class="font-mono text-xs text-[#8b8578] mb-3">research direction</p>
+            <h2 class="font-serif text-2xl font-semibold leading-snug">Where this is heading</h2>
+          </div>
+          <div>
+            <p class="text-[#c7c2b8] leading-relaxed mb-6">
+              My depth today is in perception and geometry — calibration, multi-sensor 3D
+              understanding, and the mathematics that keep reconstruction trustworthy. What pulls me
+              forward is whether that geometric grounding can make learning-based robots more capable,
+              and more honest about what they know.
+            </p>
+            <dl class="space-y-2.5 text-sm mb-6">
+              <div class="flex gap-4">
+                <dt class="font-mono text-xs text-[#8b8578] w-36 shrink-0 pt-0.5">foundation</dt>
+                <dd class="text-[#c7c2b8]">perception, geometry, calibration, spatial systems</dd>
+              </div>
+              <div class="flex gap-4">
+                <dt class="font-mono text-xs text-[#8b8578] w-36 shrink-0 pt-0.5">developing direction</dt>
+                <dd class="text-[#c7c2b8]">embodied intelligence, robot learning — early-stage interest, not a track record</dd>
+              </div>
+              <div class="flex gap-4">
+                <dt class="font-mono text-xs w-36 shrink-0 pt-0.5" style="color:var(--prs-rust)">open question</dt>
+                <dd class="text-[#c7c2b8]">can geometric grounding help robots learn transferable physical behavior?</dd>
+              </div>
+            </dl>
+            <a href="/research" class="text-sm font-medium" style="color:var(--prs-accent-bright)">Read about the research direction &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 5 · Selected Writing (compact) ══════════ -->
+    <section class="bg-cream">
+      <div class="max-w-6xl mx-auto px-6 py-14">
         <div class="max-w-[68ch]">
-          <h2 class="font-serif text-2xl font-semibold mb-8">From the journal</h2>
+          <h2 class="font-serif text-2xl font-semibold mb-6">From the journal</h2>
 
           {featuredPost && (
-            <a href={`/blog/${featuredPost.id}`} class="group block pb-8 mb-6 border-b border-border">
-              <p class="font-mono text-[11px] text-ink-lighter mb-2">
+            <a href={`/blog/${featuredPost.id}`} class="group block pb-6 mb-5 border-b border-border">
+              <p class="font-mono text-[11px] text-ink-lighter mb-1.5">
                 {featuredPost.data.type.toLowerCase()} &middot; {formatDate(featuredPost.data.date)} &middot; {readingTime(featuredPost.body)} min read
               </p>
-              <h3 class="font-serif text-2xl sm:text-3xl font-semibold leading-snug mb-2 group-hover:text-accent transition-colors">
+              <h3 class="font-serif text-2xl font-semibold leading-snug mb-1.5 group-hover:text-accent transition-colors">
                 {featuredPost.data.title}
               </h3>
-              <p class="text-ink-light leading-relaxed">{featuredPost.data.summary}</p>
-              <p class="text-sm font-medium mt-3" style="color:var(--prs-accent)">Read &rarr;</p>
+              <p class="text-sm text-ink-light leading-relaxed">{featuredPost.data.summary}</p>
             </a>
           )}
 
-          <div class="space-y-4">
+          <div class="space-y-2.5 mb-5">
             {quietPosts.map((post) => (
-              <a href={`/blog/${post.id}`} class="group flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-                <span class="font-mono text-[11px] text-ink-lighter shrink-0 sm:w-28">{formatDate(post.data.date, { month: "short", year: "numeric" })}</span>
-                <span class="text-ink group-hover:text-accent transition-colors">{post.data.title}</span>
+              <a href={`/blog/${post.id}`} class="group flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-4">
+                <span class="font-mono text-[11px] text-ink-lighter shrink-0 sm:w-24">{formatDate(post.data.date, { month: "short", year: "numeric" })}</span>
+                <span class="text-sm text-ink group-hover:text-accent transition-colors">{post.data.title}</span>
               </a>
             ))}
           </div>
-          <a href="/blog" class="inline-block mt-6 text-sm text-ink-lighter hover:text-accent transition-colors">Browse all writing &rarr;</a>
+          <a href="/blog" class="text-sm text-ink-lighter hover:text-accent transition-colors">View all writing &rarr;</a>
         </div>
       </div>
     </section>
 
-    <!-- ══════════ 6 · Personal / collaboration ══════════ -->
+    <!-- ══════════ 6 · Contact (slim, flows into the footer) ══════════ -->
     <section class="bg-warm-white border-t border-border">
-      <div class="max-w-[68ch] mx-auto px-6 py-14">
-        <p class="font-serif text-lg text-ink leading-relaxed mb-5">
-          I like hearing from people building real systems — robots, sensors, maps, or the tooling
-          around them. If that's you, say hello.
+      <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <p class="font-serif text-lg text-ink leading-relaxed max-w-md">
+          Building real systems — robots, sensors, maps? Say hello.
         </p>
         <div class="flex flex-wrap gap-3">
-          {socials.map((s) => (
+          {socials.filter((s) => ["Email", "GitHub", "LinkedIn"].includes(s.label)).map((s) => (
             <a href={s.href} class="px-4 py-2 border border-border-dark rounded-lg text-sm text-ink-light hover:text-accent hover:border-accent transition-all">
               {s.label}
             </a>
