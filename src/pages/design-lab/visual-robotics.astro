@@ -1,0 +1,152 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import DesignLabBanner from "../../components/design-lab/DesignLabBanner.astro";
+import { getCollection } from "astro:content";
+
+const allProjects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const liftdepth = allProjects.find((p) => p.id.startsWith("liftdepth"));
+// Hero already features IPT's camera/BEV pair, and liftdepth is reserved
+// below for its own multi-frame strip (it has 6 real images) — so the
+// lead/second slots come from the remaining projects that have images.
+const visualCandidates = allProjects.filter(
+  (p) => p.data.images.length > 0 && !p.id.startsWith("ipt") && !p.id.startsWith("liftdepth")
+);
+const [lead, second] = visualCandidates.slice(0, 2);
+---
+
+<!--
+  Prototype B: Visual Robotics Showcase.
+  Dark treatment is scoped to image "mattes" only (literal one-off
+  bg-[#...] classes on the media wrappers below — deliberately not tied
+  to the site's data-theme dark-mode system, since these should look
+  the same regardless of the visitor's light/dark preference). Body
+  text stays on the warm light foundation throughout, so this reads as
+  a photography/case-study presentation, not a dark application shell.
+-->
+<Base title="Design Lab · Visual Robotics" noindex>
+  <DesignLabBanner active="/design-lab/visual-robotics" />
+  <Nav />
+
+  <main class="flex-1">
+    <!-- Hero: large real imagery, minimal text, one purposeful crossfade
+         showing raw camera -> annotated BEV. Both frames are from IPT
+         (infra-image + bev-image) — genuinely the camera view and BEV
+         tracking output of the same real pipeline, not two unrelated
+         projects stitched together to imply a transformation that
+         didn't happen. -->
+    <section class="bg-[#18181c]">
+      <div class="relative overflow-hidden" style="aspect-ratio:16/8;">
+        <img src="/images/projects/infra-image-mqwlhdup.png" alt="Raw infrastructure camera feed with detections, from the IPT pipeline" class="dl-fade-a absolute inset-0 w-full h-full object-cover" />
+        <img src="/images/projects/bev-image-mqwlhfj0.png" alt="The same IPT pipeline's tracked bird's-eye-view output" class="dl-fade-b absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/10"></div>
+        <div class="absolute inset-x-0 bottom-0 px-6 sm:px-10 pb-10 max-w-3xl">
+          <p class="text-xs font-mono uppercase tracking-wider text-white/60 mb-3">Hitesh Kumar &middot; AI &amp; Robotics Engineer</p>
+          <h1 class="font-serif text-4xl sm:text-5xl font-semibold text-white leading-tight">
+            Real perception systems, built from raw sensor data to tracked understanding.
+          </h1>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Work: full-width immersive strips, dark matte around media,
+         narrative on the light foundation -->
+    <section class="bg-cream">
+      <div class="max-w-6xl mx-auto px-6 py-16">
+        <h2 class="font-serif text-2xl font-semibold mb-10">Selected Work</h2>
+
+        {lead && (
+          <div class="mb-16">
+            <div class="bg-[#151518] rounded-2xl overflow-hidden mb-6">
+              <img src={lead.data.images[0]?.src} alt={lead.data.images[0]?.alt} class="w-full h-auto max-h-[520px] object-cover mx-auto" loading="lazy" />
+            </div>
+            <div class="grid sm:grid-cols-[1fr_auto] gap-6 items-start">
+              <div>
+                <p class="text-xs font-mono text-accent uppercase tracking-wider mb-2">{lead.data.status} &middot; {lead.data.year}</p>
+                <h3 class="font-serif text-2xl font-semibold mb-2">
+                  <a href={`/projects/${lead.id}`} class="hover:text-accent transition-colors">{lead.data.title}</a>
+                </h3>
+                <p class="text-ink-light leading-relaxed max-w-[60ch]">{lead.data.description}</p>
+              </div>
+              <div class="flex gap-3 shrink-0">
+                <a href={`/projects/${lead.id}`} class="px-4 py-2 bg-ink text-cream rounded-lg text-sm font-medium hover:bg-ink-light transition-all">Case study</a>
+                {lead.data.demoPath && <a href={`/demo/${lead.id}`} class="px-4 py-2 border border-border-dark rounded-lg text-sm text-ink-light hover:text-accent hover:border-accent transition-all">Demo</a>}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {second && (
+          <div class="mb-16">
+            <div class="bg-[#151518] rounded-2xl overflow-hidden mb-6">
+              <img src={second.data.images[0]?.src} alt={second.data.images[0]?.alt} class="w-full h-auto max-h-[420px] object-cover mx-auto" loading="lazy" />
+            </div>
+            <div class="grid sm:grid-cols-[1fr_auto] gap-6 items-start">
+              <div>
+                <p class="text-xs font-mono text-accent uppercase tracking-wider mb-2">{second.data.status} &middot; {second.data.year}</p>
+                <h3 class="font-serif text-2xl font-semibold mb-2">
+                  <a href={`/projects/${second.id}`} class="hover:text-accent transition-colors">{second.data.title}</a>
+                </h3>
+                <p class="text-ink-light leading-relaxed max-w-[60ch]">{second.data.description}</p>
+              </div>
+              <a href={`/projects/${second.id}`} class="px-4 py-2 bg-ink text-cream rounded-lg text-sm font-medium hover:bg-ink-light transition-all shrink-0">Case study</a>
+            </div>
+          </div>
+        )}
+
+        <!-- Third project: visually distinct — a strip of its multiple real
+             frames rather than one hero image, since this one has 6 -->
+        {liftdepth && (() => {
+          const p = liftdepth;
+          const frames = p.data.images.slice(0, 4);
+          return (
+            <div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#151518] rounded-2xl overflow-hidden p-2 mb-6">
+                {frames.map((img) => (
+                  <img src={img.src} alt={img.alt} class="w-full aspect-square object-cover rounded-lg" loading="lazy" />
+                ))}
+              </div>
+              <div class="grid sm:grid-cols-[1fr_auto] gap-6 items-start">
+                <div>
+                  <p class="text-xs font-mono text-accent uppercase tracking-wider mb-2">{p.data.status} &middot; {p.data.year}</p>
+                  <h3 class="font-serif text-2xl font-semibold mb-2">
+                    <a href={`/projects/${p.id}`} class="hover:text-accent transition-colors">{p.data.title}</a>
+                  </h3>
+                  <p class="text-ink-light leading-relaxed max-w-[60ch]">{p.data.description}</p>
+                </div>
+                <a href={`/projects/${p.id}`} class="px-4 py-2 bg-ink text-cream rounded-lg text-sm font-medium hover:bg-ink-light transition-all shrink-0">Case study</a>
+              </div>
+            </div>
+          );
+        })()}
+
+        <div class="mt-14">
+          <a href="/projects" class="text-sm font-medium text-accent hover:text-ink transition-colors">View all work &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Research + Writing: kept light and quiet on purpose, for contrast -->
+    <section class="bg-warm-white border-t border-border">
+      <div class="max-w-[68ch] mx-auto px-6 py-16">
+        <h2 class="font-serif text-xl font-semibold mb-3">Where this is headed</h2>
+        <p class="text-ink-light leading-relaxed">
+          Geometry and perception today; an early, honest interest in how that grounding transfers to
+          robots that learn, not just perceive.
+          <a href="/research" class="text-accent hover:text-ink transition-colors">More on my research direction &rarr;</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Base>
+
+<style>
+  .dl-fade-a, .dl-fade-b { animation-duration: 9s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+  .dl-fade-a { animation-name: dl-crossfade-a; }
+  .dl-fade-b { animation-name: dl-crossfade-b; opacity: 0; }
+  @keyframes dl-crossfade-a { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes dl-crossfade-b { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+</style>

@@ -1,0 +1,101 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import DesignLabBanner from "../../components/design-lab/DesignLabBanner.astro";
+import TableOfContents from "../../components/TableOfContents.astro";
+import { getEntry, render } from "astro:content";
+import { formatDate, readingTime } from "../../lib/format";
+
+// Reusing a real existing post rather than inventing content. The
+// table-of-contents component, .prose typography, and heading-demotion
+// fix are all unchanged from the shipped implementation — those weren't
+// part of the visual-direction feedback, only the homepage was.
+const post = await getEntry("blog", "2025-11-15-kalman-filters");
+const { Content } = await render(post!);
+const mins = readingTime(post!.body);
+---
+
+<Base title="Design Lab · Article Example" noindex>
+  <DesignLabBanner active="/design-lab/article-example" />
+  <Nav />
+
+  <main class="flex-1" style="--dl-accent:#4338ca; --dl-rust:#b5502e;">
+    <article>
+      <section class="bg-cream">
+        <div class="max-w-6xl mx-auto px-6 pt-16 pb-8">
+          <div class="max-w-[68ch] mx-auto">
+            <a href="/design-lab/hybrid-journal" class="text-sm text-ink-lighter hover:opacity-70 transition-opacity">&larr; Design lab</a>
+            <div class="mt-5">
+              <span class="text-xs font-mono uppercase tracking-wider" style="color:var(--dl-rust)">{post!.data.type}</span>
+              <h1 class="font-serif text-3xl sm:text-4xl font-semibold mt-2 mb-2 leading-tight">{post!.data.title}</h1>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-lighter font-mono">
+                <span>{formatDate(post!.data.date)}</span>
+                <span aria-hidden="true">&middot;</span>
+                <span>{mins} min read</span>
+              </div>
+              <div class="flex gap-2 flex-wrap mt-4">
+                {post!.data.tags.map((tag) => (
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-cream-dark text-ink-lighter">{tag}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Wide image breakout demo: intentionally wider than the prose
+           column, using a real project image (not part of this post's
+           actual content) purely to demonstrate the pattern. -->
+      <figure class="max-w-6xl mx-auto px-6 mb-2 m-0">
+        <div class="rounded-xl overflow-hidden bg-[#151518]">
+          <img
+            src="/images/projects/risk-map-mqznadc3.png"
+            alt="Demonstration of a wide figure breaking past the prose column — BEV tracking view from LiftDepth Risk"
+            class="w-full h-auto max-h-[420px] object-cover mx-auto"
+          />
+        </div>
+        <figcaption class="text-xs font-mono text-ink-lighter uppercase tracking-wider mt-3 max-w-[68ch] mx-auto">
+          Demo: a figure that breaks past the 68ch prose measure to the wide page canvas — for images that need more room than body text does.
+        </figcaption>
+      </figure>
+
+      <section class="bg-warm-white">
+        <div class="max-w-6xl mx-auto px-6 py-12">
+          <div class="grid xl:grid-cols-[1fr_220px] gap-12 max-w-[calc(68ch+220px+3rem)] mx-auto">
+            <div class="min-w-0">
+              <TableOfContents variant="mobile" />
+
+              <!-- Technical callout demo -->
+              <div class="rounded-lg px-5 py-4 mb-8 max-w-[68ch]" style="background:color-mix(in srgb, var(--dl-accent) 8%, var(--color-warm-white)); border-left: 3px solid var(--dl-accent);">
+                <p class="text-xs font-mono uppercase tracking-wider mb-1" style="color:var(--dl-accent)">Callout — demo</p>
+                <p class="text-sm text-ink-light leading-relaxed">
+                  This is a demonstration of a technical callout: a way to highlight a definition, gotcha, or
+                  aside without breaking the reading flow. Not part of the original post.
+                </p>
+              </div>
+
+              <div class="prose article-prose max-w-none">
+                <Content />
+              </div>
+
+              <div class="mt-12 pt-8 border-t border-border">
+                <p class="text-xs font-mono text-ink-lighter uppercase tracking-wider mb-1.5">Related project — demo</p>
+                <a href="/projects/liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk" class="group block border border-border rounded-xl p-5 hover:border-border-dark hover:shadow-md transition-all">
+                  <h3 class="font-medium group-hover:opacity-80 transition-opacity">LiftDepth Risk: Road-Aware Monocular BEV Occupancy and Object Risk</h3>
+                  <p class="text-sm text-ink-light mt-1">A camera-only perception pipeline that turns driving video into metric depth, road-aware BEV occupancy, and object-aware risk heatmaps.</p>
+                </a>
+              </div>
+            </div>
+
+            <div class="hidden xl:block">
+              <TableOfContents variant="desktop" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <Footer />
+</Base>

@@ -1,0 +1,178 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import DesignLabBanner from "../../components/design-lab/DesignLabBanner.astro";
+import { getCollection } from "astro:content";
+import { formatDate, readingTime } from "../../lib/format";
+
+const allProjects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+// Hero already features TUMTraf's point-cloud image — pick Selected Work
+// from projects that (a) actually have real images to show, since this
+// is a visually-led layout, and (b) aren't a repeat of the hero image.
+const visualCandidates = allProjects.filter((p) => p.data.images.length > 0 && !p.id.startsWith("tumtraf"));
+const [lead, second, third] = visualCandidates.slice(0, 3);
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+---
+
+<Base title="Design Lab · Warm Editorial" noindex>
+  <DesignLabBanner active="/design-lab/warm-editorial" />
+  <Nav />
+
+  <!--
+    Prototype A: Warm Editorial.
+    Local accent overrides, scoped to this page only — does not touch the
+    real site's tokens in global.css. --dl-accent is a slightly bolder,
+    more saturated indigo than the shipped #4f46c9 (an experiment in
+    response to "accent too weak to add energy"). --dl-rust is a
+    restrained secondary warm accent, close to the portfolio's pre-revamp
+    terracotta, used sparingly.
+  -->
+  <main class="flex-1" style="--dl-accent:#4338ca; --dl-rust:#b5502e;">
+    <!-- Hero -->
+    <section class="bg-cream">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-20">
+        <div class="grid lg:grid-cols-[1.05fr_0.95fr] gap-14 items-center">
+          <div>
+            <span class="inline-block text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full text-white mb-6" style="background:var(--dl-accent)">
+              AI &amp; Robotics Engineer
+            </span>
+            <h1 class="font-serif text-5xl sm:text-6xl font-semibold leading-[1.08] mb-6">
+              I build machines<br />that <span style="color:var(--dl-accent)">see</span>, understand,<br />and <span style="border-bottom:3px solid var(--dl-rust)">move</span>.
+            </h1>
+            <p class="font-serif italic text-xl text-ink-light leading-relaxed max-w-lg mb-8">
+              Roboticist and perception engineer working across cameras, 3D geometry, and calibration —
+              currently exploring how that grounding carries into embodied, learning-based robotics.
+            </p>
+            <div class="flex gap-4">
+              <a href="#work" class="px-6 py-3 rounded-lg text-sm font-medium text-white transition-all hover:-translate-y-0.5 hover:shadow-lg" style="background:var(--dl-accent)">
+                See my work
+              </a>
+              <a href="/about" class="px-6 py-3 border border-border-dark text-ink-light rounded-lg text-sm font-medium hover:text-ink hover:-translate-y-0.5 transition-all">
+                About me
+              </a>
+            </div>
+          </div>
+
+          <figure class="m-0">
+            <div class="rounded-2xl overflow-hidden border border-border shadow-sm">
+              <img
+                src="/images/projects/3d-pointcloud-mr0y6jd0.png"
+                alt="3D point cloud and camera frustum visualization from the TUMTraf-V2X infrastructure viewer"
+                class="w-full h-auto object-cover"
+              />
+            </div>
+            <figcaption class="text-xs font-mono text-ink-lighter uppercase tracking-wider mt-3">
+              Infrastructure LiDAR + camera projection — TUMTraf-V2X visualizer
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Work: editorial, alternating, not a card grid -->
+    <section id="work" class="bg-warm-white border-t border-border">
+      <div class="max-w-6xl mx-auto px-6 py-20">
+        <h2 class="font-serif text-3xl font-semibold mb-14">Selected Work</h2>
+
+        <!-- Lead project: visual left, narrative right, image breaks past prose measure -->
+        {lead && (
+          <div class="grid lg:grid-cols-2 gap-10 items-center mb-20 pb-20 border-b border-border">
+            <a href={`/projects/${lead.id}`} class="block rounded-xl overflow-hidden border border-border group">
+              <img src={lead.data.images[0]?.src} alt={lead.data.images[0]?.alt} class="w-full h-auto group-hover:scale-[1.02] transition-transform duration-500" />
+            </a>
+            <div>
+              <p class="text-xs font-mono uppercase tracking-wider mb-3" style="color:var(--dl-rust)">Case study &middot; {lead.data.status}</p>
+              <h3 class="font-serif text-2xl font-semibold mb-3">
+                <a href={`/projects/${lead.id}`} class="hover:opacity-80 transition-opacity">{lead.data.title}</a>
+              </h3>
+              <p class="text-ink-light leading-relaxed mb-4">{lead.data.description}</p>
+              <div class="flex gap-2 mb-5">
+                {lead.data.tags.slice(0, 2).map((t) => (
+                  <span class="text-xs font-mono text-ink-lighter">{t}</span>
+                ))}
+              </div>
+              <div class="flex gap-4 text-sm">
+                <a href={`/projects/${lead.id}`} class="font-medium" style="color:var(--dl-accent)">Read the case study &rarr;</a>
+                {lead.data.demoPath && <a href={`/demo/${lead.id}`} class="text-ink-lighter hover:text-ink transition-colors">Try the demo</a>}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <!-- Second: narrative left, visual right -->
+        {second && (
+          <div class="grid lg:grid-cols-2 gap-10 items-center mb-20 pb-20 border-b border-border">
+            <div class="lg:order-1 order-2">
+              <p class="text-xs font-mono uppercase tracking-wider mb-3" style="color:var(--dl-rust)">Case study &middot; {second.data.status}</p>
+              <h3 class="font-serif text-2xl font-semibold mb-3">
+                <a href={`/projects/${second.id}`} class="hover:opacity-80 transition-opacity">{second.data.title}</a>
+              </h3>
+              <p class="text-ink-light leading-relaxed mb-4">{second.data.description}</p>
+              <div class="flex gap-2 mb-5">
+                {second.data.tags.slice(0, 2).map((t) => <span class="text-xs font-mono text-ink-lighter">{t}</span>)}
+              </div>
+              <a href={`/projects/${second.id}`} class="text-sm font-medium" style="color:var(--dl-accent)">Read the case study &rarr;</a>
+            </div>
+            <a href={`/projects/${second.id}`} class="lg:order-2 order-1 block rounded-xl overflow-hidden border border-border group">
+              <img src={second.data.images[0]?.src} alt={second.data.images[0]?.alt} class="w-full h-auto group-hover:scale-[1.02] transition-transform duration-500" />
+            </a>
+          </div>
+        )}
+
+        <!-- Third: smaller, visually distinct pairing (not matching the two above) -->
+        {third && (
+          <a href={`/projects/${third.id}`} class="group grid sm:grid-cols-[220px_1fr] gap-6 items-center">
+            <div class="rounded-xl overflow-hidden border border-border">
+              <img src={third.data.images[0]?.src} alt={third.data.images[0]?.alt} class="w-full h-auto group-hover:scale-[1.03] transition-transform duration-500" />
+            </div>
+            <div>
+              <p class="text-xs font-mono uppercase tracking-wider mb-2" style="color:var(--dl-rust)">Also &middot; {third.data.status}</p>
+              <h3 class="font-medium text-lg mb-1.5 group-hover:opacity-80 transition-opacity">{third.data.title}</h3>
+              <p class="text-sm text-ink-light leading-relaxed">{third.data.description}</p>
+            </div>
+          </a>
+        )}
+
+        <div class="mt-14">
+          <a href="/projects" class="text-sm font-medium" style="color:var(--dl-accent)">View all work &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Research direction: plain editorial paragraph, no widgets -->
+    <section class="bg-cream border-t border-border">
+      <div class="max-w-[68ch] mx-auto px-6 py-20">
+        <h2 class="font-serif text-2xl font-semibold mb-4">Where this is headed</h2>
+        <p class="text-ink-light text-lg leading-relaxed">
+          My work sits at the intersection of geometry and perception — calibration, structure from
+          motion, and multi-sensor 3D understanding. I'm increasingly interested in how that grounding
+          transfers to robots that learn, not just perceive. It's an early, honest direction rather than
+          a track record.
+          <a href="/research" style="color:var(--dl-accent)" class="font-medium">More on my research direction &rarr;</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Selected Writing: editorial list, not boxes -->
+    <section class="bg-warm-white border-t border-border">
+      <div class="max-w-[68ch] mx-auto px-6 py-20">
+        <h2 class="font-serif text-2xl font-semibold mb-8">Selected Writing</h2>
+        <div class="divide-y divide-border">
+          {posts.map((post) => (
+            <a href={`/blog/${post.id}`} class="group block py-5 first:pt-0">
+              <p class="text-xs font-mono text-ink-lighter mb-1">{formatDate(post.data.date)} &middot; {readingTime(post.body)} min</p>
+              <h3 class="font-serif text-xl group-hover:opacity-80 transition-opacity">{post.data.title}</h3>
+              <p class="text-sm text-ink-light mt-1">{post.data.summary}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Base>

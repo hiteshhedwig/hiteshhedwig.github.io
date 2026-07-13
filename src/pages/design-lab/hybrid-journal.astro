@@ -1,0 +1,169 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import DesignLabBanner from "../../components/design-lab/DesignLabBanner.astro";
+import { getCollection } from "astro:content";
+import { formatDate, readingTime } from "../../lib/format";
+
+const allProjects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+// Hero already features LiftDepth's depth-estimation image — pick
+// Selected Work from projects with real images that aren't a repeat.
+const visualCandidates = allProjects.filter((p) => p.data.images.length > 0 && !p.id.startsWith("liftdepth"));
+const [lead, second, third] = visualCandidates.slice(0, 3);
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const steps = [
+  { label: "Perception & geometry", detail: "calibration, structure from motion" },
+  { label: "3D understanding", detail: "multi-sensor fusion, BEV" },
+  { label: "Embodied intelligence", detail: "an early, honest direction" },
+];
+---
+
+<!--
+  Prototype C: Hybrid Technical Journal — warm editorial foundation (A)
+  with selective dark media mattes for project imagery (B). Likely
+  preferred direction per the brief.
+-->
+<Base title="Design Lab · Hybrid Journal" noindex>
+  <DesignLabBanner active="/design-lab/hybrid-journal" />
+  <Nav />
+
+  <main class="flex-1" style="--dl-accent:#4338ca; --dl-rust:#b5502e;">
+    <!-- Hero: editorial text, then one large dramatic real image full-width below -->
+    <section class="bg-cream">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-10">
+        <span class="inline-block text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full text-white mb-6" style="background:var(--dl-accent)">
+          AI &amp; Robotics Engineer
+        </span>
+        <h1 class="font-serif text-5xl sm:text-6xl font-semibold leading-[1.08] max-w-3xl mb-6">
+          A technical journal of building machines that <span style="color:var(--dl-accent)">see</span>,
+          understand, and <span style="border-bottom:3px solid var(--dl-rust)">move</span>.
+        </h1>
+        <p class="font-serif italic text-xl text-ink-light leading-relaxed max-w-2xl">
+          Roboticist and perception engineer working across cameras, 3D geometry, and calibration —
+          documenting the path from precise geometric perception toward embodied, learning-based robotics.
+        </p>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-6 pb-16">
+        <figure class="m-0 rounded-2xl overflow-hidden bg-[#151016]">
+          <img
+            src="/images/projects/da2metricdepth-mqzna3r7.png"
+            alt="Monocular metric depth estimation from the LiftDepth Risk pipeline"
+            class="w-full h-auto max-h-[440px] object-cover mx-auto"
+          />
+        </figure>
+        <figcaption class="text-xs font-mono text-ink-lighter uppercase tracking-wider mt-3">
+          Monocular metric depth estimation — LiftDepth Risk
+        </figcaption>
+      </div>
+    </section>
+
+    <!-- Progression motif -->
+    <section class="bg-warm-white border-y border-border">
+      <div class="max-w-6xl mx-auto px-6 py-8">
+        <div class="grid sm:grid-cols-3 gap-6">
+          {steps.map((s, i) => (
+            <div class="flex items-baseline gap-3">
+              <span class="font-mono text-sm shrink-0" style="color:var(--dl-rust)">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <p class="font-medium text-ink">{s.label}</p>
+                <p class="text-xs text-ink-lighter">{s.detail}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Work: alternating dark-matte / light-frame treatment -->
+    <section class="bg-cream">
+      <div class="max-w-6xl mx-auto px-6 py-16">
+        <h2 class="font-serif text-3xl font-semibold mb-14">Selected Work</h2>
+
+        {lead && (
+          <div class="mb-16 pb-16 border-b border-border">
+            <div class="bg-[#16131a] rounded-2xl overflow-hidden mb-6">
+              <img src={lead.data.images[0]?.src} alt={lead.data.images[0]?.alt} class="w-full h-auto max-h-[480px] object-cover mx-auto" loading="lazy" />
+            </div>
+            <div class="grid lg:grid-cols-[1fr_auto] gap-6 items-start">
+              <div>
+                <p class="text-xs font-mono uppercase tracking-wider mb-2" style="color:var(--dl-rust)">Case study &middot; {lead.data.status}</p>
+                <h3 class="font-serif text-2xl font-semibold mb-2">
+                  <a href={`/projects/${lead.id}`} class="hover:opacity-80 transition-opacity">{lead.data.title}</a>
+                </h3>
+                <p class="text-ink-light leading-relaxed max-w-[60ch]">{lead.data.description}</p>
+              </div>
+              <div class="flex gap-3 shrink-0">
+                <a href={`/projects/${lead.id}`} class="px-4 py-2 rounded-lg text-sm font-medium text-white transition-all" style="background:var(--dl-accent)">Read case study</a>
+                {lead.data.demoPath && <a href={`/demo/${lead.id}`} class="px-4 py-2 border border-border-dark rounded-lg text-sm text-ink-light hover:text-ink transition-all">Demo</a>}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div class="grid lg:grid-cols-2 gap-10">
+          {second && (
+            <a href={`/projects/${second.id}`} class="group block">
+              <div class="rounded-xl overflow-hidden border border-border mb-4">
+                <img src={second.data.images[0]?.src} alt={second.data.images[0]?.alt} class="w-full h-auto group-hover:scale-[1.02] transition-transform duration-500" loading="lazy" />
+              </div>
+              <p class="text-xs font-mono uppercase tracking-wider mb-1.5" style="color:var(--dl-rust)">{second.data.status} &middot; {second.data.year}</p>
+              <h3 class="font-medium text-lg mb-1.5 group-hover:opacity-80 transition-opacity">{second.data.title}</h3>
+              <p class="text-sm text-ink-light leading-relaxed">{second.data.description}</p>
+            </a>
+          )}
+          {third && (
+            <a href={`/projects/${third.id}`} class="group block">
+              <div class="rounded-xl overflow-hidden bg-[#16131a] mb-4">
+                <img src={third.data.images[0]?.src} alt={third.data.images[0]?.alt} class="w-full h-auto group-hover:scale-[1.02] transition-transform duration-500" loading="lazy" />
+              </div>
+              <p class="text-xs font-mono uppercase tracking-wider mb-1.5" style="color:var(--dl-rust)">{third.data.status} &middot; {third.data.year}</p>
+              <h3 class="font-medium text-lg mb-1.5 group-hover:opacity-80 transition-opacity">{third.data.title}</h3>
+              <p class="text-sm text-ink-light leading-relaxed">{third.data.description}</p>
+            </a>
+          )}
+        </div>
+
+        <div class="mt-14">
+          <a href="/projects" class="text-sm font-medium" style="color:var(--dl-accent)">View all work &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Research direction -->
+    <section class="bg-warm-white border-t border-border">
+      <div class="max-w-[68ch] mx-auto px-6 py-16">
+        <h2 class="font-serif text-2xl font-semibold mb-4">Where this is headed</h2>
+        <p class="text-ink-light text-lg leading-relaxed">
+          My work sits at the intersection of geometry and perception. I'm increasingly interested in
+          how that grounding transfers to robots that learn, not just perceive — an early, honest
+          direction, not a track record.
+          <a href="/research" style="color:var(--dl-accent)" class="font-medium">More on my research direction &rarr;</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Selected Writing -->
+    <section class="bg-cream border-t border-border">
+      <div class="max-w-[68ch] mx-auto px-6 py-16">
+        <h2 class="font-serif text-2xl font-semibold mb-8">Selected Writing</h2>
+        <div class="divide-y divide-border">
+          {posts.map((post) => (
+            <a href={`/blog/${post.id}`} class="group block py-5 first:pt-0">
+              <p class="text-xs font-mono text-ink-lighter mb-1">{formatDate(post.data.date)} &middot; {readingTime(post.body)} min</p>
+              <h3 class="font-serif text-xl group-hover:opacity-80 transition-opacity">{post.data.title}</h3>
+              <p class="text-sm text-ink-light mt-1">{post.data.summary}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Base>

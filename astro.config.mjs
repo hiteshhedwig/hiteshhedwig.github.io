@@ -6,7 +6,12 @@ import rehypeDemoteH1 from './src/lib/rehype-demote-h1.mjs';
 
 export default defineConfig({
   site: 'https://hitesh.one',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      // Internal design-review prototypes — never real public pages.
+      filter: (page) => !page.includes('/design-lab/'),
+    }),
+  ],
   markdown: {
     rehypePlugins: [rehypeDemoteH1],
   },
