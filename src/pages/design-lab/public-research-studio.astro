@@ -45,7 +45,7 @@ const socials = configEntry?.data.socials ?? [];
   <DesignLabBanner active="/design-lab/public-research-studio" />
   <Nav />
 
-  <main class="flex-1" style="--prs-accent:#4338ca; --prs-accent-bright:#8b83f0; --prs-rust:#c05a32;">
+  <main id="prs-main" class="flex-1">
 
     <!-- ══════════ 1 · Immersive technical hero (always dark) ══════════ -->
     <!-- Two editorial illustrations alternate as one slow crossfading
@@ -53,7 +53,7 @@ const socials = configEntry?.data.socials ?? [];
          (2) that spatial understanding supporting robotic action.
          These are the only generated visuals on the page; their captions
          label them as editorial/conceptual, never as system output. -->
-    <section id="hero" class="relative overflow-hidden bg-[#131217] text-[#ece9e3]">
+    <section id="hero" class="relative overflow-hidden bg-[#121116] text-[#f0ece5]">
       <div class="absolute inset-y-0 right-0 w-full lg:w-[58%] overflow-hidden">
         <!-- Slide 1: default-visible, also the no-JS static fallback. -->
         <Picture
@@ -85,8 +85,8 @@ const socials = configEntry?.data.socials ?? [];
           pictureAttributes={{ class: "hero-slide absolute inset-0", "data-hero-slide": "1" }}
           class="w-full h-full object-cover opacity-60 lg:opacity-95 hero-crop-2"
         />
-        <div class="absolute inset-0 bg-gradient-to-r from-[#131217] via-[#131217]/75 to-transparent lg:via-35% pointer-events-none"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#131217] via-transparent to-[#131217]/45 pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#121116] via-[#121116]/75 to-transparent lg:via-35% pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#121116] via-transparent to-[#121116]/45 pointer-events-none"></div>
       </div>
 
       <div class="relative max-w-6xl mx-auto px-6 pt-24 pb-16 lg:pt-36 lg:pb-24 lg:min-h-[600px] flex flex-col justify-center pointer-events-none">
@@ -94,17 +94,17 @@ const socials = configEntry?.data.socials ?? [];
           <p class="font-mono text-xs text-[#8b8578] mb-6">Hitesh Kumar &middot; perception / geometry / robotics</p>
           <h1 class="font-serif text-4xl sm:text-5xl font-semibold leading-[1.12] mb-6">
             I build perception systems that turn pixels and points into
-            <span style="color:var(--prs-accent-bright)">spatial decisions</span>.
+            <span class="rust-underline">spatial decisions</span>.
           </h1>
-          <p class="text-lg text-[#c7c2b8] leading-relaxed mb-9 max-w-lg">
+          <p class="text-lg text-[#aaa39a] leading-relaxed mb-9 max-w-lg">
             Cameras, LiDAR, 3D geometry, calibration, and sensor fusion — and, increasingly,
             how that geometric grounding can support robots that learn and act.
           </p>
           <div class="flex flex-wrap gap-4">
-            <a href="#work" class="px-6 py-3 rounded-lg text-sm font-medium text-white transition-all hover:-translate-y-0.5" style="background:var(--prs-accent)">
+            <a href="#work" class="px-6 py-3 rounded-lg text-sm font-medium bg-[#f0ece5] text-[#1b1920] border border-[#f0ece5] hover:bg-[#e3ddd2] hover:border-[#e3ddd2] transition-all hover:-translate-y-0.5">
               Explore the work
             </a>
-            <a href="/blog" class="px-6 py-3 rounded-lg text-sm font-medium border border-[#3a3944] text-[#c7c2b8] hover:text-white hover:border-[#5a5966] transition-all">
+            <a href="/blog" class="px-6 py-3 rounded-lg text-sm font-medium border border-[#48434d] text-[#aaa39a] hover:text-[#f0ece5] hover:border-[#5a5966] transition-all">
               Read the journal
             </a>
           </div>
@@ -124,10 +124,10 @@ const socials = configEntry?.data.socials ?? [];
              no-JS visitors). Small visual marks, ~40px hit targets. -->
         <div data-hero-controls class="hidden shrink-0 gap-0.5 -mr-3 -mb-2.5" role="group" aria-label="Hero visual selection">
           <button type="button" data-hero-goto="0" aria-pressed="true" aria-label="Show visual 1: pixels, depth and point geometry" class="p-3 group cursor-pointer">
-            <span class="hero-dot block w-2 h-2 rounded-full border border-[#8b8578] group-aria-pressed:bg-[#ece9e3] group-aria-pressed:border-[#ece9e3] transition-colors"></span>
+            <span class="hero-dot block w-2 h-2 rounded-full border border-[#8b8578] group-aria-pressed:bg-[#f0ece5] group-aria-pressed:border-[#f0ece5] transition-colors"></span>
           </button>
           <button type="button" data-hero-goto="1" aria-pressed="false" aria-label="Show visual 2: perception progressing toward robotic action" class="p-3 group cursor-pointer">
-            <span class="hero-dot block w-2 h-2 rounded-full border border-[#8b8578] group-aria-pressed:bg-[#ece9e3] group-aria-pressed:border-[#ece9e3] transition-colors"></span>
+            <span class="hero-dot block w-2 h-2 rounded-full border border-[#8b8578] group-aria-pressed:bg-[#f0ece5] group-aria-pressed:border-[#f0ece5] transition-colors"></span>
           </button>
         </div>
       </div>
@@ -195,7 +195,7 @@ const socials = configEntry?.data.socials ?? [];
                 keep its identity across cameras, frame after frame.
               </p>
               <div class="flex gap-5 text-sm">
-                <a href={`/projects/${ipt.id}`} class="font-medium" style="color:var(--prs-accent)">Explore the case study &rarr;</a>
+                <a href={`/projects/${ipt.id}`} class="font-medium text-accent hover:text-accent-hover transition-colors">Explore the case study &rarr;</a>
                 {ipt.data.demoPath && <a href={`/demo/${ipt.id}`} class="text-ink-lighter hover:text-ink transition-colors">Live demo</a>}
               </div>
             </div>
@@ -236,7 +236,7 @@ const socials = configEntry?.data.socials ?? [];
                 misplaces every projected box.
               </p>
               <div class="flex gap-5 text-sm">
-                <a href={`/projects/${tumtraf.id}`} class="font-medium" style="color:var(--prs-accent)">Case study &rarr;</a>
+                <a href={`/projects/${tumtraf.id}`} class="font-medium text-accent hover:text-accent-hover transition-colors">Case study &rarr;</a>
                 {tumtraf.data.demoPath && <a href={`/demo/${tumtraf.id}`} class="text-ink-lighter hover:text-ink transition-colors">Demo</a>}
               </div>
             </div>
@@ -271,7 +271,7 @@ const socials = configEntry?.data.socials ?? [];
                 noisy dense-depth blobs.
               </p>
               <div class="flex gap-5 text-sm">
-                <a href={`/projects/${liftdepth.id}`} class="font-medium" style="color:var(--prs-accent)">Case study &rarr;</a>
+                <a href={`/projects/${liftdepth.id}`} class="font-medium text-accent hover:text-accent-hover transition-colors">Case study &rarr;</a>
                 {liftdepth.data.demoPath && <a href={`/demo/${liftdepth.id}`} class="text-ink-lighter hover:text-ink transition-colors">Demo</a>}
               </div>
             </div>
@@ -281,7 +281,7 @@ const socials = configEntry?.data.socials ?? [];
     </section>
 
     <!-- ══════════ 4 · Research direction (compact, dark) ══════════ -->
-    <section class="bg-[#17161b] text-[#ece9e3]">
+    <section id="research" class="bg-[#1b1920] text-[#f0ece5]">
       <div class="max-w-6xl mx-auto px-6 py-16">
         <div class="grid lg:grid-cols-[1fr_1.2fr] gap-8 lg:gap-14">
           <div>
@@ -289,7 +289,7 @@ const socials = configEntry?.data.socials ?? [];
             <h2 class="font-serif text-2xl font-semibold leading-snug">Where this is heading</h2>
           </div>
           <div>
-            <p class="text-[#c7c2b8] leading-relaxed mb-6">
+            <p class="text-[#aaa39a] leading-relaxed mb-6">
               My depth today is in perception and geometry — calibration, multi-sensor 3D
               understanding, and the mathematics that keep reconstruction trustworthy. What pulls me
               forward is whether that geometric grounding can make learning-based robots more capable,
@@ -298,18 +298,18 @@ const socials = configEntry?.data.socials ?? [];
             <dl class="space-y-2.5 text-sm mb-6">
               <div class="flex gap-4">
                 <dt class="font-mono text-xs text-[#8b8578] w-36 shrink-0 pt-0.5">foundation</dt>
-                <dd class="text-[#c7c2b8]">perception, geometry, calibration, spatial systems</dd>
+                <dd class="text-[#aaa39a]">perception, geometry, calibration, spatial systems</dd>
               </div>
               <div class="flex gap-4">
                 <dt class="font-mono text-xs text-[#8b8578] w-36 shrink-0 pt-0.5">developing direction</dt>
-                <dd class="text-[#c7c2b8]">embodied intelligence, robot learning — early-stage interest, not a track record</dd>
+                <dd class="text-[#aaa39a]">embodied intelligence, robot learning — early-stage interest, not a track record</dd>
               </div>
               <div class="flex gap-4">
                 <dt class="font-mono text-xs w-36 shrink-0 pt-0.5" style="color:var(--prs-rust)">open question</dt>
-                <dd class="text-[#c7c2b8]">can geometric grounding help robots learn transferable physical behavior?</dd>
+                <dd class="text-[#aaa39a]">can geometric grounding help robots learn transferable physical behavior?</dd>
               </div>
             </dl>
-            <a href="/research" class="text-sm font-medium" style="color:var(--prs-accent-bright)">Read about the research direction &rarr;</a>
+            <a href="/research" class="text-sm font-medium text-[#8b89ae] hover:text-[#9c9abf] transition-colors">Read about the research direction &rarr;</a>
           </div>
         </div>
       </div>
@@ -367,6 +367,42 @@ const socials = configEntry?.data.socials ?? [];
 </Base>
 
 <style is:global>
+  /*
+   * Page-scoped color calibration (this stylesheet ships only with this
+   * route, so :root overrides here do NOT affect any other page).
+   * Replaces the saturated violet accent with a desaturated "ink indigo"
+   * + restrained warm rust, per theme. Utilities like text-accent and the
+   * global :focus-visible ring resolve from these tokens automatically.
+   */
+  :root {
+    --color-accent: #5f607f;        /* ink indigo, light theme */
+    --color-accent-hover: #4f506f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      --color-accent: #807fa6;      /* ink indigo, dark theme */
+      --color-accent-hover: #8b89ae;
+    }
+  }
+  :root[data-theme="dark"] {
+    --color-accent: #807fa6;
+    --color-accent-hover: #8b89ae;
+  }
+
+  /* Warm rust: one directional accent; slightly brighter variant on the
+     always-dark hero/research surfaces for contrast. */
+  #prs-main { --prs-rust: #a9563d; }
+  #hero, #research { --prs-rust: #b96548; }
+
+  /* Editorial underline for the hero phrase — hand-drawn rule feeling,
+     not a nav active state: thin, offset, allowed to skip descenders. */
+  .rust-underline {
+    text-decoration: underline;
+    text-decoration-color: var(--prs-rust);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.16em;
+  }
+
   /* Hero crossfade: opacity-only, no slide/zoom/pan. The global
      prefers-reduced-motion kill-switch (global.css) collapses this
      transition to ~0ms, so manual switching stays available with a
