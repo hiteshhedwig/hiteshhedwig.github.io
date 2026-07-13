@@ -1,0 +1,20 @@
+---
+import PageShell from "../components/PageShell.astro";
+---
+
+<PageShell title="Page not found — Hitesh" description="This page doesn't exist." noindex>
+  <main class="flex-1 flex items-center justify-center bg-cream px-6 py-24">
+    <div class="max-w-md text-center">
+      <p class="font-mono text-sm text-ink-lighter mb-3">404</p>
+      <h1 class="font-serif text-2xl font-semibold mb-3">This page doesn't exist</h1>
+      <p class="text-ink-light leading-relaxed mb-6">
+        The link might be broken, or the page may have moved. Here are some places to go instead.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="/" class="px-4 py-2 bg-ink text-cream rounded-lg text-sm font-medium hover:bg-ink-light transition-all">Home</a>
+        <a href="/projects" class="px-4 py-2 border border-border-dark text-ink-light rounded-lg text-sm hover:text-accent hover:border-accent transition-all">Work</a>
+        <a href="/blog" class="px-4 py-2 border border-border-dark text-ink-light rounded-lg text-sm hover:text-accent hover:border-accent transition-all">Writing</a>
+      </div>
+    </div>
+  </main>
+</PageShell>

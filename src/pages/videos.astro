@@ -1,23 +1,16 @@
 ---
-import Base from "../layouts/Base.astro";
-import Nav from "../components/Nav.astro";
-import Footer from "../components/Footer.astro";
+import PageShell from "../components/PageShell.astro";
 import { getCollection } from "astro:content";
+import { formatDate } from "../lib/format";
 
 const videos = (await getCollection("videos", ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-}
 ---
 
-<Base title="Videos — Hitesh">
-  <Nav />
-
-  <main class="flex-1">
+<PageShell title="Videos — Hitesh" description="Tutorials and deep dives on video." noindex={videos.length === 0}>
+  <main>
     <section class="bg-cream">
-      <div class="max-w-5xl mx-auto px-6 pt-16 pb-6">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-6">
         <div class="mb-2 fade-up">
           <h1 class="font-serif text-3xl font-semibold">Videos</h1>
         </div>
@@ -28,7 +21,17 @@ function formatDate(date: Date): string {
     </section>
 
     <section class="bg-warm-white">
-      <div class="max-w-5xl mx-auto px-6 py-10">
+      <div class="max-w-6xl mx-auto px-6 py-10">
+        {videos.length === 0 && (
+          <div class="max-w-md border border-dashed border-border-dark rounded-lg p-6 bg-cream/40 fade-up">
+            <p class="font-medium text-ink mb-1">No videos yet</p>
+            <p class="text-sm text-ink-light">
+              This is where video content will show up once it's published. In the meantime, see
+              <a href="/blog" class="text-accent hover:text-ink transition-colors">Writing</a>
+              or <a href="/projects" class="text-accent hover:text-ink transition-colors">Work</a>.
+            </p>
+          </div>
+        )}
         <div class="grid gap-6">
           {videos.map((video) => (
             <div class="group border border-border rounded-xl overflow-hidden bg-cream/50 hover:border-border-dark hover:shadow-md hover:-translate-y-0.5 transition-all fade-up">
@@ -52,7 +55,7 @@ function formatDate(date: Date): string {
                   </a>
                 </div>
                 <div class="p-5 flex-1">
-                  <span class="text-xs font-mono text-ink-lighter">{formatDate(video.data.date)}</span>
+                  <span class="text-xs font-mono text-ink-lighter">{formatDate(video.data.date, { month: "long", year: "numeric" })}</span>
                   <h2 class="font-medium text-lg mt-1 group-hover:text-accent transition-colors">
                     {video.data.title}
                   </h2>
@@ -81,9 +84,7 @@ function formatDate(date: Date): string {
       </div>
     </section>
   </main>
-
-  <Footer />
-</Base>
+</PageShell>
 
 <script>
   const observer = new IntersectionObserver(

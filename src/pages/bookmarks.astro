@@ -1,7 +1,5 @@
 ---
-import Base from "../layouts/Base.astro";
-import Nav from "../components/Nav.astro";
-import Footer from "../components/Footer.astro";
+import PageShell from "../components/PageShell.astro";
 import { getCollection } from "astro:content";
 
 const categories = (await getCollection("bookmarks")).sort(
@@ -9,12 +7,10 @@ const categories = (await getCollection("bookmarks")).sort(
 );
 ---
 
-<Base title="Bookmarks — Hitesh">
-  <Nav />
-
-  <main class="flex-1">
+<PageShell title="Bookmarks — Hitesh" description="Resources, tools, and websites I keep coming back to.">
+  <main>
     <section class="bg-cream">
-      <div class="max-w-5xl mx-auto px-6 pt-16 pb-6">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-6">
         <div class="mb-2 fade-up">
           <h1 class="font-serif text-3xl font-semibold">Bookmarks</h1>
         </div>
@@ -25,7 +21,7 @@ const categories = (await getCollection("bookmarks")).sort(
     </section>
 
     <section class="bg-warm-white">
-      <div class="max-w-5xl mx-auto px-6 py-10">
+      <div class="max-w-6xl mx-auto px-6 py-10">
         <div class="space-y-10">
           {categories.map((cat) => (
             <div class="fade-up">
@@ -54,9 +50,7 @@ const categories = (await getCollection("bookmarks")).sort(
       </div>
     </section>
   </main>
-
-  <Footer />
-</Base>
+</PageShell>
 
 <script>
   const observer = new IntersectionObserver(

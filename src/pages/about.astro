@@ -1,7 +1,5 @@
 ---
-import Base from "../layouts/Base.astro";
-import Nav from "../components/Nav.astro";
-import Footer from "../components/Footer.astro";
+import PageShell from "../components/PageShell.astro";
 import { getEntry, render } from "astro:content";
 
 const aboutEntry = await getEntry("site", "about");
@@ -10,12 +8,17 @@ const { Content } = await render(aboutEntry!);
 const config = configEntry?.data;
 ---
 
-<Base title="About — Hitesh">
-  <Nav />
-
-  <main class="flex-1">
+<!--
+  CONTENT NEEDED: the bio below renders exactly what's authored in
+  src/content/site/about.md — no biographical details have been added or
+  invented. If you want dedicated "background", "path through robotics",
+  or "roles/collaborations" sections, that copy needs to come from you;
+  see the final report for specifics.
+-->
+<PageShell title="About — Hitesh" description="Hitesh Kumar — robotics and perception engineer. Background, interests, and how to get in touch.">
+  <main>
     <section class="bg-cream">
-      <div class="max-w-5xl mx-auto px-6 pt-16 pb-6">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-6">
         <div class="mb-2 fade-up">
           <h1 class="font-serif text-3xl font-semibold">About</h1>
         </div>
@@ -23,11 +26,8 @@ const config = configEntry?.data;
     </section>
 
     <section class="bg-warm-white">
-      <div class="max-w-5xl mx-auto px-6 py-10">
-        <div class="max-w-3xl text-ink-light leading-relaxed
-          [&_p]:mb-4 [&_strong]:text-ink [&_strong]:font-medium
-          [&_a]:text-accent [&_a]:underline [&_a:hover]:text-ink
-          fade-up">
+      <div class="max-w-6xl mx-auto px-6 py-10">
+        <div class="max-w-[68ch] prose article-prose fade-up">
           <Content />
         </div>
       </div>
@@ -35,8 +35,8 @@ const config = configEntry?.data;
 
     {aboutEntry!.data.facts.length > 0 && (
       <section class="bg-cream">
-        <div class="max-w-5xl mx-auto px-6 py-10">
-          <div class="bg-paper border border-border rounded-xl p-6 max-w-3xl fade-up">
+        <div class="max-w-6xl mx-auto px-6 py-10">
+          <div class="bg-paper border border-border rounded-xl p-6 max-w-[68ch] fade-up">
             <h2 class="font-serif text-lg font-semibold text-ink mb-4">A few things about me</h2>
             <ul class="space-y-2 text-sm">
               {aboutEntry!.data.facts.map((fact) => (
@@ -52,8 +52,8 @@ const config = configEntry?.data;
     )}
 
     <section class="bg-warm-white">
-      <div class="max-w-5xl mx-auto px-6 py-10">
-        <div class="max-w-3xl fade-up">
+      <div class="max-w-6xl mx-auto px-6 py-10">
+        <div class="max-w-[68ch] fade-up">
           <h2 class="font-serif text-xl font-semibold text-ink mb-4">Get in touch</h2>
           <p class="text-ink-light mb-4">
             I love hearing from people working on interesting problems. Whether you want to
@@ -61,7 +61,7 @@ const config = configEntry?.data;
           </p>
 
           {config?.socials && config.socials.length > 0 && (
-            <div class="flex flex-wrap gap-3">
+            <div class="flex flex-wrap gap-3 mb-6">
               {config.socials.map((s) => (
                 <a
                   href={s.href}
@@ -72,13 +72,16 @@ const config = configEntry?.data;
               ))}
             </div>
           )}
+
+          <p class="text-sm text-ink-lighter">
+            Also on this site:
+            <a href="/bookmarks" class="text-accent hover:text-ink transition-colors">bookmarks &amp; reading list &rarr;</a>
+          </p>
         </div>
       </div>
     </section>
   </main>
-
-  <Footer />
-</Base>
+</PageShell>
 
 <script>
   const observer = new IntersectionObserver(
