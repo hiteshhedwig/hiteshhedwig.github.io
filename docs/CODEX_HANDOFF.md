@@ -2,7 +2,7 @@
 
 Authoritative context for a fresh coding session. Everything below was
 verified against the repository on **2026-07-17** through Work-index
-prototype implementation commit `5213dcd` on branch
+prototype refinement commit `592986e` on branch
 `revamp/workstation-work-index-v1`. Where something could not
 be verified it is marked as such.
 
@@ -23,7 +23,7 @@ be verified it is marked as such.
   visual direction for later page redesigns. Other pages retain their
   previous visual systems.
 - **Current branch**: `revamp/workstation-work-index-v1`; Work-index
-  prototype implementation commit `5213dcd` (created from approved site
+  prototype implementation commits `5213dcd` and `592986e` (created from approved site
   branch `revamp/retro-workstation-site-v1` at `fc29264`).
 - **Production-ready**: everything on `revamp/editorial-portfolio-v1`
   (Journal system live on /blog, editorial homepage live on /, robustness
@@ -48,8 +48,8 @@ be verified it is marked as such.
 | Path | `/home/hedwig/heetez/cool_stuff/portfolio/hitesh.one` |
 | Remote | `pages` → `git@github.com:hiteshhedwig/hiteshhedwig.github.io.git` (only `pages/main` exists remotely) |
 | Branch | `revamp/workstation-work-index-v1` |
-| Commit | `5213dcd` "experiment: add Workstation project registry" (implementation) |
-| Working tree | handoff documentation update plus intentionally untracked `docs/WORK_PAGE_AUDIT.md`, `res.txt`, and `artifacts/*`; never commit artifact directories |
+| Commit | `592986e` "fix: strengthen registry text contrast" (latest implementation) |
+| Working tree | intentionally untracked `docs/WORK_PAGE_AUDIT.md`, `res.txt`, and `artifacts/*`; never commit artifact directories |
 | Package manager | npm (`package-lock.json`) |
 | Framework | Astro 6.1.7, Tailwind 4 (`@tailwindcss/vite` 4.2.2), `@tailwindcss/typography`, KaTeX 0.17 (`remark-math` + `rehype-katex`), Express (admin, dev-only) |
 | Node | >= 22.12.0 (`engines`) |
@@ -200,8 +200,9 @@ main (474a9c7 "update")                     ← pushed (pages/main), deploys sit
                  └─ revamp/retro-workstation-site-v1 (fc29264)
                          337d500 Workstation Plus promoted to /
                          fc29264 homepage-promotion handoff
-                         └─ revamp/workstation-work-index-v1 (5213dcd) ← CURRENT
+                         └─ revamp/workstation-work-index-v1 (592986e) ← CURRENT
                                  5213dcd Project Registry design-lab prototype
+                                 592986e WCAG contrast refinement + assertion
 
 stale: design-2, design-4 (both f6d4654, old pre-revamp design plans)
 ```
@@ -700,8 +701,8 @@ git checkout revamp/retro-workstation-site-v1
 
 ## 22. Final handoff summary
 
-- Branch: `revamp/workstation-work-index-v1`; prototype implementation commit
-  `5213dcd`, based on approved site commit `fc29264`.
+- Branch: `revamp/workstation-work-index-v1`; latest prototype implementation
+  commit `592986e`, based on approved site commit `fc29264`.
 - **Research Workstation Index Plus** renders at `/` through
   `src/components/home/WorkstationHome.astro`. Its noindexed design-lab
   wrapper and all older variants remain available.
@@ -744,7 +745,8 @@ git checkout revamp/retro-workstation-site-v1
   browser tests, and focused prototype browser tests all pass. The latter
   covers ordering/counts, local links, semantics, hover/focus selection,
   media states, lazy 3600/550 timing, visibility pause, reduced motion, no-JS,
-  responsive overflow, homepage smoke, and live project-route smoke.
+  responsive overflow, computed WCAG AA structural-text contrast, homepage
+  smoke, and live project-route smoke.
 - Captures: `artifacts/workstation-work-index/` (intentionally untracked).
 - Stop point: user approval or revision of this design-lab prototype. Do not
   promote it to `/projects` or begin project-detail redesign yet.
