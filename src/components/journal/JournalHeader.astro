@@ -1,0 +1,144 @@
+---
+// Article header with three hero modes. The text block and the article
+// prose share one left axis (both live in the same px-6 max-w-6xl canvas,
+// left-set) — no accidental axis shift between header and body.
+//
+//   none       typography-led; no image, no placeholder
+//   contained  bounded wide image below the metadata (diagrams, screenshots)
+//   diffused   image blends into the header band via a localized mask;
+//              text column stays on solid ground and remains readable
+import fs from "node:fs";
+import path from "node:path";
+import { formatDate } from "../../lib/format";
+
+interface Props {
+  type?: string; // rendered only when provided (no reflexive "ARTICLE")
+  title: string;
+  subtitle?: string;
+  date: Date;
+  updated?: Date;
+  minutes: number;
+  tags?: string[];
+  backHref?: string;
+  hero?: {
+    image: string;
+    alt: string;
+    mode?: "none" | "contained" | "diffused";
+    position?: string;
+    caption?: string;
+  };
+  provisionalNote?: string; // design-lab only: labels a provisional choice
+}
+
+const {
+  type,
+  title,
+  subtitle,
+  date,
+  updated,
+  minutes,
+  tags = [],
+  backHref = "/blog",
+  hero,
+  provisionalNote,
+} = Astro.props;
+
+const heroMode = hero ? (hero.mode ?? "contained") : "none";
+
+// a missing hero file must fail loudly during validation, not 404 quietly
+if (hero && hero.image.startsWith("/") && !hero.image.startsWith("//")) {
+  const heroPath = path.join(process.cwd(), "public", decodeURIComponent(hero.image));
+  if (!fs.existsSync(heroPath)) {
+    throw new Error(`[journal] hero image not found: ${hero.image} (expected at ${heroPath})`);
+  }
+}
+---
+
+<header class:list={["bg-cream border-b border-border relative", heroMode === "diffused" && "journal-hero-diffused"]}>
+  {heroMode === "diffused" && (
+    <img
+      src={hero!.image}
+      alt=""
+      aria-hidden="true"
+      loading="eager"
+      decoding="async"
+      class="opacity-95 dark-dim"
+      style={hero!.position ? `object-position: ${hero!.position}` : undefined}
+    />
+  )}
+
+  <div class="max-w-6xl mx-auto px-6 pt-14 pb-10 relative">
+    <a href={backHref} class="text-sm font-sans text-ink-light hover:text-accent transition-colors">
+      &larr; Writing
+    </a>
+
+    <div class="mt-6 max-w-[46rem]">
+      {type && (
+        <p class="font-mono text-xs text-accent uppercase tracking-[0.14em] mb-3">{type}</p>
+      )}
+      <h1 class="font-serif text-[2.4rem] sm:text-5xl font-semibold leading-[1.12] tracking-[-0.01em] text-ink">
+        {title}
+      </h1>
+      {subtitle && (
+        <p class="font-serif text-lg sm:text-xl text-ink-light leading-relaxed mt-4 max-w-[38rem]">
+          {subtitle}
+        </p>
+      )}
+
+      <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 mt-6 font-mono text-[0.8125rem] text-ink-light">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {updated && <span>Updated {formatDate(updated)}</span>}
+        <span>{minutes} min read</span>
+        {tags.length > 0 && (
+          <span class="text-ink-lighter">
+            {tags.map((t, i) => (
+              <>
+                {i > 0 && <span aria-hidden="true"> · </span>}
+                <span>{t}</span>
+              </>
+            ))}
+          </span>
+        )}
+      </div>
+
+      {provisionalNote && (
+        <p class="mt-5 inline-block font-mono text-[0.6875rem] uppercase tracking-wider px-2 py-1 rounded bg-accent-light text-accent">
+          {provisionalNote}
+        </p>
+      )}
+    </div>
+  </div>
+
+  {heroMode === "contained" && (
+    <div class="max-w-6xl mx-auto px-6 pb-10">
+      <figure class="md-figure !my-0">
+        <img
+          src={hero!.image}
+          alt={hero!.alt}
+          loading="eager"
+          decoding="async"
+          class="w-full max-h-[440px] object-cover"
+          style={hero!.position ? `object-position: ${hero!.position}` : undefined}
+        />
+        {hero!.caption && <figcaption>{hero!.caption}</figcaption>}
+      </figure>
+    </div>
+  )}
+</header>
+
+<style>
+  /* diffused hero: keep the drawing visible, never drowned */
+  .journal-hero-diffused .dark-dim {
+    z-index: 0;
+  }
+  :global([data-theme="dark"]) .journal-hero-diffused .dark-dim {
+    opacity: 0.55;
+    filter: invert(0.92) hue-rotate(180deg) saturate(0.8);
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme])) .journal-hero-diffused .dark-dim {
+      opacity: 0.55;
+      filter: invert(0.92) hue-rotate(180deg) saturate(0.8);
+    }
+  }
+</style>

@@ -27,8 +27,15 @@ const blog = defineCollection({
     featured: z.boolean().default(false),
     heroImage: z.string().optional(),
     heroAlt: z.string().optional(),
+    // Journal hero system: none (typography-led) | contained (bounded wide
+    // image) | diffused (image blends into the header background).
+    // Defaults to "contained" when heroImage is set, "none" otherwise.
+    heroMode: z.enum(["none", "contained", "diffused"]).optional(),
+    heroCaption: z.string().optional(),
+    heroPosition: z.string().optional(), // CSS object-position, e.g. "center 30%"
     updated: z.coerce.date().optional(),
     relatedProject: z.string().optional(), // projects collection id/slug
+    bibliography: z.string().optional(), // .bib file; bare name resolves to src/content/bib/
   }),
 });
 

@@ -1,0 +1,35 @@
+---
+// Journal prototype: research-note fixture — the full Research OS semantic
+// vocabulary (insight/question/limitation/method/thought/quote/evidence),
+// citations with a bibliography, footnotes, a table and equations.
+// Fixture content only; no real article involved.
+import JournalArticle from "../../../components/journal/JournalArticle.astro";
+import {
+  Content,
+  getHeadings,
+  frontmatter,
+  rawContent,
+} from "../../../design-lab-fixtures/research-note.md";
+import { readingTime } from "../../../lib/format";
+---
+
+<JournalArticle
+  page={{
+    title: "Design lab · Journal · Research note",
+    description: "Journal prototype — semantic research blocks, citations, footnotes.",
+  }}
+  header={{
+    type: "Research note",
+    title: frontmatter.title,
+    subtitle: "What breaks when the distortion basis is wrong — and what a model-free field buys back.",
+    date: new Date("2026-07-01"),
+    minutes: readingTime(rawContent()),
+    tags: ["calibration", "perception"],
+    backHref: "/design-lab/journal",
+  }}
+  headings={getHeadings()}
+  prev={{ href: "/design-lab/journal/paper-review", title: "Paper review prototype" }}
+  next={{ href: "/design-lab/journal/lidar", title: "LiDAR prototype" }}
+>
+  <Content />
+</JournalArticle>

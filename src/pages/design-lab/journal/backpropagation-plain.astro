@@ -1,0 +1,30 @@
+---
+// Same article with heroMode "none": validates the typography-led header.
+import { getEntry, render } from "astro:content";
+import JournalArticle from "../../../components/journal/JournalArticle.astro";
+import { readingTime } from "../../../lib/format";
+
+const post = await getEntry("blog", "2025-10-27-intuitive-understanding-of-backpropogation");
+if (!post) throw new Error("backprop article missing");
+const { Content, headings } = await render(post);
+---
+
+<JournalArticle
+  page={{
+    title: "Design lab · Journal · Backpropagation (no hero)",
+    description: "Journal article prototype — typography-led header, no hero.",
+  }}
+  header={{
+    type: "Technical explainer",
+    title: post.data.title,
+    subtitle: post.data.summary,
+    date: post.data.date,
+    minutes: readingTime(post.body),
+    tags: post.data.tags,
+    backHref: "/design-lab/journal",
+  }}
+  headings={headings}
+  prev={{ href: "/design-lab/journal/backpropagation", title: "Same article, diffused hero" }}
+>
+  <Content />
+</JournalArticle>

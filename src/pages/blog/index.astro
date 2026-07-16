@@ -13,7 +13,8 @@ const types = [...new Set(posts.map((p) => p.data.type))].sort();
 ---
 
 <PageShell title="Writing — Hitesh" description="Research notes, technical explainers, and tutorials on robotics, perception, and computer vision.">
-  <main>
+  <!-- PageShell already renders <main id="main">; a second main is an invalid nested landmark -->
+  <div>
     <section class="bg-cream">
       <div class="max-w-6xl mx-auto px-6 pt-16 pb-10">
         <div class="max-w-[68ch] fade-up">
@@ -113,7 +114,7 @@ const types = [...new Set(posts.map((p) => p.data.type))].sort();
         <p id="archive-empty" class="hidden text-sm text-ink-lighter py-6">No posts of this type yet.</p>
       </div>
     </section>
-  </main>
+  </div>
 </PageShell>
 
 <script>

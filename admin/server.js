@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { mergeFrontmatter } from "./lib/frontmatter.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -129,19 +130,30 @@ app.get("/api/entry/:type/:filename", async (req, res) => {
 app.post("/api/entry/:type", async (req, res) => {
   try {
     const { type } = req.params;
-    const { filename, originalFilename, frontmatter, body } = req.body;
+    const { filename, originalFilename, frontmatter, knownKeys, body } = req.body;
     if (!filename) throw new Error("filename required");
     const dir = collDir(type);
     await ensureDir(dir);
     const safeTarget = safeName(filename);
     const filePath = path.join(dir, safeTarget);
+    // Preserve frontmatter keys the admin form doesn't know about (e.g.
+    // Research OS export metadata) instead of silently dropping them.
+    // Must be read before a rename unlinks the original file.
+    let existing = {};
+    const sourcePath = originalFilename
+      ? path.join(dir, safeName(originalFilename))
+      : filePath;
+    try {
+      existing = matter(await fs.readFile(sourcePath, "utf8")).data || {};
+    } catch {}
     if (originalFilename && originalFilename !== safeTarget) {
       const oldPath = path.join(dir, safeName(originalFilename));
       try {
         await fs.unlink(oldPath);
       } catch {}
     }
-    await writeMarkdown(filePath, frontmatter || {}, body || "");
+    const merged = mergeFrontmatter(existing, frontmatter || {}, knownKeys);
+    await writeMarkdown(filePath, merged, body || "");
     res.json({ filename: safeTarget, ok: true });
   } catch (e) {
     res.status(400).json({ error: e.message });

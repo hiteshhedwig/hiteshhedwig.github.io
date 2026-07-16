@@ -1,0 +1,31 @@
+---
+// Journal prototype: strong heading hierarchy — TOC stress test.
+import { getEntry, render } from "astro:content";
+import JournalArticle from "../../../components/journal/JournalArticle.astro";
+import { readingTime } from "../../../lib/format";
+
+const post = await getEntry("blog", "2026-03-27-how-does-a-lidar-work");
+if (!post) throw new Error("lidar article missing");
+const { Content, headings } = await render(post);
+---
+
+<JournalArticle
+  page={{
+    title: "Design lab · Journal · LiDAR",
+    description: "Journal article prototype — deep heading hierarchy, TOC stress test.",
+  }}
+  header={{
+    type: "Technical explainer",
+    title: post.data.title.replace(/\s*\?$/, "?"),
+    subtitle: post.data.summary,
+    date: post.data.date,
+    minutes: readingTime(post.body),
+    tags: post.data.tags,
+    backHref: "/design-lab/journal",
+  }}
+  headings={headings}
+  prev={{ href: "/design-lab/journal/research-note", title: "Research-note fixture" }}
+  next={{ href: "/design-lab/journal/short", title: "Short legacy article" }}
+>
+  <Content />
+</JournalArticle>

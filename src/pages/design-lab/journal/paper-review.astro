@@ -1,0 +1,49 @@
+---
+// Journal prototype: figure/equation-heavy paper review. The real article is
+// rendered untouched (its broken legacy figures show the designed
+// missing-figure state; restoration is a separate content task). A clearly
+// labelled fixture below it demonstrates captioned/wide/full figures,
+// build-time equations and citations.
+import { getEntry, render } from "astro:content";
+import JournalArticle from "../../../components/journal/JournalArticle.astro";
+import { readingTime } from "../../../lib/format";
+import { Content as Extras, getHeadings as extrasHeadings } from "../../../design-lab-fixtures/paper-review-extras.md";
+
+const post = await getEntry(
+  "blog",
+  "2024-03-27-paper-review-single-image-camera-calibration-with-model-free-distortion-correcti"
+);
+if (!post) throw new Error("paper review article missing");
+const { Content, headings } = await render(post);
+const allHeadings = [...headings, ...extrasHeadings()];
+---
+
+<JournalArticle
+  page={{
+    title: "Design lab · Journal · Paper review",
+    description: "Journal article prototype — paper review with figures, equations, citations.",
+  }}
+  header={{
+    type: "Paper review", // prototype metadata, not in real frontmatter
+    title: post.data.title,
+    subtitle: post.data.summary,
+    date: post.data.date,
+    minutes: readingTime(post.body),
+    tags: post.data.tags,
+    backHref: "/design-lab/journal",
+  }}
+  headings={allHeadings}
+  prev={{ href: "/design-lab/journal/backpropagation", title: "Backpropagation prototype" }}
+  next={{ href: "/design-lab/journal/research-note", title: "Research-note fixture" }}
+>
+  <Content />
+  <div
+    class="!max-w-none border-t border-dashed border-border-dark mt-14 pt-10"
+    aria-label="Design-lab fixture boundary"
+  >
+    <p class="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-accent mb-8">
+      Design-lab fixture — not part of the original article
+    </p>
+  </div>
+  <Extras />
+</JournalArticle>

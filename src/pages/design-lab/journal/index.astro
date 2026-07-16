@@ -1,0 +1,230 @@
+---
+// Design-lab prototype of the Writing index: curated publication front —
+// featured split composition, one stronger secondary piece, compact
+// editorial rows, dense archive. Types come from PROTOTYPE_TYPES (design-lab
+// metadata only; no legacy frontmatter is rewritten).
+import PageShell from "../../../components/PageShell.astro";
+import { getCollection } from "astro:content";
+import { formatDate, readingTime } from "../../../lib/format";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+// Design-lab-only type assignments. Real posts all default to "Article";
+// assigning these for real is a content task listed in the phase report.
+const PROTOTYPE_TYPES: Record<string, string> = {
+  "2025-10-27-intuitive-understanding-of-backpropogation": "Technical explainer",
+  "2024-03-27-paper-review-single-image-camera-calibration-with-model-free-distortion-correcti":
+    "Paper review",
+  "2026-03-27-how-does-a-lidar-work": "Technical explainer",
+  "2023-07-27-how-to-learn-almost-any-programming-language": "Essay",
+  "2026-02-20-sim-to-real-transfer": "Essay",
+  "2026-01-08-paper-reading-system": "Research note",
+  "2026-04-19-try-stuff": "Tutorial",
+  "2026-03-12-cpp-for-perception": "Tutorial",
+};
+const typeOf = (id: string) => PROTOTYPE_TYPES[id]; // undefined = say nothing
+
+// prototype routes exist for these; everything else points at the live page
+const PROTOTYPE_ROUTES: Record<string, string> = {
+  "2025-10-27-intuitive-understanding-of-backpropogation": "/design-lab/journal/backpropagation",
+  "2024-03-27-paper-review-single-image-camera-calibration-with-model-free-distortion-correcti":
+    "/design-lab/journal/paper-review",
+  "2026-03-27-how-does-a-lidar-work": "/design-lab/journal/lidar",
+  "2026-01-08-paper-reading-system": "/design-lab/journal/short",
+};
+const hrefOf = (id: string) => PROTOTYPE_ROUTES[id] ?? `/blog/${id}`;
+
+const featured = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p.id !== featured.id);
+const secondary = rest[0];
+const selected = rest.slice(1, 4);
+
+const types = [...new Set(posts.map((p) => typeOf(p.id)).filter(Boolean))].sort() as string[];
+---
+
+<PageShell
+  title="Design lab · Journal index"
+  description="Prototype of the Writing index."
+  noindex
+>
+  <div>
+    <!-- intro -->
+    <section class="bg-cream border-b border-border">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-12">
+        <p class="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-accent mb-6">
+          Design-lab prototype
+        </p>
+        <h1 class="font-serif text-4xl sm:text-5xl font-semibold tracking-[-0.01em]">Writing</h1>
+        <p class="font-serif text-lg text-ink-light leading-relaxed mt-4 max-w-[36rem]">
+          A public notebook — technical systems, research ideas, equations and
+          evidence, explained carefully. Writing is how I check whether I
+          actually understand something.
+        </p>
+      </div>
+    </section>
+
+    <!-- featured: editorial split, no card chrome -->
+    <section class="bg-warm-white">
+      <div class="max-w-6xl mx-auto px-6 py-12">
+        <p class="font-mono text-xs text-ink-lighter uppercase tracking-wider mb-6">Featured</p>
+        <a href={hrefOf(featured.id)} class="group grid md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-8 md:gap-12 items-center">
+          <div>
+            {typeOf(featured.id) && (
+              <p class="font-mono text-xs text-accent uppercase tracking-[0.14em] mb-3">
+                {typeOf(featured.id)}
+              </p>
+            )}
+            <h2 class="font-serif text-3xl sm:text-[2.5rem] leading-[1.15] font-semibold group-hover:text-accent transition-colors">
+              {featured.data.title}
+            </h2>
+            <p class="font-serif text-lg text-ink-light leading-relaxed mt-4 max-w-[34rem]">
+              {featured.data.summary}
+            </p>
+            <p class="font-mono text-[0.8125rem] text-ink-light mt-6">
+              {formatDate(featured.data.date)} · {readingTime(featured.body)} min read
+            </p>
+          </div>
+          <!-- provisional hero: design-lab copy of an image already in this article -->
+          <figure class="md-figure !my-0 order-first md:order-none">
+            <img
+              src="/images/design-lab/journal/backprop-hero-provisional.webp"
+              alt="Hand-drawn grid of activation functions"
+              width="1024"
+              height="798"
+              loading="eager"
+              decoding="async"
+              class="w-full max-h-[300px] object-cover object-top"
+            />
+            <figcaption class="font-mono !text-[0.6875rem]">provisional design-lab hero</figcaption>
+          </figure>
+        </a>
+      </div>
+    </section>
+
+    <!-- second lead + compact editorial rows -->
+    <section class="bg-cream border-y border-border">
+      <div class="max-w-6xl mx-auto px-6 py-12">
+        <p class="font-mono text-xs text-ink-lighter uppercase tracking-wider mb-6">Recent</p>
+        <div class="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 lg:gap-16">
+          {secondary && (
+            <a href={hrefOf(secondary.id)} class="group block border-l-2 border-accent pl-5">
+              {typeOf(secondary.id) && (
+                <p class="font-mono text-xs text-accent uppercase tracking-[0.14em] mb-2">
+                  {typeOf(secondary.id)}
+                </p>
+              )}
+              <h3 class="font-serif text-2xl leading-snug font-semibold group-hover:text-accent transition-colors">
+                {secondary.data.title}
+              </h3>
+              <p class="text-[0.9375rem] font-sans text-ink-light leading-relaxed mt-3">
+                {secondary.data.summary}
+              </p>
+              <p class="font-mono text-[0.8125rem] text-ink-light mt-4">
+                {formatDate(secondary.data.date)} · {readingTime(secondary.body)} min
+              </p>
+            </a>
+          )}
+          <div class="divide-y divide-border">
+            {selected.map((post) => (
+              <a href={hrefOf(post.id)} class="group flex flex-col gap-1 py-4 first:pt-0 last:pb-0">
+                <span class="flex flex-wrap items-baseline gap-x-3">
+                  <span class="font-sans font-medium group-hover:text-accent transition-colors">
+                    {post.data.title}
+                  </span>
+                  {typeOf(post.id) && (
+                    <span class="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-lighter">
+                      {typeOf(post.id)}
+                    </span>
+                  )}
+                </span>
+                <span class="text-sm font-sans text-ink-light leading-relaxed">{post.data.summary}</span>
+                <span class="font-mono text-xs text-ink-lighter mt-1">
+                  {formatDate(post.data.date, { month: "short", year: "numeric" })} · {readingTime(post.body)} min
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- dense archive -->
+    <section class="bg-warm-white">
+      <div class="max-w-6xl mx-auto px-6 py-12">
+        <div class="flex flex-wrap items-baseline justify-between gap-4 mb-6">
+          <h2 class="font-serif text-xl font-semibold">All writing</h2>
+          {types.length > 1 && (
+            <div id="type-filters" class="flex flex-wrap gap-2 text-sm font-sans" role="group" aria-label="Filter by type">
+              <button type="button" data-type-filter="all" class="filter-btn is-active px-3 py-1 rounded-full border border-border-dark text-ink font-medium">
+                All
+              </button>
+              {types.map((t) => (
+                <button type="button" data-type-filter={t} class="filter-btn px-3 py-1 rounded-full border border-border text-ink-light hover:text-ink transition-colors">
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div id="archive-list" class="divide-y divide-border">
+          {posts.map((post) => (
+            <a
+              href={hrefOf(post.id)}
+              data-type={typeOf(post.id) ?? "unsorted"}
+              class="archive-row group grid sm:grid-cols-[7rem_minmax(0,1fr)_auto] gap-x-6 gap-y-0.5 items-baseline py-3.5"
+            >
+              <time class="font-mono text-xs text-ink-light" datetime={post.data.date.toISOString()}>
+                {formatDate(post.data.date, { month: "short", year: "numeric" })}
+              </time>
+              <span class="min-w-0">
+                <span class="font-sans font-medium text-[0.9375rem] group-hover:text-accent transition-colors">
+                  {post.data.title}
+                </span>
+                {typeOf(post.id) && (
+                  <span class="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-lighter ml-2 whitespace-nowrap">
+                    {typeOf(post.id)}
+                  </span>
+                )}
+              </span>
+              <span class="font-mono text-xs text-ink-light">{readingTime(post.body)} min</span>
+            </a>
+          ))}
+        </div>
+        <p id="archive-empty" class="hidden text-sm text-ink-light py-6 font-sans">
+          Nothing of this type yet.
+        </p>
+      </div>
+    </section>
+  </div>
+</PageShell>
+
+<script>
+  // type filter: pure enhancement; without JS the full archive renders
+  const buttons = document.querySelectorAll<HTMLButtonElement>(".filter-btn");
+  const rows = document.querySelectorAll<HTMLAnchorElement>(".archive-row");
+  const empty = document.getElementById("archive-empty");
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const type = btn.dataset.typeFilter;
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.classList.toggle("border-border-dark", active);
+        b.classList.toggle("text-ink", active);
+        b.classList.toggle("font-medium", active);
+        b.classList.toggle("border-border", !active);
+        b.classList.toggle("text-ink-light", !active);
+      });
+      let visible = 0;
+      rows.forEach((row) => {
+        const show = type === "all" || row.dataset.type === type;
+        row.classList.toggle("hidden", !show);
+        if (show) visible++;
+      });
+      empty?.classList.toggle("hidden", visible > 0);
+    });
+  });
+</script>

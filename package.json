@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "node --test tests/journal-pipeline.test.mjs",
     "astro": "astro",
     "admin:server": "node admin/server.js",
     "admin": "concurrently -n astro,admin -c cyan,magenta \"astro dev\" \"node admin/server.js\""
@@ -22,6 +23,10 @@
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.2.2",
     "astro": "^6.1.7",
+    "image-size": "^2.0.2",
+    "katex": "^0.17.0",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
     "tailwindcss": "^4.2.2"
   },
   "devDependencies": {

@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
-import rehypeDemoteH1 from './src/lib/rehype-demote-h1.mjs';
+import { journalMarkdown } from './src/lib/journal/markdown-config.mjs';
 
 export default defineConfig({
   site: 'https://hitesh.one',
@@ -12,9 +12,7 @@ export default defineConfig({
       filter: (page) => !page.includes('/design-lab/'),
     }),
   ],
-  markdown: {
-    rehypePlugins: [rehypeDemoteH1],
-  },
+  markdown: journalMarkdown,
   vite: {
     plugins: [tailwindcss()],
   },

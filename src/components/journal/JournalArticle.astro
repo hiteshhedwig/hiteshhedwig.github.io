@@ -1,0 +1,83 @@
+---
+// Design-lab article composition: header + one shared left axis, prose
+// column with figure breakout space, right TOC rail (server-rendered).
+// Used only by /design-lab/journal/* prototype routes for now.
+import PageShell from "../PageShell.astro";
+import JournalHeader from "./JournalHeader.astro";
+import JournalToc from "./JournalToc.astro";
+
+interface Props {
+  page: { title: string; description: string };
+  header: any; // forwarded to JournalHeader
+  headings: { depth: number; slug: string; text: string }[];
+  related?: { href: string; title: string; summary: string }[];
+  prev?: { href: string; title: string };
+  next?: { href: string; title: string };
+  relatedProject?: { href: string; title: string; description: string };
+}
+const { page, header, headings, related = [], prev, next, relatedProject } = Astro.props;
+---
+
+<PageShell title={page.title} description={page.description} noindex>
+  <article>
+    <JournalHeader {...header} />
+
+    <div class="bg-warm-white">
+      <div class="max-w-6xl mx-auto px-6 py-12 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-12">
+        <div class="min-w-0">
+          <JournalToc headings={headings} variant="mobile" />
+
+          <div class="prose journal-prose journal-flow max-w-none">
+            <slot />
+          </div>
+
+          <slot name="after-prose" />
+
+          {relatedProject && (
+            <a
+              href={relatedProject.href}
+              class="group block mt-14 border border-border rounded-xl p-5 hover:border-border-dark hover:shadow-sm transition-all max-w-[35em]"
+            >
+              <p class="font-mono text-xs text-ink-lighter uppercase tracking-wider mb-1.5">Related project</p>
+              <h2 class="font-medium font-sans text-base group-hover:text-accent transition-colors">{relatedProject.title}</h2>
+              <p class="text-sm text-ink-light mt-1 font-sans">{relatedProject.description}</p>
+            </a>
+          )}
+
+          {related.length > 0 && (
+            <aside class="mt-14 pt-8 border-t border-border max-w-[35em]" aria-label="Related writing">
+              <h2 class="font-serif text-lg font-semibold mb-4">Related writing</h2>
+              <div class="space-y-4">
+                {related.map((p) => (
+                  <a href={p.href} class="group block">
+                    <h3 class="font-sans font-medium text-[0.9375rem] group-hover:text-accent transition-colors">{p.title}</h3>
+                    <p class="text-sm text-ink-light mt-0.5 font-sans">{p.summary}</p>
+                  </a>
+                ))}
+              </div>
+            </aside>
+          )}
+
+          <nav class="mt-14 pt-8 border-t border-border flex flex-col sm:flex-row justify-between gap-6 text-sm max-w-[35em] font-sans" aria-label="Adjacent articles">
+            {prev ? (
+              <a href={prev.href} class="group max-w-xs">
+                <span class="font-mono text-xs text-ink-lighter block mb-1">&larr; Previous</span>
+                <span class="text-ink group-hover:text-accent transition-colors">{prev.title}</span>
+              </a>
+            ) : <span />}
+            {next && (
+              <a href={next.href} class="group max-w-xs sm:text-right">
+                <span class="font-mono text-xs text-ink-lighter block mb-1">Next &rarr;</span>
+                <span class="text-ink group-hover:text-accent transition-colors">{next.title}</span>
+              </a>
+            )}
+          </nav>
+        </div>
+
+        <aside class="hidden xl:block" aria-label="Article contents">
+          <JournalToc headings={headings} variant="desktop" />
+        </aside>
+      </div>
+    </div>
+  </article>
+</PageShell>

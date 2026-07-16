@@ -5,7 +5,9 @@ import { getCollection, getEntry, render } from "astro:content";
 import { formatDate, readingTime } from "../../lib/format";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  // Drafts stay out of production builds, but are routable in `astro dev` so
+  // the admin's "open on site" preview can show the real article layout.
+  const posts = await getCollection("blog", ({ data }) => !data.draft || import.meta.env.DEV);
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },

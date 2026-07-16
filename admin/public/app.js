@@ -22,8 +22,17 @@ const SCHEMAS = {
       { key: "featured", type: "bool", label: "Featured on the Writing index" },
       { key: "heroImage", type: "text", placeholder: "/images/blog/foo.jpg — drag an image into the body editor below, then copy its path here" },
       { key: "heroAlt", type: "text", placeholder: "Alt text for the hero image" },
+      {
+        key: "heroMode",
+        type: "select",
+        options: ["", "none", "contained", "diffused"],
+        hint: "Empty = default (contained when a hero image is set, none otherwise).",
+      },
+      { key: "heroCaption", type: "text", placeholder: "Optional caption / credit shown under a contained hero" },
+      { key: "heroPosition", type: "text", placeholder: "CSS object-position for the hero crop, e.g. \"center 30%\"" },
       { key: "updated", type: "date", label: "Last updated (optional)" },
       { key: "relatedProject", type: "text", placeholder: "Project filename slug, e.g. tumtraf-v2x-infrastructure-3d-visualizer" },
+      { key: "bibliography", type: "text", placeholder: "references.bib — bare names resolve to src/content/bib/" },
     ],
   },
   projects: {
@@ -547,6 +556,20 @@ async function renderEditor(type, filename, stash = null) {
           )
         : null,
       status,
+      siteUrlFor(type, filename)
+        ? el(
+            "a",
+            {
+              class: "btn",
+              href: siteUrlFor(type, filename),
+              target: "_blank",
+              rel: "noopener",
+              style: "text-decoration:none;",
+              title: "Open the real Astro page (needs `npm run admin` / astro dev on :4321)",
+            },
+            "open on site ↗"
+          )
+        : null,
       el("div", { class: "spacer" }),
       el("button", { class: "btn", onclick: () => renderList(type) }, "cancel"),
       // "Save draft" only appears for types that have a `draft` field
@@ -602,6 +625,7 @@ async function renderEditor(type, filename, stash = null) {
           filename: currentFilename,
           originalFilename: currentFilename,
           frontmatter: fm,
+          knownKeys: knownKeysFor(schema),
           body,
         }),
       });
@@ -653,6 +677,22 @@ function timeAgo(ts) {
   return new Date(ts).toLocaleDateString();
 }
 
+// Keys the admin form owns for a type. Anything outside this list is
+// preserved verbatim by the server on save (Research OS import metadata etc.).
+function knownKeysFor(schema) {
+  return schema.fields.map((f) => f.key);
+}
+
+// The real Astro page is the preview authority; EasyMDE's preview is only a
+// drafting aid. Drafts are routable in `astro dev`, so this works for them too.
+function siteUrlFor(type, filename) {
+  if (!filename) return null;
+  const slug = filename.replace(/\.md$/, "");
+  if (type === "blog") return `http://localhost:4321/blog/${slug}/`;
+  if (type === "projects") return `http://localhost:4321/projects/${slug}/`;
+  return null;
+}
+
 async function saveEntry(type, originalFilename, form, editor, opts = {}) {
   try {
     const frontmatter = form.read();
@@ -681,6 +721,7 @@ async function saveEntry(type, originalFilename, form, editor, opts = {}) {
       body: JSON.stringify({
         filename,
         originalFilename,
+        knownKeys: knownKeysFor(SCHEMAS[type]),
         frontmatter,
         body,
       }),

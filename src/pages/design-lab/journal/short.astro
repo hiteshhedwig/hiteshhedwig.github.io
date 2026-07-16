@@ -1,0 +1,31 @@
+---
+// Journal prototype: shortest legacy article — validates that short content
+// is not overdesigned (its broken external image also exercises graceful
+// degradation for remote figures; only local files get the designed
+// missing state at build time).
+import { getEntry, render } from "astro:content";
+import JournalArticle from "../../../components/journal/JournalArticle.astro";
+import { readingTime } from "../../../lib/format";
+
+const post = await getEntry("blog", "2026-01-08-paper-reading-system");
+if (!post) throw new Error("short article missing");
+const { Content, headings } = await render(post);
+---
+
+<JournalArticle
+  page={{
+    title: "Design lab · Journal · Short article",
+    description: "Journal article prototype — short legacy content.",
+  }}
+  header={{
+    title: post.data.title, // no type: legacy article, taxonomy unassigned
+    date: post.data.date,
+    minutes: readingTime(post.body),
+    tags: post.data.tags,
+    backHref: "/design-lab/journal",
+  }}
+  headings={headings}
+  next={{ href: "/design-lab/journal/lidar", title: "LiDAR prototype" }}
+>
+  <Content />
+</JournalArticle>

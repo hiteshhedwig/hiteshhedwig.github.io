@@ -24,7 +24,7 @@
   /* Text */
   --color-ink: #23201b;
   --color-ink-light: #6b6459;
-  --color-ink-lighter: #8b8578;
+  --color-ink-lighter: #767061; /* AA on cream & warm-white (was #8b8578, 3.4:1) */
 
   /* Accent — restrained indigo */
   --color-accent: #4f46c9;
@@ -36,6 +36,9 @@
   --color-sage-light: #e1ecdf;
   --color-sky: #3a6ea8;
   --color-sky-light: #dfe9f4;
+
+  /* Code surface (shiki backgrounds are overridden to these) */
+  --color-code-bg: #f1efe9;
 
   /* Borders */
   --color-border: #e2ded4;
@@ -56,7 +59,7 @@
 
     --color-ink: #ece9e3;
     --color-ink-light: #a29d94;
-    --color-ink-lighter: #7d7970;
+    --color-ink-lighter: #8a857b; /* AA on dark surfaces (was #7d7970, 3.9:1) */
 
     --color-accent: #9d95ff;
     --color-accent-light: #2a2740;
@@ -69,6 +72,8 @@
 
     --color-border: #302f39;
     --color-border-dark: #403f4b;
+
+    --color-code-bg: #24232b;
   }
 }
 
@@ -80,7 +85,7 @@
 
   --color-ink: #ece9e3;
   --color-ink-light: #a29d94;
-  --color-ink-lighter: #7d7970;
+  --color-ink-lighter: #8a857b; /* AA on dark surfaces (was #7d7970, 3.9:1) */
 
   --color-accent: #9d95ff;
   --color-accent-light: #2a2740;
@@ -93,6 +98,8 @@
 
   --color-border: #302f39;
   --color-border-dark: #403f4b;
+
+  --color-code-bg: #24232b;
 }
 
 @layer base {
@@ -139,13 +146,15 @@
 
 /* Scroll-triggered fade in */
 @layer utilities {
-  .fade-up {
+  /* Content is visible by default; the entrance animation only arms when
+     JS has run (Base.astro sets data-js on <html>). No-JS pages render fully. */
+  [data-js] .fade-up {
     opacity: 0;
     transform: translateY(20px);
     transition: opacity 0.6s ease-out, transform 0.6s ease-out;
   }
 
-  .fade-up.visible {
+  [data-js] .fade-up.visible {
     opacity: 1;
     transform: translateY(0);
   }
@@ -210,5 +219,447 @@
   .fade-up {
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+ * Journal system (design-lab prototypes + shared markdown pipeline)
+ * ══════════════════════════════════════════════════════════════════════ */
+
+/* — robustness: long URLs / unbreakable tokens never overflow the page — */
+.prose {
+  overflow-wrap: break-word;
+}
+.prose a {
+  overflow-wrap: anywhere;
+}
+
+/* real sr-only (footnote section heading relies on it) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* — journal prose: comfortable measure, slightly larger serif — */
+.journal-prose {
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.75;
+}
+.journal-flow > * {
+  max-width: 35em; /* ≈ 68–70 characters at the journal serif size */
+}
+.journal-flow > .figure-wide,
+.journal-flow > .figure-full,
+.journal-flow > .table-block.table-wide {
+  max-width: none;
+}
+@media (min-width: 1280px) {
+  .journal-flow > .figure-full {
+    width: calc(100% + 14rem + 3rem); /* main column + rail + gap */
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* — theme-aware code (shiki dual theme, defaultColor: false) — */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  font-family: var(--font-mono);
+}
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .astro-code,
+  :root:not([data-theme]) .astro-code span {
+    color: var(--shiki-dark);
+  }
+}
+.prose pre.astro-code,
+pre.astro-code {
+  background-color: var(--color-code-bg) !important; /* beat shiki inline style */
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  padding: 1rem 1.25rem;
+}
+
+/* code block container: quiet header + copy button + mobile scroll hint */
+.code-block {
+  position: relative;
+  margin: 1.75em 0;
+}
+.code-block pre.astro-code {
+  margin: 0;
+}
+.code-block.has-head pre.astro-code {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-top: 0;
+}
+.code-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+  border: 1px solid var(--color-border);
+  border-bottom: 1px dashed var(--color-border);
+  border-radius: 8px 8px 0 0;
+  background: var(--color-code-bg);
+  padding: 0.45rem 1.25rem 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-lighter);
+}
+.code-head .code-title {
+  color: var(--color-ink-light);
+}
+.code-head .code-lang {
+  text-transform: uppercase;
+  margin-left: auto;
+}
+.code-copy {
+  display: none;
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-dark);
+  background: var(--color-warm-white);
+  color: var(--color-ink-light);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration-fast) ease;
+}
+.code-block.has-head .code-copy {
+  top: 2.4rem;
+}
+[data-js] .code-copy {
+  display: inline-flex;
+}
+.code-block:hover .code-copy,
+.code-copy:focus-visible,
+.code-copy.copied {
+  opacity: 1;
+}
+.code-copy.copied {
+  color: var(--color-sage);
+  border-color: var(--color-sage);
+}
+/* subtle right-edge fade signals hidden columns on touch/mobile */
+.code-block::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  right: 1px;
+  width: 1.25rem;
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(to right, transparent, var(--color-code-bg));
+  pointer-events: none;
+}
+
+/* — figures — */
+.md-figure {
+  margin: 2em 0;
+}
+.md-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-figure-matte, transparent);
+}
+/* white/transparent scientific diagrams sit on an intentional warm-paper
+   matte in dark mode; never inverted, never tinted */
+:root[data-theme="dark"] .md-figure img {
+  --color-figure-matte: #efece5;
+  padding: 0.625rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .md-figure img {
+    --color-figure-matte: #efece5;
+    padding: 0.625rem;
+  }
+}
+.md-figure figcaption {
+  margin-top: 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--color-ink-lighter);
+}
+.md-figure figcaption .figure-text,
+.md-figure figcaption p {
+  margin: 0;
+}
+.md-figure figcaption .figure-source {
+  margin-top: 0.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+}
+.figure-gallery .figure-media {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+.figure-gallery .figure-media img {
+  height: 100%;
+  object-fit: cover;
+}
+
+/* designed missing-figure state (content restoration is a separate task) */
+.figure-missing-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: flex-start;
+  border: 1px dashed var(--color-border-dark);
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 10px, color-mix(in srgb, var(--color-border) 30%, transparent) 10px 11px),
+    var(--color-paper);
+  padding: 1.5rem 1.5rem 1.25rem;
+}
+.figure-missing-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+.figure-missing-alt {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--color-ink-light);
+  font-size: 0.9375rem;
+}
+.figure-missing-path {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--color-ink-lighter);
+  word-break: break-all;
+}
+
+/* — semantic research blocks: calm, typographic, grayscale-safe — */
+.callout {
+  margin: 1.75em 0;
+  padding: 0.85rem 1.25rem 0.9rem;
+  border-left: 2px solid var(--color-border-dark);
+  background: color-mix(in srgb, var(--color-paper) 55%, transparent);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9375em;
+}
+.callout::before {
+  content: attr(data-label);
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--color-ink-lighter);
+  margin-bottom: 0.35rem;
+}
+.callout > :first-child {
+  margin-top: 0;
+}
+.callout > :last-child {
+  margin-bottom: 0;
+}
+/* limited semantic distinction — two tones, readable in grayscale */
+.callout-insight,
+.callout-method,
+.callout-evidence {
+  border-left-color: var(--color-accent);
+}
+.callout-insight::before,
+.callout-method::before,
+.callout-evidence::before {
+  color: var(--color-accent);
+}
+.callout-question,
+.callout-limitation {
+  border-left-color: var(--color-border-dark);
+}
+.callout-thought {
+  background: transparent;
+  border-left-style: dashed;
+}
+blockquote.callout-quote {
+  font-style: normal;
+  border-left: 2px solid var(--color-border-dark);
+  quotes: none;
+}
+blockquote.callout-quote p:first-of-type::before,
+blockquote.callout-quote p:last-of-type::after {
+  content: none;
+}
+blockquote.callout-quote em,
+blockquote.callout-quote p {
+  font-family: var(--font-serif);
+}
+
+/* — citations & references — */
+a.citation {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  text-decoration: none;
+  color: var(--color-accent);
+  padding: 0 0.1em;
+}
+a.citation:hover {
+  text-decoration: underline;
+}
+.citation-missing {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  color: #b3543e;
+  background: color-mix(in srgb, #b3543e 12%, transparent);
+  border-radius: 4px;
+  padding: 0 0.3em;
+}
+.references-heading {
+  font-size: 1.125rem !important;
+  letter-spacing: 0.01em;
+}
+.references-list {
+  font-size: 0.875rem;
+  font-family: var(--font-sans);
+  color: var(--color-ink-light);
+}
+.references-list li {
+  margin: 0.5em 0;
+}
+.references-list li:target {
+  background: var(--color-accent-light);
+  border-radius: 4px;
+}
+.references-list .reference-link {
+  font-family: var(--font-mono);
+  font-size: 0.8125em;
+}
+
+/* — footnotes: editorial separation, out of the way — */
+section[data-footnotes] {
+  margin-top: 3.5rem;
+  border-top: 1px solid var(--color-border);
+  padding-top: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--color-ink-light);
+}
+section[data-footnotes] li:target {
+  background: var(--color-accent-light);
+  border-radius: 4px;
+}
+section[data-footnotes] .data-footnote-backref {
+  text-decoration: none;
+  font-family: var(--font-mono);
+}
+
+/* — tables — */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  position: relative;
+  border-radius: 8px;
+}
+.table-scroll table {
+  min-width: 100%;
+  margin: 0;
+}
+.prose .table-scroll {
+  margin: 1.75em 0;
+}
+/* right-edge fade when columns continue offscreen */
+.table-block,
+.prose .table-scroll {
+  background:
+    linear-gradient(to left, var(--color-warm-white), transparent 1.5rem) right/1.5rem 100% no-repeat local,
+    transparent;
+}
+.table-block .table-caption {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--color-ink-lighter);
+  margin: 0.5rem 0 0;
+}
+.prose thead th {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  text-transform: none;
+}
+
+/* — math (KaTeX): static build output, overflow-safe — */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0.1rem;
+  margin: 1.5em 0;
+}
+.katex {
+  font-size: 1.06em;
+}
+.callout .katex-display {
+  margin: 0.75em 0;
+}
+
+/* — journal TOC — */
+.journal-toc a {
+  display: block;
+  padding: 0.15rem 0 0.15rem 0.75rem;
+  margin-left: -1px;
+  border-left: 1px solid transparent;
+  color: var(--color-ink-lighter);
+  transition: color var(--duration-fast) ease;
+  overflow-wrap: anywhere;
+}
+.journal-toc a:hover {
+  color: var(--color-accent);
+}
+.journal-toc a[aria-current="true"] {
+  color: var(--color-accent);
+  border-left-color: var(--color-accent);
+}
+.journal-toc .toc-h3 {
+  padding-left: 1.75rem;
+  font-size: 0.8125rem;
+}
+
+/* — diffused article hero (localized gradient masking; image stays visible) — */
+.journal-hero-diffused {
+  position: relative;
+  overflow: hidden;
+}
+.journal-hero-diffused img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.92) 35%, transparent 82%);
+  mask-image: linear-gradient(to left, rgba(0,0,0,0.92) 35%, transparent 82%);
+}
+@media (max-width: 767px) {
+  .journal-hero-diffused img {
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 8%, transparent 70%);
+    mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 8%, transparent 70%);
   }
 }

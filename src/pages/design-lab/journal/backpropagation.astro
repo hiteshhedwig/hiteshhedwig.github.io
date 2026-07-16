@@ -1,0 +1,41 @@
+---
+// Journal prototype: long, code-heavy article with the PROVISIONAL diffused
+// hero. The hero asset is a design-lab copy of an image that already belongs
+// to this article (its activation-function sketch) — nothing is committed to
+// the real article's frontmatter.
+import { getEntry, render } from "astro:content";
+import JournalArticle from "../../../components/journal/JournalArticle.astro";
+import { readingTime } from "../../../lib/format";
+
+const post = await getEntry("blog", "2025-10-27-intuitive-understanding-of-backpropogation");
+if (!post) throw new Error("backprop article missing");
+const { Content, headings } = await render(post);
+---
+
+<JournalArticle
+  page={{
+    title: "Design lab · Journal · Backpropagation",
+    description: "Journal article prototype — diffused hero, long code-heavy article.",
+  }}
+  header={{
+    type: "Technical explainer", // prototype metadata, not in real frontmatter
+    title: post.data.title,
+    subtitle: post.data.summary,
+    date: post.data.date,
+    minutes: readingTime(post.body),
+    tags: post.data.tags,
+    backHref: "/design-lab/journal",
+    hero: {
+      image: "/images/design-lab/journal/backprop-hero-provisional.webp",
+      alt: "Hand-drawn grid of activation functions",
+      mode: "diffused",
+      position: "right center",
+    },
+    provisionalNote: "design-lab prototype · provisional hero",
+  }}
+  headings={headings}
+  prev={{ href: "/design-lab/journal/paper-review", title: "Paper review prototype" }}
+  next={{ href: "/design-lab/journal/backpropagation-plain", title: "Same article, typography-led header" }}
+>
+  <Content />
+</JournalArticle>
