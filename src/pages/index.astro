@@ -1,17 +1,14 @@
 ---
-// Live homepage — the approved Public Research Studio design.
-// All sections, styles and behavior live in components/home/StudioHome.astro.
+// EXPERIMENT (this branch only): Retro Research Workstation homepage.
+// The approved editorial homepage lives in components/home/StudioHome.astro
+// and remains live on revamp/editorial-portfolio-v1.
 import Base from "../layouts/Base.astro";
-import Nav from "../components/Nav.astro";
-import Footer from "../components/Footer.astro";
-import StudioHome from "../components/home/StudioHome.astro";
+import RetroHome from "../components/home/RetroHome.astro";
 ---
 
 <Base
   title="Hitesh Kumar — Perception, Geometry & Robotics"
   description="I build perception systems that turn pixels and points into spatial decisions — cameras, LiDAR, 3D geometry, calibration, and sensor fusion, moving toward robots that learn and act."
 >
-  <Nav />
-  <StudioHome />
-  <Footer />
+  <RetroHome />
 </Base>

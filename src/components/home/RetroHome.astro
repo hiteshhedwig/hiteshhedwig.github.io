@@ -1,0 +1,551 @@
+---
+// RETRO RESEARCH WORKSTATION — experimental homepage.
+// A personal robotics research index in the manner of early-2000s technical
+// homepages and lab pages: parchment document, 1px rules, square corners,
+// underlined navy links, mono labels, dense directory listings.
+//
+// Everything visual is scoped to this component (CSS vars on .retro-page,
+// Astro-scoped styles) — no global token changes, no effect on Journal,
+// Work, Research or About pages.
+//
+// Imagery: real project screenshots from each project's own images[] only.
+// The generated editorial hero illustrations are NOT used here.
+import { getCollection, getEntry } from "astro:content";
+import ThemeToggle from "../ThemeToggle.astro";
+import { readingTime } from "../../lib/format";
+
+const ipt = await getEntry("projects", "ipt-infrastructure-perception-tracking-and-event-analytics");
+const tumtraf = await getEntry("projects", "tumtraf-v2x-infrastructure-3d-visualizer");
+const liftdepth = await getEntry("projects", "liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk");
+
+const projects = [
+  {
+    entry: ipt,
+    title: "Infrastructure perception from cameras and LiDAR",
+    blurb: "Multi-camera 3D detection, online BEV tracking, box projection, and group-crossing event analysis on TUMTraf-V2X roadside data.",
+  },
+  {
+    entry: tumtraf,
+    title: "Making LiDAR–camera geometry visible",
+    blurb: "Browser viewer for point clouds, camera frustums and projection rays — including a calibration-perturbation debugging mode.",
+  },
+  {
+    entry: liftdepth,
+    title: "Metric space from one camera",
+    blurb: "Monocular metric depth, road-aware BEV occupancy, compact object footprints and risk estimation from KITTI driving video.",
+  },
+].filter((p) => p.entry);
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const [featuredPost, ...restPosts] = posts;
+const logPosts = restPosts.slice(0, 3);
+
+const configEntry = await getEntry("site", "config");
+const socials = (configEntry?.data.socials ?? []).filter((s) =>
+  ["Email", "GitHub", "LinkedIn"].includes(s.label)
+);
+
+// honest "last updated": newest real content date on the site
+const contentDates = [
+  ...posts.map((p) => +(p.data.updated ?? p.data.date)),
+];
+const lastUpdated = new Date(Math.max(...contentDates)).toISOString().slice(0, 10);
+
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+// intro viewport: one real frame per project, captioned honestly
+const frames = [
+  { src: ipt?.data.images[0]?.src, cap: "fig. a — IPT · tracked 3D boxes projected onto roadside camera footage" },
+  { src: tumtraf?.data.images[0]?.src, cap: "fig. b — TUMTraf viewer · LiDAR point cloud with camera geometry" },
+  { src: liftdepth?.data.images[4]?.src, cap: "fig. c — LiftDepth · object-level risk map from monocular video" },
+].filter((f) => f.src);
+---
+
+<main id="main" class="retro-page flex-1">
+  <div class="frame">
+
+    <!-- ── header: path + nav ─────────────────────────────────────── -->
+    <header class="topbar">
+      <p class="path"><a href="/" class="plain">hitesh.one</a><span class="dim">/index.html</span></p>
+      <nav aria-label="Site" class="sitenav">
+        <a href="/projects">[work]</a>
+        <a href="/research">[research]</a>
+        <a href="/blog">[writing]</a>
+        <a href="/about">[about]</a>
+        <ThemeToggle />
+      </nav>
+    </header>
+
+    <!-- ── 00 · index / readme ────────────────────────────────────── -->
+    <section class="readme" aria-labelledby="readme-h">
+      <div class="readme-text">
+        <p class="label">00 · README</p>
+        <h1 id="readme-h">Hitesh Kumar<br /><span class="role">AI &amp; Robotics Engineer</span></h1>
+        <p class="lede">
+          I build perception systems that turn cameras, LiDAR, and geometry
+          into spatial understanding.
+        </p>
+        <p class="body">
+          My depth is in 3D perception: calibration, sensor fusion, multi-view
+          geometry, and reasoning about dynamic scenes. I'm exploring how that
+          geometric foundation can transfer into robots that learn and act —
+          an early direction, not yet a track record.
+        </p>
+        <p class="quicklinks">
+          <a href="/projects">browse the work &rarr;</a>
+          <a href="/blog">read the journal &rarr;</a>
+        </p>
+      </div>
+
+      <!-- compact technical viewport: real frames only -->
+      <figure class="viewport" data-viewport>
+        {frames.map((f, i) => (
+          <img
+            src={f.src}
+            alt=""
+            loading={i === 0 ? "eager" : "lazy"}
+            decoding="async"
+            class:list={["vframe", i === 0 && "is-active"]}
+            data-vframe={i}
+          />
+        ))}
+        <figcaption class="vcap">
+          {frames.map((f, i) => (
+            <span data-vcap={i} hidden={i !== 0}>{f.cap}</span>
+          ))}
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ── 01 · work directory ────────────────────────────────────── -->
+    <section aria-labelledby="work-h">
+      <div class="rule"><h2 id="work-h" class="label">01 · WORK — selected projects</h2><a class="rule-link" href="/projects">full index &rarr;</a></div>
+
+      <ol class="dir">
+        {projects.map((p, i) => (
+          <li class="entry">
+            <a class="thumb" href={`/projects/${p.entry!.id}`} tabindex="-1" aria-hidden="true">
+              {p.entry!.data.images.slice(0, 2).map((img, j) => (
+                <img
+                  src={img.src}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  class:list={["timg", j === 1 && "timg-alt"]}
+                />
+              ))}
+            </a>
+            <div class="entry-text">
+              <p class="entry-meta">
+                <span class="no">{String(i + 1).padStart(2, "0")}</span>
+                {p.entry!.data.status.toLowerCase()} · {p.entry!.data.year}
+              </p>
+              <h3 class="entry-title"><a href={`/projects/${p.entry!.id}`}>{p.title}</a></h3>
+              <p class="entry-blurb">{p.blurb}</p>
+              <p class="entry-links">
+                <a href={`/projects/${p.entry!.id}`}>[case study]</a>
+                {p.entry!.data.demoPath && <a href={`/demo/${p.entry!.id}`}>[demo]</a>}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- ── 02 · research-direction.txt ────────────────────────────── -->
+    <section aria-labelledby="notes-h">
+      <div class="rule"><h2 id="notes-h" class="label">02 · NOTES — where this is heading</h2></div>
+
+      <div class="txtfile">
+        <p class="txtfile-name">research-direction.txt</p>
+        <div class="txtfile-body">
+          <p>
+            Perception and geometry are the foundation — calibration,
+            multi-sensor 3D understanding, and the mathematics that keep
+            reconstruction trustworthy. The open thread is whether that
+            grounding can make learning-based robots more capable, and more
+            honest about what they know.
+          </p>
+          <dl>
+            <div><dt>current foundation</dt><dd>perception · geometry · calibration · spatial systems</dd></div>
+            <div><dt>developing direction</dt><dd>embodied intelligence · robot learning · manipulation — early-stage interest</dd></div>
+            <div><dt>open question</dt><dd>how can geometric grounding help robots learn transferable physical behavior?</dd></div>
+          </dl>
+          <p class="txtfile-more"><a href="/research">read the full note &rarr;</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 03 · journal log ───────────────────────────────────────── -->
+    <section aria-labelledby="log-h">
+      <div class="rule"><h2 id="log-h" class="label">03 · LOG — recent journal entries</h2><a class="rule-link" href="/blog">open journal index &rarr;</a></div>
+
+      {featuredPost && (
+        <a class="log-featured" href={`/blog/${featuredPost.id}`}>
+          <span class="log-date">{iso(featuredPost.data.date)}</span>
+          <span class="log-main">
+            <span class="log-title">{featuredPost.data.title}</span>
+            <span class="log-summary">{featuredPost.data.summary}</span>
+          </span>
+          <span class="log-min">{readingTime(featuredPost.body)} min</span>
+        </a>
+      )}
+      <ul class="log">
+        {logPosts.map((post) => (
+          <li>
+            <a href={`/blog/${post.id}`}>
+              <span class="log-date">{iso(post.data.date)}</span>
+              <span class="log-title">{post.data.title}</span>
+              <span class="log-min">{readingTime(post.body)} min</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- ── 04 · contact ───────────────────────────────────────────── -->
+    <section aria-labelledby="contact-h">
+      <div class="rule"><h2 id="contact-h" class="label">04 · CONTACT</h2></div>
+      <p class="contact">
+        <span class="dim">reach:</span>
+        {socials.map((s) => <a href={s.href}>{s.label.toLowerCase()}</a>)}
+        <a href="/rss.xml">rss</a>
+      </p>
+    </section>
+
+    <!-- ── status bar ─────────────────────────────────────────────── -->
+    <footer class="statusbar">
+      <span>&copy; 2026 Hitesh Kumar</span>
+      <span>last updated {lastUpdated}</span>
+      <span>static html &middot; no tracking</span>
+    </footer>
+  </div>
+</main>
+
+<style>
+  /* ── scoped palette: defined on the wrapper, never on :root ─────── */
+  .retro-page {
+    --r-canvas: #d8d2c4;      /* warm grey canvas around the document */
+    --r-paper: #efeadf;       /* parchment document */
+    --r-ink: #211e18;
+    --r-ink-soft: #4d473c;
+    --r-dim: #77705f;
+    --r-line: #a49c88;        /* 1px rules */
+    --r-link: #1c3f9c;        /* navy/cobalt */
+    --r-link-visited: #35348a;
+    --r-rust: #a1522f;
+    --r-media: #23222a;       /* dark graphite media frames */
+
+    background: var(--r-canvas);
+    color: var(--r-ink);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  :global(:root[data-theme="dark"]) .retro-page {
+    --r-canvas: #16151c;
+    --r-paper: #211f27;
+    --r-ink: #e8e4da;
+    --r-ink-soft: #b5afa2;
+    --r-dim: #8a8577;
+    --r-line: #45414d;
+    --r-link: #9fb4e8;
+    --r-link-visited: #b0a7dd;
+    --r-rust: #c87a55;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme])) .retro-page {
+      --r-canvas: #16151c;
+      --r-paper: #211f27;
+      --r-ink: #e8e4da;
+      --r-ink-soft: #b5afa2;
+      --r-dim: #8a8577;
+      --r-line: #45414d;
+      --r-link: #9fb4e8;
+      --r-link-visited: #b0a7dd;
+      --r-rust: #c87a55;
+    }
+  }
+
+  .frame {
+    max-width: 62rem;
+    margin: 0 auto;
+    background: var(--r-paper);
+    border-left: 1px solid var(--r-line);
+    border-right: 1px solid var(--r-line);
+    min-height: 100vh;
+    padding: 0 clamp(1rem, 4vw, 3rem);
+  }
+
+  /* links: underlined, navy, honest visited state */
+  .retro-page a {
+    color: var(--r-link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .retro-page a:visited { color: var(--r-link-visited); }
+  .retro-page a:hover { background: var(--r-link); color: var(--r-paper); }
+  .retro-page a:focus-visible {
+    outline: 2px solid var(--r-rust);
+    outline-offset: 1px;
+  }
+  .retro-page a.plain { color: inherit; text-decoration: none; }
+  .retro-page a.plain:hover { background: none; color: var(--r-rust); }
+
+  /* ── header ── */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 1.5rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--r-line);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  .path { font-weight: 500; }
+  .dim { color: var(--r-dim); }
+  .sitenav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.9rem; }
+  .sitenav a { text-decoration: none; }
+  .sitenav a:hover { background: var(--r-link); color: var(--r-paper); }
+  /* square the shared theme toggle inside this page only */
+  .sitenav :global(.theme-toggle) { border-radius: 0; border-color: var(--r-line); color: var(--r-ink-soft); }
+  .sitenav :global(.theme-toggle:hover) { color: var(--r-ink); border-color: var(--r-dim); }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--r-dim);
+  }
+
+  /* ── readme ── */
+  .readme {
+    display: grid;
+    gap: 2rem;
+    padding: 2.2rem 0 2.4rem;
+  }
+  @media (min-width: 900px) {
+    .readme { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 3rem; align-items: start; }
+  }
+  .readme h1 {
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.15;
+    margin: 0.7rem 0 1.1rem;
+  }
+  .role { font-size: 1.05rem; font-weight: 500; color: var(--r-ink-soft); }
+  .lede {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    line-height: 1.45;
+    margin-bottom: 0.9rem;
+    max-width: 32rem;
+  }
+  .body { color: var(--r-ink-soft); max-width: 34rem; margin-bottom: 1.2rem; }
+  .quicklinks { display: flex; gap: 1.6rem; font-family: var(--font-mono); font-size: 0.8125rem; }
+
+  /* intro viewport: square-edged technical frame, real frames only */
+  .viewport {
+    border: 1px solid var(--r-line);
+    background: var(--r-media);
+    margin: 0;
+  }
+  .viewport { position: relative; }
+  .vframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    position: absolute;
+    inset: 0;
+    height: calc(100% - 1.9rem);
+  }
+  .vframe.is-active { opacity: 1; }
+  .vframe[data-vframe="0"] { position: relative; height: auto; }
+  .vcap {
+    border-top: 1px solid var(--r-line);
+    background: var(--r-paper);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--r-dim);
+    padding: 0.35rem 0.6rem;
+    min-height: 1.9rem;
+  }
+
+  /* ── section rules ── */
+  .rule {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid var(--r-line);
+    padding: 0.55rem 0 1.1rem;
+  }
+  .rule-link { font-family: var(--font-mono); font-size: 0.75rem; }
+
+  /* ── work directory ── */
+  .dir { list-style: none; margin: 0 0 2.4rem; padding: 0; }
+  .entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem 1.4rem;
+    padding: 1.1rem 0;
+  }
+  .entry + .entry { border-top: 1px dashed var(--r-line); }
+  @media (min-width: 640px) {
+    .entry { grid-template-columns: 11rem minmax(0, 1fr); }
+  }
+  @media (max-width: 639px) {
+    .thumb { aspect-ratio: 16 / 9; } /* keeps mobile thumbnails ≲230px tall */
+  }
+  .thumb {
+    position: relative;
+    display: block;
+    border: 1px solid var(--r-line);
+    background: var(--r-media);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+  .thumb:hover { background: var(--r-media); }
+  .timg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.45s ease;
+  }
+  .timg-alt { opacity: 0; }
+  /* quiet CSS-only frame swap on hover/focus — no autoplay, no JS needed */
+  .entry:hover .timg-alt,
+  .entry:focus-within .timg-alt { opacity: 1; }
+  .entry-meta { font-family: var(--font-mono); font-size: 0.71875rem; color: var(--r-dim); margin-bottom: 0.25rem; }
+  .no { color: var(--r-rust); font-weight: 500; margin-right: 0.6rem; }
+  .entry-title { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; line-height: 1.3; margin-bottom: 0.35rem; }
+  .entry-title a { color: inherit; text-decoration-color: var(--r-line); }
+  .entry-title a:hover { background: none; color: var(--r-link); text-decoration-color: var(--r-link); }
+  .entry-blurb { color: var(--r-ink-soft); font-size: 0.875rem; max-width: 40rem; margin-bottom: 0.5rem; }
+  .entry-links { display: flex; gap: 1.1rem; font-family: var(--font-mono); font-size: 0.78125rem; }
+  .entry-links a { text-decoration: none; }
+  .entry-links a:hover { background: var(--r-link); color: var(--r-paper); }
+
+  /* ── research-direction.txt ── */
+  .txtfile { border: 1px solid var(--r-line); margin-bottom: 2.4rem; max-width: 44rem; }
+  .txtfile-name {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 0.4rem 0.8rem;
+    border-bottom: 1px solid var(--r-line);
+    color: var(--r-ink-soft);
+    background: color-mix(in srgb, var(--r-line) 18%, transparent);
+  }
+  .txtfile-body { padding: 1rem 1.1rem 1.1rem; font-size: 0.875rem; }
+  .txtfile-body > p { color: var(--r-ink-soft); max-width: 38rem; margin-bottom: 0.9rem; }
+  .txtfile-body dl { margin: 0 0 0.9rem; }
+  .txtfile-body dl div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.2rem 1rem; padding: 0.28rem 0; }
+  @media (max-width: 560px) { .txtfile-body dl div { grid-template-columns: 1fr; } }
+  .txtfile-body dt { font-family: var(--font-mono); font-size: 0.71875rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--r-dim); padding-top: 0.15rem; }
+  .txtfile-body dl div:last-child dt { color: var(--r-rust); }
+  .txtfile-body dd { color: var(--r-ink-soft); }
+  .txtfile-more { margin: 0; font-family: var(--font-mono); font-size: 0.78125rem; }
+
+  /* ── journal log ── */
+  .log-featured,
+  .log li a {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    gap: 0.15rem 1.2rem;
+    align-items: baseline;
+    padding: 0.5rem 0;
+    text-decoration: none;
+    color: inherit;
+  }
+  .log-featured:hover,
+  .log li a:hover { background: color-mix(in srgb, var(--r-line) 22%, transparent); color: inherit; }
+  .log-featured:hover .log-title,
+  .log li a:hover .log-title { color: var(--r-link); text-decoration: underline; }
+  .log-featured { border: 1px solid var(--r-line); padding: 0.7rem 0.8rem; margin-bottom: 0.6rem; }
+  .log { list-style: none; margin: 0 0 0.8rem; padding: 0; }
+  .log li + li { border-top: 1px dotted var(--r-line); }
+  .log-date { font-family: var(--font-mono); font-size: 0.75rem; color: var(--r-dim); }
+  .log-main { display: block; min-width: 0; }
+  .log-title { display: block; font-weight: 500; }
+  .log-summary { display: block; font-size: 0.8125rem; color: var(--r-ink-soft); margin-top: 0.15rem; }
+  .log-min { font-family: var(--font-mono); font-size: 0.71875rem; color: var(--r-dim); }
+  @media (max-width: 560px) {
+    .log-featured, .log li a { grid-template-columns: minmax(0, 1fr) auto; }
+    .log-date { grid-column: 1 / -1; }
+  }
+  section:has(#log-h) { margin-bottom: 2.4rem; }
+
+  /* ── contact + status bar ── */
+  .contact { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; font-family: var(--font-mono); font-size: 0.8125rem; margin-bottom: 2.6rem; }
+  .statusbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.8rem;
+    justify-content: space-between;
+    border-top: 1px solid var(--r-line);
+    padding: 0.7rem 0 1.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    color: var(--r-dim);
+  }
+
+  /* reduced motion: transitions collapse (global kill-switch also applies) */
+  @media (prefers-reduced-motion: reduce) {
+    .vframe, .timg { transition: none; }
+  }
+</style>
+
+<script>
+  // Intro viewport: one restrained crossfade between real frames.
+  // Hover/focus pauses; reduced-motion never autoplays; no-JS shows frame 1.
+  const vp = document.querySelector<HTMLElement>("[data-viewport]");
+  if (vp) {
+    const frames = Array.from(vp.querySelectorAll<HTMLElement>("[data-vframe]"));
+    const caps = Array.from(vp.querySelectorAll<HTMLElement>("[data-vcap]"));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let cur = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let paused = false;
+
+    const show = (i: number) => {
+      cur = i;
+      frames.forEach((f, idx) => f.classList.toggle("is-active", idx === i));
+      caps.forEach((c, idx) => (c.hidden = idx !== i));
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      if (paused || reduced.matches || document.hidden || frames.length < 2) return;
+      timer = setTimeout(() => {
+        const next = (cur + 1) % frames.length;
+        const img = frames[next] as HTMLImageElement;
+        const go = () => { show(next); schedule(); };
+        if (img.complete && img.naturalWidth > 0) go();
+        else {
+          img.addEventListener("load", go, { once: true });
+          img.addEventListener("error", schedule, { once: true });
+        }
+      }, 7000);
+    };
+    vp.addEventListener("pointerenter", () => { paused = true; clearTimeout(timer); });
+    vp.addEventListener("pointerleave", () => { paused = false; schedule(); });
+    vp.addEventListener("focusin", () => { paused = true; clearTimeout(timer); });
+    vp.addEventListener("focusout", () => { paused = false; schedule(); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearTimeout(timer);
+      else schedule();
+    });
+    reduced.addEventListener("change", () => (reduced.matches ? clearTimeout(timer) : schedule()));
+    schedule();
+  }
+</script>
