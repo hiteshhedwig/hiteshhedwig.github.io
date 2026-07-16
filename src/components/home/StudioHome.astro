@@ -1,0 +1,574 @@
+---
+// Public Research Studio homepage — sections, styles and behavior.
+// Rendered by src/pages/index.astro (live) and the design-lab comparison route.
+import { getCollection, getEntry } from "astro:content";
+import { Picture } from "astro:assets";
+import { formatDate, readingTime } from "../../lib/format";
+import heroPixels from "../../assets/hero/pixels-depth-lidar-spatial-decision.png";
+import heroRobotics from "../../assets/hero/robotics-vision-pipeline-in-action.png";
+
+const ipt = await getEntry("projects", "ipt-infrastructure-perception-tracking-and-event-analytics");
+const liftdepth = await getEntry("projects", "liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk");
+const tumtraf = await getEntry("projects", "tumtraf-v2x-infrastructure-3d-visualizer");
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const [featuredPost, ...restPosts] = posts;
+const quietPosts = restPosts.slice(0, 2);
+
+const configEntry = await getEntry("site", "config");
+const socials = configEntry?.data.socials ?? [];
+---
+
+<!--
+  Imagery policy: the only generated/editorial visuals on this page are the
+  two hero illustrations, and their captions say so explicitly ("editorial
+  visualization" / "concept illustration"). Every project section uses real
+  system output, CSS-cropped/arranged only.
+-->
+<main id="main" class="flex-1">
+
+    <!-- ══════════ 1 · Immersive technical hero (always dark) ══════════ -->
+    <!-- Two editorial illustrations alternate as one slow crossfading
+         environment: (1) pixels -> depth -> LiDAR -> spatial decision,
+         (2) that spatial understanding supporting robotic action.
+         These are the only generated visuals on the page; their captions
+         label them as editorial/conceptual, never as system output. -->
+    <section id="hero" class="relative overflow-hidden bg-[#121116] text-[#f0ece5]">
+      <div class="absolute inset-y-0 right-0 w-full lg:w-[58%] overflow-hidden">
+        <!-- Slide 1: default-visible, also the no-JS static fallback. -->
+        <Picture
+          src={heroPixels}
+          alt="Conceptual progression from camera pixels through depth and point-cloud geometry into a spatial scene."
+          formats={["avif", "webp"]}
+          fallbackFormat="jpg"
+          widths={[640, 960, 1280, 1672]}
+          sizes="(min-width: 1024px) 58vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          pictureAttributes={{ class: "hero-slide is-active absolute inset-0", "data-hero-slide": "0" }}
+          class="w-full h-full object-cover opacity-60 lg:opacity-95 hero-crop-1"
+        />
+        <!-- Slide 2: hidden until crossfade; must not block first paint.
+             It sits in-viewport so the browser fetches it right after
+             render; JS additionally waits for its load event before
+             starting autoplay, so the first fade can't reveal a blank. -->
+        <Picture
+          src={heroRobotics}
+          alt="Conceptual robotics perception pipeline connecting visual sensing, three-dimensional geometry, and manipulator action."
+          formats={["avif", "webp"]}
+          fallbackFormat="jpg"
+          widths={[640, 960, 1280, 1672]}
+          sizes="(min-width: 1024px) 58vw, 100vw"
+          loading="lazy"
+          decoding="async"
+          pictureAttributes={{ class: "hero-slide absolute inset-0", "data-hero-slide": "1" }}
+          class="w-full h-full object-cover opacity-60 lg:opacity-95 hero-crop-2"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-[#121116] via-[#121116]/75 to-transparent lg:via-35% pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#121116] via-transparent to-[#121116]/45 pointer-events-none"></div>
+      </div>
+
+      <div class="relative max-w-6xl mx-auto px-6 pt-24 pb-16 lg:pt-36 lg:pb-24 lg:min-h-[600px] flex flex-col justify-center pointer-events-none">
+        <div class="max-w-xl pointer-events-auto">
+          <p class="font-mono text-xs text-[#8b8578] mb-6">Hitesh Kumar &middot; perception / geometry / robotics</p>
+          <h1 class="font-serif text-4xl sm:text-5xl font-semibold leading-[1.12] mb-6">
+            I build perception systems that turn pixels and points into
+            <span class="rust-underline">spatial decisions</span>.
+          </h1>
+          <p class="text-lg text-[#aaa39a] leading-relaxed mb-9 max-w-lg">
+            Cameras, LiDAR, 3D geometry, calibration, and sensor fusion — and, increasingly,
+            how that geometric grounding can support robots that learn and act.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <a href="#work" class="px-6 py-3 rounded-lg text-sm font-medium bg-[#f0ece5] text-[#1b1920] border border-[#f0ece5] hover:bg-[#e3ddd2] hover:border-[#e3ddd2] transition-all hover:-translate-y-0.5">
+              Explore the work
+            </a>
+            <a href="/blog" class="px-6 py-3 rounded-lg text-sm font-medium border border-[#48434d] text-[#aaa39a] hover:text-[#f0ece5] hover:border-[#5a5966] transition-all">
+              Read the journal
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative max-w-6xl mx-auto px-6 pb-4 flex items-end justify-between gap-6">
+        <div class="min-w-0">
+          <p data-hero-caption="0" class="font-mono text-[11px] text-[#8b8578]">
+            fig. 01a &mdash; editorial visualization &middot; pixels, depth and point geometry becoming a spatial representation
+          </p>
+          <p data-hero-caption="1" class="font-mono text-[11px] text-[#8b8578]" hidden>
+            fig. 01b &mdash; concept illustration &middot; visual and geometric understanding progressing toward robotic action
+          </p>
+        </div>
+        <!-- Manual controls: revealed by JS (inert dots would mislead
+             no-JS visitors). Small visual marks, ~40px hit targets. -->
+        <div data-hero-controls class="hidden shrink-0 gap-0.5 -mr-3 -mb-2.5" role="group" aria-label="Hero visual selection">
+          <button type="button" data-hero-goto="0" aria-pressed="true" aria-label="Show visual 1: pixels, depth and point geometry" class="p-3 group cursor-pointer">
+            <span class="hero-dot block w-2 h-2 rounded-full border border-[#8b8578] group-aria-pressed:bg-[#f0ece5] group-aria-pressed:border-[#f0ece5] transition-colors"></span>
+          </button>
+          <button type="button" data-hero-goto="1" aria-pressed="false" aria-label="Show visual 2: perception progressing toward robotic action" class="p-3 group cursor-pointer">
+            <span class="hero-dot block w-2 h-2 rounded-full border border-[#8b8578] group-aria-pressed:bg-[#f0ece5] group-aria-pressed:border-[#f0ece5] transition-colors"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 2 · Transition statement (compact bridge) ══════════ -->
+    <section class="bg-paper border-b border-border">
+      <div class="max-w-[68ch] mx-auto px-6 py-12">
+        <p class="font-serif text-2xl leading-relaxed text-ink">
+          Perception gives a machine its world; geometry keeps that world honest.
+          <span class="text-ink-light">The work below constructs that world carefully — and asks what
+          a robot could learn to do inside it.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ══════════ 3 · Selected Work — one flagship, two compact ══════════ -->
+    <!-- Full problem/system/tension/output dossiers live on the project
+         detail pages; the homepage only makes the strongest case to click. -->
+    <section id="work" class="bg-cream">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-2 flex items-baseline justify-between">
+        <h2 class="font-serif text-3xl font-semibold">Selected Work</h2>
+        <p class="font-mono text-xs text-ink-lighter">03 projects &middot; <a href="/projects" class="hover:text-accent transition-colors underline decoration-border underline-offset-4">all work &rarr;</a></p>
+      </div>
+
+      <!-- Flagship · IPT -->
+      {ipt && (
+        <div class="max-w-6xl mx-auto px-6 py-10" data-project-card>
+          <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-8 lg:gap-12 items-center">
+            <!-- Compact slideshow over the project's own images[] (2 real
+                 frames). Per-slide object-position/zoom are art direction
+                 for known source quirks: slide 0 is a 4-camera composite
+                 (zoom to its dominant top-right scene), slide 1 has a
+                 burned-in banner across its top (bottom-anchored crop). -->
+            {ipt.data.images.length > 0 && (
+              <div
+                class="project-media relative overflow-hidden rounded-xl border border-border bg-paper h-56 lg:h-80"
+                data-media-gallery
+                role="group"
+                aria-label={`Project images, image 1 of ${ipt.data.images.length}`}
+              >
+                {ipt.data.images.map((img, j) => (
+                  <img
+                    src={img.src}
+                    alt={img.alt}
+                    loading="lazy"
+                    decoding="async"
+                    class:list={["media-slide absolute inset-0 w-full h-full object-cover", j === 0 && "is-active"]}
+                    style={j === 0 ? "transform: scale(2.1); transform-origin: 97% 6%;" : "object-position: 50% 100%;"}
+                  />
+                ))}
+              </div>
+            )}
+
+            <div>
+              <p class="font-mono text-xs mb-3"><span style="color:var(--prs-rust)">flagship</span> <span class="text-ink-lighter">&middot; {ipt.data.status.toLowerCase()} &middot; {ipt.data.year}</span></p>
+              <h3 class="font-serif text-2xl font-semibold mb-4 leading-snug">
+                <a href={`/projects/${ipt.id}`} class="hover:text-accent transition-colors">Infrastructure perception from cameras and LiDAR</a>
+              </h3>
+              <p class="text-sm text-ink-light leading-relaxed mb-4">
+                Roadside sensors can see what a single vehicle can't — but raw infrastructure feeds
+                aren't decisions. IPT turns TUMTraf-V2X roadside data into a live tracked bird's-eye
+                view with group-crossing risk events: CoopDet3D detections, online BEV tracking, and
+                multi-camera 3D box projection. The hard part is consistency — the same vehicle has to
+                keep its identity across cameras, frame after frame.
+              </p>
+              <div class="flex gap-5 text-sm">
+                <a href={`/projects/${ipt.id}`} class="font-medium text-accent hover:text-accent-hover transition-colors">Explore the case study &rarr;</a>
+                {ipt.data.demoPath && <a href={`/demo/${ipt.id}`} class="text-ink-lighter hover:text-ink transition-colors">Live demo</a>}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <!-- Secondary row · TUMTraf + LiftDepth -->
+      <div class="max-w-6xl mx-auto px-6 pb-12">
+        <div class="grid sm:grid-cols-2 gap-8 pt-8 border-t border-border">
+          {tumtraf && (
+            <div data-project-card>
+              <a href={`/projects/${tumtraf.id}`} class="block mb-4" aria-label="TUMTraf-V2X Infrastructure 3D Visualizer case study">
+                <div
+                  class="project-media relative overflow-hidden rounded-xl border border-border bg-warm-white h-48 lg:h-56"
+                  data-media-gallery
+                  role="group"
+                  aria-label={`Project images, image 1 of ${tumtraf.data.images.length}`}
+                >
+                  {tumtraf.data.images.map((img, j) => (
+                    <img
+                      src={img.src}
+                      alt={img.alt}
+                      loading="lazy"
+                      decoding="async"
+                      class:list={["media-slide absolute inset-0 w-full h-full object-cover", j === 0 && "is-active"]}
+                      style={j === 1 ? "object-position: 50% 25%;" : undefined}
+                    />
+                  ))}
+                </div>
+              </a>
+              <h3 class="font-medium text-lg mb-1.5 leading-snug">
+                <a href={`/projects/${tumtraf.id}`} class="hover:text-accent transition-colors">Making LiDAR&ndash;camera geometry visible</a>
+              </h3>
+              <p class="text-sm text-ink-light leading-relaxed mb-3">
+                A browser-based viewer for point clouds, camera frustums, and projection rays —
+                including a calibration-perturbation demo that shows how a small extrinsic error
+                misplaces every projected box.
+              </p>
+              <div class="flex gap-5 text-sm">
+                <a href={`/projects/${tumtraf.id}`} class="font-medium text-accent hover:text-accent-hover transition-colors">Case study &rarr;</a>
+                {tumtraf.data.demoPath && <a href={`/demo/${tumtraf.id}`} class="text-ink-lighter hover:text-ink transition-colors">Demo</a>}
+              </div>
+            </div>
+          )}
+          {liftdepth && (
+            <div data-project-card>
+              <a href={`/projects/${liftdepth.id}`} class="block mb-4" aria-label="LiftDepth Risk case study">
+                <div
+                  class="project-media relative overflow-hidden rounded-xl border border-border bg-paper h-48 lg:h-56"
+                  data-media-gallery
+                  role="group"
+                  aria-label={`Project images, image 1 of ${liftdepth.data.images.length}`}
+                >
+                  {liftdepth.data.images.map((img, j) => (
+                    <img
+                      src={img.src}
+                      alt={img.alt}
+                      loading="lazy"
+                      decoding="async"
+                      class:list={["media-slide absolute inset-0 w-full h-full object-cover", j === 0 && "is-active"]}
+                      style={j === 2 ? "object-position: 50% 65%;" : undefined}
+                    />
+                  ))}
+                </div>
+              </a>
+              <h3 class="font-medium text-lg mb-1.5 leading-snug">
+                <a href={`/projects/${liftdepth.id}`} class="hover:text-accent transition-colors">Metric space from one camera</a>
+              </h3>
+              <p class="text-sm text-ink-light leading-relaxed mb-3">
+                A camera-only pipeline that lifts KITTI driving video into metric depth, road-aware
+                BEV occupancy, and object-level risk maps — compact object footprints instead of
+                noisy dense-depth blobs.
+              </p>
+              <div class="flex gap-5 text-sm">
+                <a href={`/projects/${liftdepth.id}`} class="font-medium text-accent hover:text-accent-hover transition-colors">Case study &rarr;</a>
+                {liftdepth.data.demoPath && <a href={`/demo/${liftdepth.id}`} class="text-ink-lighter hover:text-ink transition-colors">Demo</a>}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 4 · Research direction (compact, dark) ══════════ -->
+    <section id="research" class="bg-[#1b1920] text-[#f0ece5]">
+      <div class="max-w-6xl mx-auto px-6 py-16">
+        <div class="grid lg:grid-cols-[1fr_1.2fr] gap-8 lg:gap-14">
+          <div>
+            <p class="font-mono text-xs text-[#8b8578] mb-3">research direction</p>
+            <h2 class="font-serif text-2xl font-semibold leading-snug">Where this is heading</h2>
+          </div>
+          <div>
+            <p class="text-[#aaa39a] leading-relaxed mb-6">
+              My depth today is in perception and geometry — calibration, multi-sensor 3D
+              understanding, and the mathematics that keep reconstruction trustworthy. What pulls me
+              forward is whether that geometric grounding can make learning-based robots more capable,
+              and more honest about what they know.
+            </p>
+            <dl class="space-y-2.5 text-sm mb-6">
+              <div class="flex gap-4">
+                <dt class="font-mono text-xs text-[#8b8578] w-36 shrink-0 pt-0.5">foundation</dt>
+                <dd class="text-[#aaa39a]">perception, geometry, calibration, spatial systems</dd>
+              </div>
+              <div class="flex gap-4">
+                <dt class="font-mono text-xs text-[#8b8578] w-36 shrink-0 pt-0.5">developing direction</dt>
+                <dd class="text-[#aaa39a]">embodied intelligence, robot learning — early-stage interest, not a track record</dd>
+              </div>
+              <div class="flex gap-4">
+                <dt class="font-mono text-xs w-36 shrink-0 pt-0.5" style="color:var(--prs-rust)">open question</dt>
+                <dd class="text-[#aaa39a]">can geometric grounding help robots learn transferable physical behavior?</dd>
+              </div>
+            </dl>
+            <a href="/research" class="text-sm font-medium text-[#8b89ae] hover:text-[#9c9abf] transition-colors">Read about the research direction &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 5 · Selected Writing (compact) ══════════ -->
+    <section class="bg-cream">
+      <div class="max-w-6xl mx-auto px-6 py-14">
+        <div class="max-w-[68ch]">
+          <h2 class="font-serif text-2xl font-semibold mb-6">From the journal</h2>
+
+          {featuredPost && (
+            <a href={`/blog/${featuredPost.id}`} class="group block pb-6 mb-5 border-b border-border">
+              <p class="font-mono text-[11px] text-ink-lighter mb-1.5">
+                {featuredPost.data.type.toLowerCase()} &middot; {formatDate(featuredPost.data.date)} &middot; {readingTime(featuredPost.body)} min read
+              </p>
+              <h3 class="font-serif text-2xl font-semibold leading-snug mb-1.5 group-hover:text-accent transition-colors">
+                {featuredPost.data.title}
+              </h3>
+              <p class="text-sm text-ink-light leading-relaxed">{featuredPost.data.summary}</p>
+            </a>
+          )}
+
+          <div class="space-y-2.5 mb-5">
+            {quietPosts.map((post) => (
+              <a href={`/blog/${post.id}`} class="group flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-4">
+                <span class="font-mono text-[11px] text-ink-lighter shrink-0 sm:w-24">{formatDate(post.data.date, { month: "short", year: "numeric" })}</span>
+                <span class="text-sm text-ink group-hover:text-accent transition-colors">{post.data.title}</span>
+              </a>
+            ))}
+          </div>
+          <a href="/blog" class="text-sm text-ink-lighter hover:text-accent transition-colors">View all writing &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 6 · Contact (slim, flows into the footer) ══════════ -->
+    <section class="bg-warm-white border-t border-border">
+      <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <p class="font-serif text-lg text-ink leading-relaxed max-w-md">
+          Building real systems — robots, sensors, maps? Say hello.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          {socials.filter((s) => ["Email", "GitHub", "LinkedIn"].includes(s.label)).map((s) => (
+            <a href={s.href} class="px-4 py-2 border border-border-dark rounded-lg text-sm text-ink-light hover:text-accent hover:border-accent transition-all">
+              {s.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+<style is:global>
+  /*
+   * Page-scoped color calibration (this stylesheet ships only with this
+   * route, so :root overrides here do NOT affect any other page).
+   * Replaces the saturated violet accent with a desaturated "ink indigo"
+   * + restrained warm rust, per theme. Utilities like text-accent and the
+   * global :focus-visible ring resolve from these tokens automatically.
+   */
+  :root {
+    --color-accent: #5f607f;        /* ink indigo, light theme */
+    --color-accent-hover: #4f506f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      --color-accent: #807fa6;      /* ink indigo, dark theme */
+      --color-accent-hover: #8b89ae;
+    }
+  }
+  :root[data-theme="dark"] {
+    --color-accent: #807fa6;
+    --color-accent-hover: #8b89ae;
+  }
+
+  /* Warm rust: one directional accent; slightly brighter variant on the
+     always-dark hero/research surfaces for contrast. */
+  #main { --prs-rust: #a9563d; }
+  #hero, #research { --prs-rust: #b96548; }
+
+  /* Editorial underline for the hero phrase — hand-drawn rule feeling,
+     not a nav active state: thin, offset, allowed to skip descenders. */
+  .rust-underline {
+    text-decoration: underline;
+    text-decoration-color: var(--prs-rust);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.16em;
+  }
+
+  /* Hero crossfade: opacity-only, no slide/zoom/pan. The global
+     prefers-reduced-motion kill-switch (global.css) collapses this
+     transition to ~0ms, so manual switching stays available with a
+     near-instant change. */
+  .hero-slide {
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+  .hero-slide.is-active {
+    opacity: 1;
+  }
+
+  /* Per-image art direction. Image 1 has a near-black ground and reads
+     left-to-right (camera -> planes -> LiDAR world), so the crop favors
+     the plane sequence. Image 2's left third is light beige (would sit
+     badly behind the headline and fight the graphite blend), so its crop
+     pushes hard right toward the mug + gripper focal point. */
+  .hero-crop-1 { object-position: 62% 45%; }
+  .hero-crop-2 { object-position: 84% 50%; }
+  @media (max-width: 1023px) {
+    .hero-crop-1 { object-position: 42% 45%; }
+    .hero-crop-2 { object-position: 74% 50%; }
+  }
+
+  /* Project preview slideshows (Selected Work) — a separate, slower
+     system from the hero: opacity-only crossfade, fixed frame so slides
+     of differing aspect ratios can't move the layout. Reduced-motion:
+     the global kill-switch collapses the fade, and the script never
+     autoplays. Without JS only the first slide (.is-active) is visible. */
+  .media-slide {
+    opacity: 0;
+    transition: opacity 0.9s ease;
+  }
+  .media-slide.is-active {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const hero = document.getElementById("hero");
+  const slides = Array.from(document.querySelectorAll<HTMLElement>("[data-hero-slide]"));
+  const captions = Array.from(document.querySelectorAll<HTMLElement>("[data-hero-caption]"));
+  const controls = document.querySelector<HTMLElement>("[data-hero-controls]");
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-hero-goto]"));
+
+  if (hero && slides.length === 2 && controls) {
+    const HOLD = 8000; // hold per image (spec: 7-9s); fade is 1.5s in CSS
+    const MANUAL_HOLD = 12000; // longer hold after an explicit choice
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let current = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let hovered = false;
+    let focused = false;
+    let img2ready = false;
+
+    // JS is available -> reveal the manual controls (kept hidden by
+    // default so no-JS visitors don't see inert buttons).
+    controls.classList.remove("hidden");
+    controls.classList.add("flex");
+
+    function show(i: number) {
+      current = i;
+      slides.forEach((s, idx) => s.classList.toggle("is-active", idx === i));
+      captions.forEach((c, idx) => (c.hidden = idx !== i));
+      buttons.forEach((b, idx) => b.setAttribute("aria-pressed", String(idx === i)));
+    }
+
+    function canAuto() {
+      return img2ready && !reduced.matches && !hovered && !focused;
+    }
+
+    function stop() {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+
+    function schedule(delay: number) {
+      stop();
+      if (!canAuto()) return;
+      timer = setTimeout(() => {
+        show(1 - current);
+        schedule(HOLD);
+      }, delay);
+    }
+
+    // Never fade before image 2 has actually loaded — avoids revealing
+    // an empty frame on the first transition.
+    const img2 = slides[1].querySelector("img");
+    const markReady = () => {
+      img2ready = true;
+      schedule(HOLD);
+    };
+    if (img2?.complete) markReady();
+    else img2?.addEventListener("load", markReady, { once: true });
+
+    hero.addEventListener("mouseenter", () => { hovered = true; stop(); });
+    hero.addEventListener("mouseleave", () => { hovered = false; schedule(HOLD); });
+    controls.addEventListener("focusin", () => { focused = true; stop(); });
+    controls.addEventListener("focusout", (e) => {
+      if (!controls.contains(e.relatedTarget as Node)) {
+        focused = false;
+        schedule(HOLD);
+      }
+    });
+
+    buttons.forEach((b) => {
+      b.addEventListener("click", () => {
+        show(Number(b.dataset.heroGoto));
+        schedule(MANUAL_HOLD);
+      });
+    });
+
+    reduced.addEventListener("change", () => {
+      if (reduced.matches) stop();
+      else schedule(HOLD);
+    });
+  }
+
+  // ── Project preview slideshows (Selected Work) ─────────────────────
+  // Independent of the hero: slower, staggered so cards never switch in
+  // sync, paused on hover/focus/hidden-tab, autoplay disabled entirely
+  // under prefers-reduced-motion.
+  {
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const galleries = Array.from(document.querySelectorAll<HTMLElement>("[data-media-gallery]"));
+
+    galleries.forEach((gallery, gi) => {
+      const slides = Array.from(gallery.querySelectorAll<HTMLImageElement>(".media-slide"));
+      if (slides.length < 2) return; // single image stays static
+
+      // Stagger both the phase and the period so multiple previews never
+      // settle into synchronized switching.
+      const HOLD = 6000 + gi * 450;
+      const FIRST = 3200 + gi * 1900;
+      const card = gallery.closest<HTMLElement>("[data-project-card]") ?? gallery;
+
+      let cur = 0;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      let paused = false;
+
+      function label() {
+        gallery.setAttribute("aria-label", `Project images, image ${cur + 1} of ${slides.length}`);
+      }
+
+      function schedule(delay: number) {
+        clearTimeout(timer);
+        if (paused || reducedMq.matches || document.hidden) return;
+        timer = setTimeout(advance, delay);
+      }
+
+      function advance() {
+        const next = (cur + 1) % slides.length;
+        const img = slides[next];
+        const go = () => {
+          slides[cur].classList.remove("is-active");
+          img.classList.add("is-active");
+          cur = next;
+          label();
+          schedule(HOLD);
+        };
+        // Never fade to a slide that hasn't loaded — retry after a hold.
+        if (img.complete && img.naturalWidth > 0) go();
+        else {
+          img.addEventListener("load", go, { once: true });
+          img.addEventListener("error", () => schedule(HOLD), { once: true });
+        }
+      }
+
+      card.addEventListener("pointerenter", () => { paused = true; clearTimeout(timer); });
+      card.addEventListener("pointerleave", () => { paused = false; schedule(HOLD); });
+      card.addEventListener("focusin", () => { paused = true; clearTimeout(timer); });
+      card.addEventListener("focusout", (e) => {
+        if (!card.contains(e.relatedTarget as Node)) {
+          paused = false;
+          schedule(HOLD);
+        }
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) clearTimeout(timer);
+        else schedule(HOLD);
+      });
+      reducedMq.addEventListener("change", () => {
+        if (reducedMq.matches) clearTimeout(timer);
+        else schedule(HOLD);
+      });
+
+      schedule(FIRST);
+    });
+  }
+</script>
