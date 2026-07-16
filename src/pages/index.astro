@@ -1,14 +1,11 @@
 ---
-// EXPERIMENT (this branch only): Retro Research Workstation homepage.
-// The approved editorial homepage lives in components/home/StudioHome.astro
-// and remains live on revamp/editorial-portfolio-v1.
+import WorkstationHome from "../components/home/WorkstationHome.astro";
 import Base from "../layouts/Base.astro";
-import RetroHome from "../components/home/RetroHome.astro";
 ---
 
 <Base
   title="Hitesh Kumar — Perception, Geometry & Robotics"
   description="I build perception systems that turn pixels and points into spatial decisions — cameras, LiDAR, 3D geometry, calibration, and sensor fusion, moving toward robots that learn and act."
 >
-  <RetroHome />
+  <WorkstationHome homeActive />
 </Base>
