@@ -608,17 +608,58 @@ section[data-footnotes] .data-footnote-backref {
 }
 
 /* — math (KaTeX): static build output, overflow-safe — */
+/* equations inherit the surrounding text color in both themes; KaTeX ships
+   no color of its own, this rule guards against future prose/typography
+   selectors reaching into math spans */
+.katex,
+.katex-display {
+  color: inherit;
+}
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.25rem 0.1rem;
   margin: 1.5em 0;
+  /* same right-edge cue as .table-scroll when the equation continues offscreen */
+  background:
+    linear-gradient(to left, var(--color-warm-white), transparent 1.5rem) right/1.5rem 100% no-repeat local,
+    transparent;
+}
+.katex-display:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 .katex {
   font-size: 1.06em;
 }
 .callout .katex-display {
   margin: 0.75em 0;
+  background:
+    linear-gradient(to left, var(--color-paper), transparent 1.5rem) right/1.5rem 100% no-repeat local,
+    transparent;
+}
+
+/* legacy external equation images (codecogs/sciweavers): black glyphs on a
+   transparent canvas — unreadable on graphite. CSS cannot recolor an image,
+   so dark mode gives them the same warm-paper matte as figures. Content is
+   untouched; replacement with build-time math is a separate content task. */
+.prose img[src*="latex.codecogs.com"],
+.prose img[src*="sciweavers.org"] {
+  box-sizing: content-box;
+  border-radius: 4px;
+  background: var(--color-equation-matte, transparent);
+}
+:root[data-theme="dark"] .prose img[src*="latex.codecogs.com"],
+:root[data-theme="dark"] .prose img[src*="sciweavers.org"] {
+  --color-equation-matte: #efece5;
+  padding: 0.3em 0.45em;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .prose img[src*="latex.codecogs.com"],
+  :root:not([data-theme]) .prose img[src*="sciweavers.org"] {
+    --color-equation-matte: #efece5;
+    padding: 0.3em 0.45em;
+  }
 }
 
 /* — journal TOC — */

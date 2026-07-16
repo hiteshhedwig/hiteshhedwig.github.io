@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "node --test tests/journal-pipeline.test.mjs",
+    "test:browser": "node --test tests/math-theme.browser.test.mjs",
     "astro": "astro",
     "admin:server": "node admin/server.js",
     "admin": "concurrently -n astro,admin -c cyan,magenta \"astro dev\" \"node admin/server.js\""

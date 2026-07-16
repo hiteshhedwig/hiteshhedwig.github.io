@@ -189,6 +189,73 @@ test("plain fenced code (no language) keeps working without a header", async () 
   assert.doesNotMatch(code, /code-head/);
 });
 
+test("math: fraction renders (KaTeX frac structure + MathML mfrac)", async () => {
+  const { code } = await render("$$\nF_R = \\frac{f_y}{f_x}\n$$\n");
+  assert.match(code, /class="katex-display"/);
+  assert.match(code, /<mfrac>/);
+  assert.match(code, /class="[^"]*\bfrac\b[^"]*"/);
+});
+
+test("math: matrix renders (MathML mtable)", async () => {
+  const { code } = await render(
+    "$$\nK = \\begin{bmatrix} f & 0 \\\\ 0 & f \\end{bmatrix}\n$$\n"
+  );
+  assert.match(code, /<mtable/);
+  assert.match(code, /katex-display/);
+});
+
+test("math: multi-line aligned environment renders", async () => {
+  const { code } = await render(
+    "$$\n\\begin{aligned}\na &= b + c \\\\\n&= d\n\\end{aligned}\n$$\n"
+  );
+  assert.match(code, /katex-display/);
+  assert.match(code, /<mtable/);
+});
+
+test("math: inline equation inside a list item and next to bold/punctuation", async () => {
+  const { code } = await render(
+    "- item with $f_x$ inline\n\n**bold $F_R$** and ($\\mu$), “$\\nu$”.\n"
+  );
+  assert.match(code, /<li>[^]*class="katex"[^]*<\/li>/);
+  assert.match(code, /<strong>[^]*class="katex"[^]*<\/strong>/);
+});
+
+test("math: display equations are keyboard-scrollable labeled regions", async () => {
+  const { code } = await render("$$\nE = mc^2\n$$\n");
+  assert.match(
+    code,
+    /<span class="katex-display" tabindex="0" role="region" aria-label="Equation">/
+  );
+});
+
+test("math: no color is baked into KaTeX output (inherits theme)", async () => {
+  const { code } = await render("Inline $f_x$ and\n\n$$\nE = mc^2\n$$\n");
+  const mathHtml = code.match(/<span class="katex-display"[^]*$/)[0];
+  assert.doesNotMatch(mathHtml, /style="[^"]*color\s*:/);
+});
+
+test("legacy external equation images stay images — never classified as math or missing", async () => {
+  const { code } = await render(
+    "Params ![k1, k2, k3](https://latex.codecogs.com/svg.latex?(k_1,%20k_2,%20k_3)) are zero.\n"
+  );
+  assert.match(code, /<img[^>]*latex\.codecogs\.com/);
+  assert.doesNotMatch(code, /katex/);
+  assert.doesNotMatch(code, /figure-missing-frame/);
+});
+
+test("code and math stay separate: $ inside fences and inline code is literal", async () => {
+  const { code } = await render('Inline `cost = "$40"` and:\n\n```python\ns = "$x$"\n```\n');
+  assert.doesNotMatch(code, /katex/);
+  assert.match(code, /<div class="code-block has-head">/);
+});
+
+test("math theme CSS: katex inherits color; legacy equation images get a dark matte", () => {
+  const css = fs.readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
+  assert.match(css, /\.katex,\s*\.katex-display\s*\{\s*color:\s*inherit/);
+  assert.match(css, /img\[src\*="latex\.codecogs\.com"\]/);
+  assert.match(css, /:root\[data-theme="dark"\]\s+\.prose img\[src\*="latex\.codecogs\.com"\]/);
+});
+
 test("no-JS safety: fade-up is gated behind data-js; prose wraps long URLs", () => {
   const css = fs.readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
   assert.match(css, /\[data-js\]\s+\.fade-up/);

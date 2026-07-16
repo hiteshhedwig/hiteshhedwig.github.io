@@ -75,9 +75,18 @@ readable blockquotes without this renderer.
 KaTeX at build time (bundled CSS/fonts, no CDN, no client JS):
 
 - Inline: `$E = mc^2$`
-- Display: `$$ … $$` (scrolls horizontally on overflow; original TeX is
-  preserved in the MathML annotation for copy/assistive use)
+- Display: `$$ … $$` (scrolls horizontally on overflow inside a keyboard-
+  focusable region; original TeX is preserved in the MathML annotation for
+  copy/assistive use)
 - Works inside semantic blocks.
+- Equations inherit the surrounding text color in both themes — no
+  math-specific color exists.
+
+**Legacy external equation images** (`latex.codecogs.com`, `sciweavers.org`)
+are images, not math: CSS cannot recolor them, so dark mode places them on
+the warm-paper matte to keep the black glyphs readable. They are preserved
+as-is; replacing them with `$…$` source is a content task, not a rendering
+concern.
 
 ## Citations and bibliography
 

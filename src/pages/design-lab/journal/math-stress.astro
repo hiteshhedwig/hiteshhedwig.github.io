@@ -1,0 +1,33 @@
+---
+// Journal prototype: math stress fixture — every math-presentation case
+// (inline/display, fraction, matrix, aligned, long overflow, math in lists /
+// blockquotes / semantic blocks, legacy external equation image, code-math
+// separation). Fixture content only; no real article involved.
+import JournalArticle from "../../../components/journal/JournalArticle.astro";
+import {
+  Content,
+  getHeadings,
+  frontmatter,
+  rawContent,
+} from "../../../design-lab-fixtures/math-stress.md";
+import { readingTime } from "../../../lib/format";
+---
+
+<JournalArticle
+  page={{
+    title: "Design lab · Journal · Math stress",
+    description: "Journal prototype — math rendering stress cases.",
+  }}
+  header={{
+    type: "Fixture",
+    title: frontmatter.title,
+    subtitle: "Every equation placement the Journal must keep readable in both themes.",
+    date: new Date("2026-07-16"),
+    minutes: readingTime(rawContent()),
+    tags: ["fixture", "math"],
+    backHref: "/design-lab/journal",
+  }}
+  headings={getHeadings()}
+>
+  <Content />
+</JournalArticle>

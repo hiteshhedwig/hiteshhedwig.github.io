@@ -8,6 +8,7 @@ import rehypeDemoteH1 from "../rehype-demote-h1.mjs";
 import remarkCallouts from "./remark-callouts.mjs";
 import remarkCitations from "./remark-citations.mjs";
 import rehypeFigures from "./rehype-figures.mjs";
+import rehypeMathDisplay from "./rehype-math-display.mjs";
 import rehypeTables from "./rehype-tables.mjs";
 import rehypeCodeBlocks from "./rehype-code-blocks.mjs";
 
@@ -28,6 +29,7 @@ export const journalMarkdown = {
   rehypePlugins: [
     rehypeDemoteH1,
     [rehypeKatex, { output: "htmlAndMathml" }],
+    rehypeMathDisplay,
     rehypeFigures,
     rehypeTables,
     rehypeCodeBlocks,
