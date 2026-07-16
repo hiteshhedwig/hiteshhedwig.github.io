@@ -1,0 +1,246 @@
+---
+// VARIANT B — PERSONAL TECHNICAL WEBPAGE (2000–2005 authored web journal).
+// More expressive than the academic variant: an authored introduction with
+// the portrait set into the composition, numbered editorial work entries
+// with alternating thumbnails, a clipped research note, a journal index and
+// a sign-off. Personality through composition and typography — no stickers,
+// tape, handwriting or fake paper.
+import Base from "../../layouts/Base.astro";
+import Portrait from "../../components/home/Portrait.astro";
+import { getRetroHomeData, iso } from "../../components/home/retro-data";
+import { readingTime } from "../../lib/format";
+
+const { projects, posts, socials, lastUpdated } = await getRetroHomeData();
+const [featuredPost, ...restPosts] = posts;
+---
+
+<Base title="Design Lab · Retro personal webpage" noindex>
+  <main id="main" class="pers flex-1">
+    <div class="page">
+      <header class="masthead">
+        <p class="site">hitesh.one <span class="est">· a personal technical notebook</span></p>
+        <nav aria-label="Site">
+          <a href="/projects">work</a><span aria-hidden="true"> · </span>
+          <a href="/research">research</a><span aria-hidden="true"> · </span>
+          <a href="/blog">writing</a><span aria-hidden="true"> · </span>
+          <a href="/about">about</a>
+        </nav>
+      </header>
+
+      <!-- authored introduction, portrait set into the composition -->
+      <section class="opening" aria-labelledby="open-h">
+        <div class="opening-text">
+          <h1 id="open-h">Hitesh Kumar <span class="role">— AI &amp; Robotics Engineer</span></h1>
+          <p class="statement">
+            I build perception systems that turn cameras, LiDAR, and geometry
+            into spatial understanding.
+          </p>
+          <p class="about">
+            Most of my time goes into 3D perception — calibration, sensor
+            fusion, multi-view geometry, dynamic scenes — and into writing down
+            what I actually understand. Lately I keep circling one question:
+            whether that geometric grounding can carry into robots that learn
+            and act. That part is a direction, not a résumé line.
+          </p>
+        </div>
+        <div class="opening-portrait">
+          <Portrait size={128} />
+          <p class="portrait-cap">the author</p>
+        </div>
+      </section>
+
+      <!-- work as editorial entries -->
+      <section aria-labelledby="work-h">
+        <h2 id="work-h" class="sect">№ 01 &mdash; selected work</h2>
+        {projects.map((p, i) => (
+          <article class:list={["piece", i % 2 === 1 && "flip"]}>
+            <a class="piece-thumb" href={`/projects/${p.entry!.id}`} tabindex="-1" aria-hidden="true">
+              <img src={p.entry!.data.images[0].src} alt="" loading="lazy" decoding="async" />
+              <span class="thumb-cap">{String(i + 1).padStart(2, "0")} · {p.entry!.data.year}</span>
+            </a>
+            <div class="piece-text">
+              <h3><a href={`/projects/${p.entry!.id}`}>{p.title}</a></h3>
+              <p>{p.blurb}</p>
+              <p class="piece-links">
+                <a href={`/projects/${p.entry!.id}`}>read the case study</a>
+                {p.entry!.data.demoPath && <a href={`/demo/${p.entry!.id}`}>open the demo</a>}
+              </p>
+            </div>
+          </article>
+        ))}
+        <p class="sect-more"><a href="/projects">everything else I've built &rarr;</a></p>
+      </section>
+
+      <!-- research note as a clipped excerpt -->
+      <section aria-labelledby="note-h">
+        <h2 id="note-h" class="sect">№ 02 &mdash; where this is heading</h2>
+        <blockquote class="clip">
+          <p class="clip-label">from my notes · research-direction</p>
+          <p>
+            Foundation: perception, geometry, calibration, spatial systems.
+            Developing: embodied intelligence, robot learning, manipulation —
+            early-stage interest. The open question: <strong>how can geometric
+            grounding help robots learn transferable physical behavior?</strong>
+          </p>
+          <p class="clip-more"><a href="/research">the full note &rarr;</a></p>
+        </blockquote>
+      </section>
+
+      <!-- journal index -->
+      <section aria-labelledby="journal-h">
+        <h2 id="journal-h" class="sect">№ 03 &mdash; from the journal</h2>
+        {featuredPost && (
+          <p class="featured">
+            <span class="jdate">{iso(featuredPost.data.date)}</span>
+            <a href={`/blog/${featuredPost.id}`}>{featuredPost.data.title}</a>
+            <span class="jmin">{readingTime(featuredPost.body)} min</span>
+            <span class="jsummary">{featuredPost.data.summary}</span>
+          </p>
+        )}
+        <ul class="journal">
+          {restPosts.map((post) => (
+            <li>
+              <span class="jdate">{iso(post.data.date)}</span>
+              <a href={`/blog/${post.id}`}>{post.data.title}</a>
+              <span class="jmin">{readingTime(post.body)} min</span>
+            </li>
+          ))}
+        </ul>
+        <p class="sect-more"><a href="/blog">the whole journal &rarr;</a></p>
+      </section>
+
+      <!-- sign-off -->
+      <footer class="signoff">
+        <p>
+          — Hitesh ·
+          {socials.map((s, i) => (
+            <>
+              {i > 0 && <span aria-hidden="true"> · </span>}
+              <a href={s.href}>{s.label.toLowerCase()}</a>
+            </>
+          ))}
+          <span aria-hidden="true"> · </span><a href="/rss.xml">rss</a>
+        </p>
+        <p class="colophon">hand-maintained · last updated {lastUpdated}</p>
+      </footer>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .pers {
+    --p-bg: #f6eedb;      /* cream */
+    --p-ink: #2a2115;     /* deep brown-black */
+    --p-soft: #5b4f3d;
+    --p-dim: #8a7c64;
+    --p-line: #cdbd9d;
+    --p-link: #40549e;    /* muted cobalt */
+    --p-red: #a4442e;     /* dusty red */
+    --p-amber: #a06f1f;
+    --portrait-border: var(--p-red);
+
+    background: var(--p-bg);
+    color: var(--p-ink);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.62;
+  }
+
+  .page { max-width: 46rem; margin: 0 auto; padding: 1.6rem clamp(1rem, 4vw, 2rem) 3rem; }
+
+  .pers a { color: var(--p-link); text-decoration: underline; text-underline-offset: 2px; }
+  .pers a:hover { color: var(--p-red); }
+  .pers a:focus-visible { outline: 2px solid var(--p-amber); outline-offset: 1px; }
+
+  .masthead {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+    gap: 0.3rem 1.5rem;
+    border-bottom: 3px double var(--p-line);
+    padding-bottom: 0.7rem;
+  }
+  .site { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 500; }
+  .est { color: var(--p-dim); font-weight: 400; }
+  .masthead nav { font-size: 0.875rem; }
+  .masthead nav span { color: var(--p-dim); }
+
+  /* opening: text + portrait set into the composition */
+  .opening {
+    display: grid;
+    gap: 1.6rem;
+    padding: 2.2rem 0 2rem;
+    border-bottom: 1px solid var(--p-line);
+  }
+  @media (min-width: 640px) {
+    .opening { grid-template-columns: minmax(0, 1fr) auto; gap: 2.6rem; }
+    /* the portrait rides up into the masthead rule — deliberate asymmetry */
+    .opening-portrait { margin-top: -2.6rem; }
+  }
+  .opening h1 { font-family: var(--font-serif); font-size: 1.7rem; font-weight: 600; line-height: 1.2; margin-bottom: 0.9rem; }
+  .role { font-size: 1.05rem; font-weight: 400; color: var(--p-soft); font-style: italic; }
+  .statement { font-family: var(--font-serif); font-size: 1.3rem; line-height: 1.42; margin-bottom: 0.85rem; max-width: 30rem; }
+  .about { color: var(--p-soft); max-width: 34rem; }
+  .opening-portrait { justify-self: start; }
+  .portrait-cap { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--p-dim); text-align: center; margin-top: 0.45rem; }
+
+  .sect {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--p-amber);
+    margin: 2.1rem 0 1.2rem;
+  }
+  .sect-more { font-size: 0.875rem; margin-top: 1rem; }
+
+  /* editorial work entries with alternating thumbnails */
+  .piece { display: grid; gap: 1rem 1.6rem; padding: 0.9rem 0; }
+  .piece + .piece { border-top: 1px dotted var(--p-line); }
+  @media (min-width: 640px) {
+    .piece { grid-template-columns: 12rem minmax(0, 1fr); }
+    .piece.flip { grid-template-columns: minmax(0, 1fr) 12rem; }
+    .piece.flip .piece-thumb { order: 2; }
+  }
+  .piece-thumb { display: block; text-decoration: none; }
+  .piece-thumb img {
+    display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover;
+    border: 1px solid var(--p-line); background: #23222a;
+  }
+  .thumb-cap { display: block; font-family: var(--font-mono); font-size: 0.6875rem; color: var(--p-dim); margin-top: 0.3rem; }
+  .piece h3 { font-family: var(--font-serif); font-size: 1.22rem; font-weight: 600; line-height: 1.28; margin-bottom: 0.35rem; }
+  .piece h3 a { color: inherit; text-decoration-color: var(--p-line); }
+  .piece h3 a:hover { color: var(--p-red); text-decoration-color: var(--p-red); }
+  .piece-text p { color: var(--p-soft); font-size: 0.875rem; max-width: 34rem; }
+  .piece-links { display: flex; flex-wrap: wrap; gap: 1.3rem; margin-top: 0.5rem; font-size: 0.8125rem; }
+
+  /* clipped research note */
+  .clip {
+    margin: 0;
+    border: 1px solid var(--p-line);
+    border-top: 3px double var(--p-line);
+    padding: 0.9rem 1.1rem 1rem;
+    max-width: 38rem;
+    background: color-mix(in srgb, var(--p-line) 12%, transparent);
+  }
+  .clip-label { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--p-dim); margin-bottom: 0.55rem; }
+  .clip p { font-size: 0.9rem; color: var(--p-soft); }
+  .clip strong { color: var(--p-ink); }
+  .clip-more { margin-top: 0.6rem; font-size: 0.8125rem; }
+
+  /* journal index */
+  .featured { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) auto; gap: 0.15rem 1rem; align-items: baseline; border: 1px solid var(--p-line); padding: 0.65rem 0.8rem; margin-bottom: 0.6rem; }
+  .jsummary { grid-column: 2 / -1; font-size: 0.8125rem; color: var(--p-soft); }
+  .journal { list-style: none; margin: 0; padding: 0; }
+  .journal li { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) auto; gap: 1rem; align-items: baseline; padding: 0.34rem 0.1rem; }
+  .journal li + li { border-top: 1px dotted var(--p-line); }
+  .jdate { font-family: var(--font-mono); font-size: 0.75rem; color: var(--p-dim); }
+  .jmin { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--p-dim); }
+  @media (max-width: 520px) {
+    .featured, .journal li { grid-template-columns: minmax(0, 1fr) auto; }
+    .jdate { grid-column: 1 / -1; }
+  }
+
+  .signoff { border-top: 3px double var(--p-line); margin-top: 2.4rem; padding-top: 1rem; }
+  .signoff p { font-size: 0.9rem; }
+  .signoff span { color: var(--p-dim); }
+  .colophon { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--p-dim); margin-top: 0.4rem; }
+</style>

@@ -8,58 +8,16 @@
 // Astro-scoped styles) — no global token changes, no effect on Journal,
 // Work, Research or About pages.
 //
-// Imagery: real project screenshots from each project's own images[] only.
-// The generated editorial hero illustrations are NOT used here.
-import { getCollection, getEntry } from "astro:content";
+// Imagery: real project screenshots from each project's own images[] only,
+// plus the author's photograph in the README corner. The generated editorial
+// hero illustrations are NOT used here.
 import ThemeToggle from "../ThemeToggle.astro";
+import Portrait from "./Portrait.astro";
 import { readingTime } from "../../lib/format";
+import { getRetroHomeData, iso } from "./retro-data";
 
-const ipt = await getEntry("projects", "ipt-infrastructure-perception-tracking-and-event-analytics");
-const tumtraf = await getEntry("projects", "tumtraf-v2x-infrastructure-3d-visualizer");
-const liftdepth = await getEntry("projects", "liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk");
-
-const projects = [
-  {
-    entry: ipt,
-    title: "Infrastructure perception from cameras and LiDAR",
-    blurb: "Multi-camera 3D detection, online BEV tracking, box projection, and group-crossing event analysis on TUMTraf-V2X roadside data.",
-  },
-  {
-    entry: tumtraf,
-    title: "Making LiDAR–camera geometry visible",
-    blurb: "Browser viewer for point clouds, camera frustums and projection rays — including a calibration-perturbation debugging mode.",
-  },
-  {
-    entry: liftdepth,
-    title: "Metric space from one camera",
-    blurb: "Monocular metric depth, road-aware BEV occupancy, compact object footprints and risk estimation from KITTI driving video.",
-  },
-].filter((p) => p.entry);
-
-const posts = (await getCollection("blog", ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const [featuredPost, ...restPosts] = posts;
-const logPosts = restPosts.slice(0, 3);
-
-const configEntry = await getEntry("site", "config");
-const socials = (configEntry?.data.socials ?? []).filter((s) =>
-  ["Email", "GitHub", "LinkedIn"].includes(s.label)
-);
-
-// honest "last updated": newest real content date on the site
-const contentDates = [
-  ...posts.map((p) => +(p.data.updated ?? p.data.date)),
-];
-const lastUpdated = new Date(Math.max(...contentDates)).toISOString().slice(0, 10);
-
-const iso = (d: Date) => d.toISOString().slice(0, 10);
-
-// intro viewport: one real frame per project, captioned honestly
-const frames = [
-  { src: ipt?.data.images[0]?.src, cap: "fig. a — IPT · tracked 3D boxes projected onto roadside camera footage" },
-  { src: tumtraf?.data.images[0]?.src, cap: "fig. b — TUMTraf viewer · LiDAR point cloud with camera geometry" },
-  { src: liftdepth?.data.images[4]?.src, cap: "fig. c — LiftDepth · object-level risk map from monocular video" },
-].filter((f) => f.src);
+const { projects, posts, socials, lastUpdated } = await getRetroHomeData();
+const [featuredPost, ...logPosts] = posts;
 ---
 
 <main id="main" class="retro-page flex-1">
@@ -98,24 +56,10 @@ const frames = [
         </p>
       </div>
 
-      <!-- compact technical viewport: real frames only -->
-      <figure class="viewport" data-viewport>
-        {frames.map((f, i) => (
-          <img
-            src={f.src}
-            alt=""
-            loading={i === 0 ? "eager" : "lazy"}
-            decoding="async"
-            class:list={["vframe", i === 0 && "is-active"]}
-            data-vframe={i}
-          />
-        ))}
-        <figcaption class="vcap">
-          {frames.map((f, i) => (
-            <span data-vcap={i} hidden={i !== 0}>{f.cap}</span>
-          ))}
-        </figcaption>
-      </figure>
+      <!-- the author: a personal photograph, not a spectacle -->
+      <div class="who">
+        <Portrait size={140} />
+      </div>
     </section>
 
     <!-- ── 01 · work directory ────────────────────────────────────── -->
@@ -330,7 +274,7 @@ const frames = [
     padding: 2.2rem 0 2.4rem;
   }
   @media (min-width: 900px) {
-    .readme { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 3rem; align-items: start; }
+    .readme { grid-template-columns: minmax(0, 1fr) auto; gap: 3rem; align-items: start; }
   }
   .readme h1 {
     font-family: var(--font-serif);
@@ -350,34 +294,13 @@ const frames = [
   .body { color: var(--r-ink-soft); max-width: 34rem; margin-bottom: 1.2rem; }
   .quicklinks { display: flex; gap: 1.6rem; font-family: var(--font-mono); font-size: 0.8125rem; }
 
-  /* intro viewport: square-edged technical frame, real frames only */
-  .viewport {
-    border: 1px solid var(--r-line);
-    background: var(--r-media);
-    margin: 0;
+  /* the author's photograph: circular, bordered, quiet */
+  .who {
+    --portrait-border: var(--r-line);
+    justify-self: start;
   }
-  .viewport { position: relative; }
-  .vframe {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    opacity: 0;
-    transition: opacity 0.9s ease;
-    position: absolute;
-    inset: 0;
-    height: calc(100% - 1.9rem);
-  }
-  .vframe.is-active { opacity: 1; }
-  .vframe[data-vframe="0"] { position: relative; height: auto; }
-  .vcap {
-    border-top: 1px solid var(--r-line);
-    background: var(--r-paper);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    color: var(--r-dim);
-    padding: 0.35rem 0.6rem;
-    min-height: 1.9rem;
+  @media (min-width: 900px) {
+    .who { justify-self: end; padding-top: 1.6rem; }
   }
 
   /* ── section rules ── */
@@ -502,50 +425,6 @@ const frames = [
 
   /* reduced motion: transitions collapse (global kill-switch also applies) */
   @media (prefers-reduced-motion: reduce) {
-    .vframe, .timg { transition: none; }
+    .timg { transition: none; }
   }
 </style>
-
-<script>
-  // Intro viewport: one restrained crossfade between real frames.
-  // Hover/focus pauses; reduced-motion never autoplays; no-JS shows frame 1.
-  const vp = document.querySelector<HTMLElement>("[data-viewport]");
-  if (vp) {
-    const frames = Array.from(vp.querySelectorAll<HTMLElement>("[data-vframe]"));
-    const caps = Array.from(vp.querySelectorAll<HTMLElement>("[data-vcap]"));
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let cur = 0;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let paused = false;
-
-    const show = (i: number) => {
-      cur = i;
-      frames.forEach((f, idx) => f.classList.toggle("is-active", idx === i));
-      caps.forEach((c, idx) => (c.hidden = idx !== i));
-    };
-    const schedule = () => {
-      clearTimeout(timer);
-      if (paused || reduced.matches || document.hidden || frames.length < 2) return;
-      timer = setTimeout(() => {
-        const next = (cur + 1) % frames.length;
-        const img = frames[next] as HTMLImageElement;
-        const go = () => { show(next); schedule(); };
-        if (img.complete && img.naturalWidth > 0) go();
-        else {
-          img.addEventListener("load", go, { once: true });
-          img.addEventListener("error", schedule, { once: true });
-        }
-      }, 7000);
-    };
-    vp.addEventListener("pointerenter", () => { paused = true; clearTimeout(timer); });
-    vp.addEventListener("pointerleave", () => { paused = false; schedule(); });
-    vp.addEventListener("focusin", () => { paused = true; clearTimeout(timer); });
-    vp.addEventListener("focusout", () => { paused = false; schedule(); });
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) clearTimeout(timer);
-      else schedule();
-    });
-    reduced.addEventListener("change", () => (reduced.matches ? clearTimeout(timer) : schedule()));
-    schedule();
-  }
-</script>

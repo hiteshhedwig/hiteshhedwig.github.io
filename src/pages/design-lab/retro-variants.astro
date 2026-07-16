@@ -1,0 +1,29 @@
+---
+// Local comparison index for the retro homepage experiment. Not navigation,
+// not a scoring system — just the four candidates, one line each.
+import Base from "../../layouts/Base.astro";
+
+const variants = [
+  { href: "/design-lab/retro-baseline", name: "Baseline — Retro Research Workstation v1", concept: "Parchment document on a grey canvas; numbered sections, directory listing, status bar." },
+  { href: "/design-lab/retro-academic", name: "A — Retro Academic", concept: "A researcher's personal university-style homepage: identity column left, document column right." },
+  { href: "/design-lab/retro-personal", name: "B — Personal Technical Webpage", concept: "An authored early-2000s web journal: editorial entries, clipped research note, sign-off." },
+  { href: "/design-lab/retro-workstation", name: "C — Research Workstation Index", concept: "Early-2000s scientific-software document: system grey panels, indexed records, chronological log." },
+];
+---
+
+<Base title="Design Lab · Retro homepage variants" noindex>
+  <main id="main" class="flex-1 bg-cream">
+    <div class="max-w-2xl mx-auto px-6 py-16">
+      <h1 class="font-serif text-2xl font-semibold mb-2">Retro homepage variants</h1>
+      <p class="text-ink-light text-sm mb-8">Local comparison only — noindex, not linked from navigation.</p>
+      <ul class="space-y-5">
+        {variants.map((v) => (
+          <li>
+            <a href={v.href} class="font-medium underline underline-offset-2 hover:text-accent">{v.name}</a>
+            <p class="text-sm text-ink-light mt-0.5">{v.concept}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </main>
+</Base>

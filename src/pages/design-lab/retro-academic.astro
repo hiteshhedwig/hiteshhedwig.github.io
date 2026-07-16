@@ -1,0 +1,191 @@
+---
+// VARIANT A — RETRO ACADEMIC HOMEPAGE (1998–2003 researcher homepage).
+// A personal page in the manner of a graduate student or lab member's
+// university homepage: compact left identity column, document-like main
+// column, hairline rules, underlined navy links. No fake institution,
+// position, advisor or publication list — only what the repository knows.
+import Base from "../../layouts/Base.astro";
+import Portrait from "../../components/home/Portrait.astro";
+import { getRetroHomeData, iso } from "../../components/home/retro-data";
+import { readingTime } from "../../lib/format";
+
+const { projects, posts, socials, lastUpdated } = await getRetroHomeData();
+---
+
+<Base title="Design Lab · Retro academic homepage" noindex>
+  <main id="main" class="acad flex-1">
+    <div class="sheet">
+      <!-- identity column -->
+      <aside class="who">
+        <div class="who-portrait"><Portrait size={120} /></div>
+        <h1>Hitesh Kumar</h1>
+        <p class="role">AI &amp; Robotics Engineer</p>
+        <ul class="contact-list">
+          {socials.map((s) => <li><a href={s.href}>{s.label}</a></li>)}
+          <li><a href="/rss.xml">RSS</a></li>
+        </ul>
+        <nav aria-label="Site">
+          <ul class="nav-list">
+            <li><a href="/projects">Work</a></li>
+            <li><a href="/research">Research</a></li>
+            <li><a href="/blog">Writing</a></li>
+            <li><a href="/about">About</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- main document -->
+      <div class="doc">
+        <section aria-labelledby="intro-h">
+          <h2 id="intro-h" class="sr-only">Introduction</h2>
+          <p class="intro">
+            I build perception systems that turn cameras, LiDAR, and geometry
+            into spatial understanding.
+          </p>
+          <p class="intro-more">
+            My work covers camera calibration, sensor fusion, multi-view 3D
+            perception, and reasoning about dynamic scenes. I am exploring how
+            that geometric foundation can transfer into embodied intelligence
+            and robot learning — a developing interest, not yet a track record.
+          </p>
+        </section>
+
+        <section aria-labelledby="work-h">
+          <h2 id="work-h">Selected work</h2>
+          {projects.map((p) => (
+            <article class="pub">
+              <a class="pub-thumb" href={`/projects/${p.entry!.id}`} tabindex="-1" aria-hidden="true">
+                <img src={p.entry!.data.images[0].src} alt="" loading="lazy" decoding="async" />
+              </a>
+              <div>
+                <h3><a href={`/projects/${p.entry!.id}`}>{p.title}</a></h3>
+                <p class="pub-desc">{p.blurb}</p>
+                <p class="pub-meta">
+                  <span class="dim">{p.entry!.data.year} · {p.entry!.data.status.toLowerCase()}</span>
+                  <a href={`/projects/${p.entry!.id}`}>case study</a>
+                  {p.entry!.data.demoPath && <a href={`/demo/${p.entry!.id}`}>demo</a>}
+                </p>
+              </div>
+            </article>
+          ))}
+          <p class="more"><a href="/projects">All work &rarr;</a></p>
+        </section>
+
+        <section aria-labelledby="research-h">
+          <h2 id="research-h">Current research interests</h2>
+          <p>
+            Perception and geometry: calibration, multi-sensor 3D
+            understanding, and the mathematics that keep reconstruction
+            trustworthy. The developing direction is embodied intelligence,
+            robot learning, and manipulation — early-stage interest. The open
+            question I keep returning to: <em>how can geometric grounding help
+            robots learn transferable physical behavior?</em>
+          </p>
+          <p class="more"><a href="/research">More on the research direction &rarr;</a></p>
+        </section>
+
+        <section aria-labelledby="writing-h">
+          <h2 id="writing-h">Recent writing</h2>
+          <ul class="writing">
+            {posts.map((post) => (
+              <li>
+                <span class="date">{iso(post.data.date)}</span>
+                <a href={`/blog/${post.id}`}>{post.data.title}</a>
+                <span class="dim">({readingTime(post.body)} min)</span>
+              </li>
+            ))}
+          </ul>
+          <p class="more"><a href="/blog">Complete writing index &rarr;</a></p>
+        </section>
+
+        <p class="updated">Last updated {lastUpdated}.</p>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .acad {
+    --a-bg: #fbf9f3;      /* warm white */
+    --a-ink: #26241f;     /* charcoal */
+    --a-soft: #55514a;
+    --a-dim: #7c776c;
+    --a-line: #cfc9ba;
+    --a-link: #14357f;    /* dark navy */
+    --a-rust: #a1522f;
+    --portrait-border: var(--a-line);
+
+    background: var(--a-bg);
+    color: var(--a-ink);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .sheet {
+    max-width: 66rem;
+    margin: 0 auto;
+    padding: 2.6rem clamp(1rem, 4vw, 3rem) 3rem;
+    display: grid;
+    gap: 2.2rem;
+  }
+  @media (min-width: 820px) {
+    .sheet { grid-template-columns: 13.5rem minmax(0, 1fr); gap: 3.5rem; }
+  }
+
+  .acad a { color: var(--a-link); text-decoration: underline; text-underline-offset: 2px; }
+  .acad a:hover { color: var(--a-rust); }
+  .acad a:focus-visible { outline: 2px solid var(--a-rust); outline-offset: 1px; }
+
+  /* identity column */
+  .who h1 { font-family: var(--font-serif); font-size: 1.45rem; font-weight: 600; margin: 1rem 0 0.1rem; }
+  .role { color: var(--a-soft); font-size: 0.875rem; margin-bottom: 1.1rem; }
+  .contact-list, .nav-list { list-style: none; margin: 0; padding: 0; font-size: 0.875rem; }
+  .contact-list { border-top: 1px solid var(--a-line); padding-top: 0.8rem; margin-bottom: 1.2rem; }
+  .contact-list li, .nav-list li { padding: 0.14rem 0; }
+  .nav-list { border-top: 1px solid var(--a-line); padding-top: 0.8rem; }
+  @media (min-width: 820px) {
+    .who { position: sticky; top: 2rem; align-self: start; }
+  }
+  @media (max-width: 819px) {
+    .who { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1.4rem; align-items: center; }
+    .who-portrait { grid-row: 1 / 4; }
+    .who :global(.retro-portrait) { width: 96px !important; height: 96px !important; }
+    .contact-list { border: 0; padding: 0; margin: 0.3rem 0 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+    .nav-list { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; border-top: 1px solid var(--a-line); margin-top: 1.1rem; padding-top: 0.75rem; }
+  }
+
+  /* main document */
+  .doc section { margin-bottom: 2.1rem; }
+  .doc h2 {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--a-line);
+    padding-bottom: 0.3rem;
+    margin-bottom: 1rem;
+  }
+  .intro { font-family: var(--font-serif); font-size: 1.35rem; line-height: 1.4; max-width: 34rem; margin-bottom: 0.8rem; }
+  .intro-more { color: var(--a-soft); max-width: 38rem; }
+
+  .pub { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1.1rem; padding: 0.75rem 0; }
+  .pub + .pub { border-top: 1px solid color-mix(in srgb, var(--a-line) 55%, transparent); }
+  .pub-thumb { display: block; border: 1px solid var(--a-line); background: #23222a; aspect-ratio: 4 / 3; overflow: hidden; }
+  .pub-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pub h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.2rem; }
+  .pub h3 a { color: inherit; text-decoration-color: var(--a-line); }
+  .pub h3 a:hover { color: var(--a-link); text-decoration-color: var(--a-link); }
+  .pub-desc { color: var(--a-soft); font-size: 0.875rem; margin-bottom: 0.3rem; max-width: 36rem; }
+  .pub-meta { display: flex; flex-wrap: wrap; gap: 1rem; font-family: var(--font-mono); font-size: 0.75rem; }
+  .dim { color: var(--a-dim); }
+
+  .writing { list-style: none; margin: 0; padding: 0; }
+  .writing li { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; align-items: baseline; padding: 0.28rem 0; }
+  .date { font-family: var(--font-mono); font-size: 0.75rem; color: var(--a-dim); }
+  .writing .dim { font-size: 0.78125rem; }
+
+  .more { font-size: 0.875rem; margin-top: 0.7rem; }
+  .updated { font-family: var(--font-mono); font-size: 0.71875rem; color: var(--a-dim); border-top: 1px solid var(--a-line); padding-top: 0.8rem; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+</style>

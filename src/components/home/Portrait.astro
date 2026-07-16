@@ -1,0 +1,35 @@
+---
+// Circular portrait: a personal photograph in the manner of an early
+// technical homepage. Restrained by design — crisp 1px border via the
+// hosting variant's `--portrait-border`, no ring, no shadow, no badge,
+// no animation. Source: square head-and-shoulders crop derived from the
+// original photograph (the original file is untouched).
+import { Image } from "astro:assets";
+import pfp from "../../assets/profile/hitesh-kumar.jpg";
+
+interface Props {
+  size: number; // rendered diameter in px
+}
+const { size } = Astro.props;
+---
+
+<Image
+  src={pfp}
+  alt="Portrait of Hitesh Kumar"
+  width={size * 2}
+  height={size * 2}
+  densities={undefined}
+  loading="eager"
+  class="retro-portrait"
+  style={`width:${size}px;height:${size}px`}
+/>
+
+<style>
+  .retro-portrait {
+    display: block;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--portrait-border, #77705f);
+    background: #d8d2c4;
+  }
+</style>
