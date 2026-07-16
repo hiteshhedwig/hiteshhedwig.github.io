@@ -1,0 +1,703 @@
+# Codex handoff — hitesh.one portfolio
+
+Authoritative context for a fresh coding session. Everything below was
+verified against the repository on **2026-07-16** through homepage
+implementation commit `337d500` on branch
+`revamp/retro-workstation-site-v1`. Where something could not
+be verified it is marked as such.
+
+## 1. Executive summary
+
+- **What**: Hitesh Kumar's personal portfolio + technical journal
+  (robotics, perception, 3D geometry). Astro 6 static site, Markdown
+  content collections, a local-only admin studio, and a set of design-lab
+  prototype routes used to iterate on design before promotion.
+- **Hosting**: GitHub Pages. Pushing `main` to the `pages` remote triggers
+  `.github/workflows/deploy.yml` (withastro/action). Custom domain
+  `hitesh.one` via `public/CNAME`.
+- **Authoring**: Markdown in `src/content/`, edited preferably through the
+  local admin (`npm run admin`, :4322), which preserves unknown frontmatter
+  and can open the real Astro route as preview.
+- **Design direction**: **Research Workstation Index Plus** is now the
+  production root homepage on the current local revamp branch and sets the
+  visual direction for later page redesigns. Other pages retain their
+  previous visual systems.
+- **Current branch**: `revamp/retro-workstation-site-v1`; implementation
+  commit `337d500`.
+- **Production-ready**: everything on `revamp/editorial-portfolio-v1`
+  (Journal system live on /blog, editorial homepage live on /, robustness
+  and admin fixes). None of it has been pushed or deployed yet.
+- **Experimental references**: all `/design-lab/*` routes and older retro
+  homepage branches. The promoted root has not been pushed or deployed.
+- **Completed pending task**: restrained animation is restored to the
+  Workstation Plus Status and Reading rail modules (§ 17–18).
+- **Completed homepage promotion**: the Workstation Plus title bar now
+  has a deterministic kinetic scope rail, project thumbnail slideshows use
+  faster 3.6s holds and 550ms fades, and `demo` links to `/demos` directly
+  after `work`. The approved implementation now renders directly at `/`
+  from a shared component; the noindexed design-lab route remains available.
+
+## 2. Repository identity
+
+| Item | Value |
+| --- | --- |
+| Path | `/home/hedwig/heetez/cool_stuff/portfolio/hitesh.one` |
+| Remote | `pages` → `git@github.com:hiteshhedwig/hiteshhedwig.github.io.git` (only `pages/main` exists remotely) |
+| Branch | `revamp/retro-workstation-site-v1` |
+| Commit | `337d500` "feat: promote Workstation Plus homepage" (implementation) |
+| Working tree | documentation update plus intentionally untracked `res.txt` and `artifacts/*`; never commit artifact directories |
+| Package manager | npm (`package-lock.json`) |
+| Framework | Astro 6.1.7, Tailwind 4 (`@tailwindcss/vite` 4.2.2), `@tailwindcss/typography`, KaTeX 0.17 (`remark-math` + `rehype-katex`), Express (admin, dev-only) |
+| Node | >= 22.12.0 (`engines`) |
+| Static output | `dist/` |
+| Custom domain | `hitesh.one` (`public/CNAME`) |
+| Deployment | push `main` → GitHub Actions → Pages. **Nothing on the revamp/experiment branches has been pushed.** |
+
+Local commands (from `package.json`):
+
+```bash
+npm run dev           # astro dev on :4321
+npm run build         # static build to ./dist
+npm run preview       # astro preview (defaults to :4321; use --port 4323 to run beside dev)
+npm run admin         # astro dev + admin studio together
+npm run admin:server  # admin studio only, Express on :4322
+npm test              # Journal pipeline tests (node:test)
+npm run test:browser  # browser tests (Playwright + served site; skips cleanly if unavailable)
+```
+
+## 3. Architecture overview
+
+**A. Public static portfolio** — Astro static output, GitHub Pages. Routes
+under `src/pages/`, content collections (`blog`, `projects`, `videos`,
+`bookmarks`, `site`) defined in `src/content.config.ts`. Light/dark theme
+via CSS custom properties (`src/styles/global.css`) + `data-theme`
+attribute set pre-paint in `src/layouts/Base.astro`; three-state toggle in
+`src/components/ThemeToggle.astro`. SEO: canonical from `Astro.site`,
+og/twitter meta in Base (no large-card claim without a real image), sitemap
+(`@astrojs/sitemap`, **filter excludes `/design-lab/`**), RSS at
+`/rss.xml`.
+
+**B. Local admin studio** — `admin/server.js` (Express, :4322) +
+`admin/public/{index.html,app.js,styles.css}` single-page dashboard,
+EasyMDE editor with drag-drop image upload, drafts + autosave, archive
+(soft-delete to `src/content/_archive/`) / restore / hard-delete, demo
+import, git status/commit/push convenience endpoints, "open on site"
+real-route preview. **Local-only; never deployed; absent from dist
+(verified).** Unknown frontmatter keys survive saves via
+`admin/lib/frontmatter.js` (tested).
+
+**C. Research OS** — separate personal system at
+`/home/hedwig/heetez/learning/paper_hub`, personal data in
+`~/.research-os`. **Read-only design/export reference for this portfolio
+unless explicitly requested otherwise.** Intended future workflow (importer
+NOT built — verified, no importer code exists):
+
+```
+Research OS Writing export → portfolio admin import → save as draft
+→ real-site preview → review → commit → GitHub Pages deployment
+```
+
+The article-side contract the export already satisfies is documented in
+`docs/JOURNAL_CONTENT_CONTRACT.md`.
+
+## 4. Repository map
+
+```
+src/
+  pages/                     routes (see § 5)
+  components/
+    home/
+      StudioHome.astro       approved editorial homepage (live on revamp branch)
+      WorkstationHome.astro  promoted Research Workstation homepage at /
+      RetroHome.astro        preserved earlier retro baseline (not rendered at /)
+      Portrait.astro         circular profile portrait (shared by retro pages)
+      retro-data.ts          shared factual content for all retro pages
+    journal/
+      JournalArticle.astro   live article composition (used by /blog/[slug])
+      JournalHeader.astro    hero modes none|contained|diffused
+      JournalToc.astro       server-rendered TOC
+    Nav.astro, Footer.astro, PageShell.astro, ThemeToggle.astro,
+    TableOfContents.astro (design-lab only), Sidebar.astro + HeroGeometry.astro (UNUSED since homepage promotion)
+  layouts/Base.astro         head/meta/theme bootstrap, katex css, copy-button script
+  lib/
+    journal/                 markdown pipeline (single source of truth:
+                             markdown-config.mjs; remark-callouts, remark-citations,
+                             rehype-figures, rehype-tables, rehype-code-blocks,
+                             rehype-math-display, bib.mjs, toc.mjs, related.mjs)
+    format.(ts|mjs)          formatDate, readingTime
+  content/
+    blog/                    12 posts (YYYY-MM-DD-slug.md; filename = URL)
+    projects/                project pages (filename = URL; images[] arrays)
+    bookmarks/, site/        site/config.md = status, currentlyReading, socials…
+    bib/                     BibTeX files for citations
+    _archive/                soft-deleted entries (outside all globs)
+  assets/
+    hero/                    2 GENERATED editorial illustrations (hero-only use)
+    profile/hitesh-kumar.jpg 700×700 head-crop portrait (source-controlled)
+  design-lab-fixtures/       isolated prototype markdown (never real content)
+  styles/global.css          theme tokens + journal CSS
+  content.config.ts          zod schemas (source of truth for frontmatter)
+public/
+  images/                    site assets (blog, projects, design-lab)
+  demos/ (29M), demo-assets/ (52M)   demo viewer assets (large)
+  CNAME
+admin/                       local studio (server.js, lib/frontmatter.js, public/)
+tests/
+  journal-pipeline.test.mjs  32 tests (pipeline, TOC, admin merge, related)
+  math-theme.browser.test.mjs 7 browser tests (skip w/o Playwright/server)
+docs/                        PORTFOLIO_CONTEXT, FRONTEND_REVAMP,
+                             JOURNAL_PRESENTATION_AUDIT, JOURNAL_CONTENT_CONTRACT,
+                             JOURNAL_CONTENT_CLEANUP, CODEX_HANDOFF (this file)
+artifacts/                   UNTRACKED screenshot/validation output per phase
+```
+
+## 5. Public route map
+
+Verified against `src/pages/` on this branch:
+
+| Route | Source | Class |
+| --- | --- | --- |
+| `/` | `src/pages/index.astro` → `components/home/WorkstationHome.astro` | Promoted Workstation homepage on this local branch; indexed, canonical root. |
+| `/projects`, `/projects/[slug]` | `src/pages/projects/` | Production |
+| `/research` | `src/pages/research.astro` | Production |
+| `/blog`, `/blog/[slug]` | `src/pages/blog/` | Production (live Journal system) |
+| `/about` | `src/pages/about.astro` | Production |
+| `/demos`, `/demo/[slug]` | `src/pages/demos/index.astro`, `src/pages/demo/[slug].astro` | Demo viewer |
+| `/bookmarks`, `/videos`, `/404` | respective files | Production (`videos` collection currently empty → build warning) |
+| `/rss.xml` | `src/pages/rss.xml.js` | Production |
+| sitemap | `@astrojs/sitemap` → `dist/sitemap-*.xml` | excludes all `/design-lab/` |
+| `/design-lab/retro-workstation-plus` | thin wrapper → `WorkstationHome.astro` | Retained Workstation Plus reference — noindex |
+| `/design-lab/retro-workstation` | `retro-workstation.astro` | Variant C original — keep for comparison — noindex |
+| `/design-lab/retro-baseline`, `retro-academic`, `retro-personal`, `retro-variants` | same-named files | Retro comparison set — noindex |
+| `/design-lab/journal/*` (index + 7 article prototypes) | `design-lab/journal/` | Journal prototypes (kept until user approves removal) — noindex |
+| `/design-lab/public-research-studio` | thin wrapper around StudioHome | Editorial homepage comparison — noindex |
+| `/design-lab/article-example`, `hybrid-journal`, `visual-robotics`, `warm-editorial` | same-named files | Older design explorations — noindex |
+| admin | `admin/` on :4322 | Local-only, not a site route |
+
+## 6. Branch map and design history
+
+All commits below verified with `git cat-file`/`git merge-base`.
+
+```
+main (474a9c7 "update")                     ← pushed (pages/main), deploys site
+ └─ revamp/editorial-portfolio-v1 (d7b703d) ← 19 commits; NOT pushed/merged
+     │   0fab585 journal audit checkpoint
+     │   477eedf journal rendering system + design-lab prototypes
+     │   73bc31f math-theme fix (KaTeX inherits ink; codecogs matte)
+     │   7ac1395 Journal promoted to live /blog
+     │   d7b703d editorial homepage promoted to live /
+     └─ experiment/retro-research-homepage-v1 (ed59344)
+         │   ed59344 Retro Research Workstation homepage at /
+         └─ experiment/retro-homepage-variants-v1 (70df0cf)
+             │   70df0cf portrait correction + 3 variants + comparison index
+             └─ experiment/retro-workstation-modern-v1 (739210a)
+                 │   994a0ae Research Workstation Index Plus prototype
+                 │   739210a approved interaction checkpoint
+                 └─ revamp/retro-workstation-site-v1 (337d500) ← CURRENT
+                         337d500 Workstation Plus promoted to /
+
+stale: design-2, design-4 (both f6d4654, old pre-revamp design plans)
+```
+
+| Branch | Parent / merge-base | `/` renders | Pushed | Merged | Deployed |
+| --- | --- | --- | --- | --- | --- |
+| `main` | — | old pre-revamp homepage | yes (`pages/main`) | — | yes (live site) |
+| `revamp/editorial-portfolio-v1` | main @ 474a9c7 | StudioHome (editorial, approved) | no | no | no |
+| `experiment/retro-research-homepage-v1` | revamp @ d7b703d | RetroHome v1 (slideshow intro) | no | no | no |
+| `experiment/retro-homepage-variants-v1` | retro-v1 @ ed59344 | RetroHome corrected (portrait) | no | no | no |
+| `experiment/retro-workstation-modern-v1` | variants @ 70df0cf | RetroHome corrected (unchanged) | no | no | no |
+| `revamp/retro-workstation-site-v1` | workstation experiment @ 739210a | WorkstationHome (promoted locally) | no | no | no |
+
+## 7. Completed production foundation (preserve)
+
+All on `revamp/editorial-portfolio-v1` and inherited by this branch:
+Astro static architecture; GitHub Pages workflow; light/dark theme with
+pre-paint restore and three-state toggle; mobile navigation (Nav.astro,
+Escape handling); accessibility passes (WCAG-AA metadata contrast fixes,
+single `main` landmark, skip link, focus visibility); global
+reduced-motion kill-switch in `global.css`; SEO metadata incl. honest
+twitter-card fallback (no favicon-as-large-image); sitemap with design-lab
+exclusion; RSS (12 items); 404; project + demo routes; admin compatibility
+(schema fields for type/subtitle/featured/hero*/updated/relatedProject/
+bibliography); **unknown-frontmatter preservation on admin save**
+(`admin/lib/frontmatter.js`, read-before-rename-unlink fix in
+`admin/server.js`); real-site admin preview (drafts routable in `astro
+dev`); fully static GitHub Pages compatible output (KaTeX fonts bundled).
+
+## 8. Journal system (live on /blog since 7ac1395)
+
+- **Index** `src/pages/blog/index.astro`: intro → featured (image split
+  when a hero exists, typography-led otherwise) → Recent (secondary lead +
+  compact rows) → dense archive with type filters. Default type "Article"
+  renders **no** label (all 12 legacy posts are default).
+- **Article** `src/pages/blog/[slug].astro` → `JournalArticle.astro`:
+  shared header/prose left axis, ~66-char serif measure, server-rendered
+  TOC (sticky rail ≥1280px, `<details>` below, self-removal <2 items,
+  footnote exclusion), related writing (strong signal only: ≥2 shared tags
+  or same relatedProject — `src/lib/journal/related.mjs`), related project
+  (stale slug → build warning), prev/next, ending back-link.
+- **Heroes**: `none` | `contained` | `diffused` via frontmatter
+  (`heroImage/heroAlt/heroMode/heroCaption/heroPosition`); missing local
+  hero file throws at build. No legacy post has a hero.
+- **Figures** (`rehype-figures.mjs`): every image gets lazy/async/intrinsic
+  dims; standalone images become captioned figures (Markdown title slot);
+  `> [!FIGURE] wide|full` blocks add breakouts, `Source:` attribution,
+  galleries; **missing local files render a designed "Figure unavailable"
+  state** preserving alt + original path. Dark mode: warm-paper matte, no
+  inversion.
+- **Semantic blocks** (`remark-callouts.mjs`): `> [!INSIGHT]`, QUESTION,
+  LIMITATION, METHOD, THOUGHT, QUOTE (keeps blockquote semantics +
+  citation locators), EVIDENCE — calm asides, grayscale-readable.
+- **Math**: build-time KaTeX (`remark-math` + `rehype-katex`,
+  `output: htmlAndMathml`), fonts bundled, `.katex { color: inherit }`;
+  display equations are keyboard-scrollable regions
+  (`rehype-math-display.mjs`). Legacy external equation images (codecogs)
+  get a dark-mode matte only — never recolored or replaced.
+- **Citations** (`remark-citations.mjs` + `bib.mjs`): `[@key]`, locators,
+  multi-cites; per-article `.bib` in `src/content/bib/` via frontmatter
+  `bibliography:`; numbered links + generated References with DOI/arXiv;
+  missing key → visible `[@key?]` + build warning naming article, key, and
+  bib source. Never silent.
+- **Footnotes**: sr-only heading, out of TOC, keyboard backrefs.
+- **Code** (`rehype-code-blocks.mjs` + shiki dual themes): light/dark
+  syntax in one build, language label, ```` ```py title="file.py" ````
+  filename header, JS-gated copy button, edge-fade scroll cue.
+- **Tables** (`rehype-tables.mjs`): focusable scroll region, edge fade.
+- **No-JS**: article prose fully visible (`.fade-up` gated behind
+  `data-js`), server TOC, zero dead controls. Mobile: 0 page overflow
+  (validated across viewports).
+- **Pipeline config**: `src/lib/journal/markdown-config.mjs` is shared by
+  `astro.config.mjs` and the tests — what is tested is what ships.
+- **Tests**: `npm test` → 32 pass; `npm run test:browser` → 7 pass
+  (verified this session).
+- **Pending content cleanup** (documented in
+  `docs/JOURNAL_CONTENT_CLEANUP.md`, DO NOT execute unprompted): 7
+  filename/URL mismatches, 11 missing paper-review figures, dead
+  sciweavers equation images, codecogs dependency, a Wikimedia 404, real
+  `type:` assignment for all 12 posts, hero selection, weak alt text.
+
+## 9. Homepage design history
+
+**A. Polished editorial (Public Research Studio)** — live at `/` on
+`revamp/editorial-portfolio-v1` (`components/home/StudioHome.astro`,
+promoted in d7b703d). Dark immersive hero with two *generated, clearly
+labeled* editorial illustrations (the only approved use of generated
+imagery), compact selected work with real-image slideshows, research
+direction, journal picks, slim contact. Strengths: polished, validated,
+production metadata. The user kept experimenting because it still felt too
+similar to modern portfolio sites.
+
+**B. First retro baseline** — `RetroHome.astro` (ed59344, corrected in
+70df0cf): early-2000s personal technical homepage; parchment document,
+numbered sections, directory listing, status-bar footer; intro slideshow
+later replaced by the circular portrait per user correction.
+
+**C. Retro variants** (70df0cf): `/design-lab/retro-academic` (university
+homepage), `/design-lab/retro-personal` (authored web journal),
+`/design-lab/retro-workstation` (scientific-software index).
+  **The user selected Workstation (C).**
+
+**D. Workstation Plus** (994a0ae, `/design-lab/retro-workstation-plus`) —
+the current chosen direction: wider 1120px shell; full-width title bar,
+directory nav, and profile panel; two-column zone (work records +
+research-direction.txt in main, sticky 19rem right rail with Status /
+Reading / recent Journal); circular portrait with flip; five focus-topic
+  tags; indexed `W-01…03` records with subtle hover lift and staggered
+  real-image thumbnail crossfades; strict typography roles; cool system-grey
+  palette, square panels, 1px borders. The title bar keeps `hitesh.one` and
+  `personal research index` fixed around a bounded kinetic rail for
+  perception / geometry / robotics; navigation order is index / work / demo
+  / notes / journal / contact. The user likes: the workstation
+  identity, the useful rail, honesty of the data. The restrained rail-module
+  animation was restored on 2026-07-16 (§ 17–18), and promotion to `/` was
+  approved and completed locally the same day.
+
+## 10. Current Workstation Plus implementation
+
+Shared implementation: `src/components/home/WorkstationHome.astro` (scoped
+styles + small scripts). `src/pages/index.astro` supplies production metadata
+and renders it with the active index state. The design-lab route is an
+8-line noindex wrapper around the same component.
+
+- **Data**: `getRetroHomeData()` from `src/components/home/retro-data.ts`
+  (3 fixed projects with titles/blurbs + their content entries, 4 newest
+  non-draft posts, filtered socials, lastUpdated derived from newest
+  content date); `getEntry("site", "config")` for `status` and
+  `currentlyReading`; `Portrait.astro` for the photo; `readingTime`/`iso`
+  helpers.
+- **Profile**: portrait (96px) inside a flip button (`[data-flip-btn]`,
+  `aria-pressed`); reverse face = "HK" + coordinate-axis SVG + "AI &
+  Robotics" only. Hover flip is pure CSS (550ms rotateY); click/Enter/Space
+  toggle + Escape reset via small script; reduced-motion collapses the
+  transition; no-JS still shows the portrait (hover flip still works).
+- **Tags**: `.tag` chips, 3px radius, toned 1px border, inner highlight;
+  translucent + `backdrop-filter: blur(4px)` under `@supports`, opaque
+  `color-mix` fallback otherwise. Tones: cameras indigo `--w-indigo`,
+  LiDAR cyan `--w-cyan`, calibration amber `--w-amber`, 3D perception teal
+  `--w-teal`, sensor fusion rust `--w-rust`.
+- **Records**: grid `3.2rem 6.5rem 1fr`; hover/focus-within lift =
+  `translateY(-2px)` + outline + bg tint + soft lower shadow + thumbnail
+  contrast, 200ms ease-out, no layout shift; reduced-motion keeps only
+  border/contrast.
+- **Title scope rail**: exactly three `aria-hidden` visual words
+  (perception, geometry, robotics) move horizontally inside the bounded
+  middle track at deterministic 11 / -9 / -14 CSS px/s velocities. One
+  `requestAnimationFrame` loop performs transform-only writes; dimensions
+  are read only during setup/`ResizeObserver` resize. Boundary contact
+  reverses direction; word contact exchanges velocities with an 8px minimum
+  clearance. Pointer hover, title-bar focus, hidden tabs, reduced motion,
+  and widths <=700px pause or disable the loop. Static text remains the
+  reduced-motion, mobile, and no-JS fallback; one stable sr-only description
+  names the three focus areas.
+- **Slideshows**: `[data-gallery]` stacks each project's real `images[]`
+  (2/2/6 slides); first slide has `src`, later slides `data-src` fetched
+  just before first fade (lazy); 3600ms holds with first transitions
+  staggered by 0 / 1100 / 2200ms after the initial hold, 550ms opacity
+  fade; pause on record
+  hover/focus + hidden tab; reduced-motion never autoplays; no-JS shows
+  first image. Galleries are `aria-hidden` next to real links (no SR spam).
+- **Rail**: sticky (`position: sticky; top: 1.2rem`) in the desktop grid
+  column, cannot overlap the footer. Status panel = `config.status`
+  verbatim + 28 deterministic rust waveform bars. The bars use CSS transform
+  animation on fixed build-time values, with a static no-JS/reduced-motion
+  fallback; only the decorative dot beside LIVE pulses. Reading panel =
+  title, author, progressbar (`role="progressbar"`, `aria-valuenow`, rust
+  fill at the real percent) + mono percent. The fill animates once from zero
+  to the configured value and stops. Journal panel = 4 dated rows + "open
+  journal →" and remains static.
+- **Responsive**: ≥1024px two columns (`minmax(0,1fr) 19rem`); below, the
+  rail uses `display: contents` + `order` so flow becomes profile →
+  status/reading (side-by-side ≥620px) → work → notes → journal → footer.
+  0 overflow verified at 8 viewports.
+- **Meta**: root uses the existing factual production title and description,
+  canonical `https://hitesh.one/`, normal indexing, and Base-provided Open
+  Graph/Twitter metadata. The design-lab wrapper remains `noindex`; the
+  global sitemap filter excludes all `/design-lab/` routes.
+
+The original `/design-lab/retro-workstation` file is untouched and must
+remain available for comparison. `RetroHome.astro` is preserved for history
+but is no longer rendered at `/` on this branch.
+
+## 11. Current design preferences (user)
+
+- **Research Workstation Plus is the approved root homepage on this local
+  branch. Do not push or deploy it without explicit instruction.**
+- Maintain the retro technical identity; modernize only the approved
+  details (tags, flip, hover lift, slideshows, responsive grid, sticky
+  rail, typography refinement).
+- Avoid: saturated violet; generic modern portfolio layouts; large rounded
+  cards; excessive glass; fake telemetry; fake live data; generic AI copy;
+  excessive scrolling. No em dashes in authored copy.
+- Keep project media compact; real project images only; generated
+  conceptual imagery stays separate from project evidence.
+- Preserve accessibility, reduced motion, no-JS fallbacks. The user judges
+  the running interface manually.
+- Typography roles — Newsreader: authored statements; Inter: descriptions
+  and UI; JetBrains Mono: paths, labels, dates, metadata.
+- Color direction — cool system grey, graphite, near-black, dark-blue
+  links, muted teal, restrained amber/rust, small muted technical colors
+  for the focus tags.
+
+## 12. Content and data sources
+
+| Data | Source | Notes |
+| --- | --- | --- |
+| Status text | `src/content/site/config.md` → `status` | render verbatim; config-driven |
+| Reading title/author/progress | same file → `currentlyReading.{title,author,progress}` | progress is a number (currently 3) |
+| Reading chapter/note | **does not exist in the schema** | do not invent it; the old homepage fabricated "ch. X ± Y" from a 12-chapter assumption — do not reproduce that math as fact |
+| Social links | same file → `socials[]` | filter to Email/GitHub/LinkedIn for homepage use |
+| Selected projects | `src/components/home/retro-data.ts` (3 fixed entries) | titles/blurbs curated there; entries from `projects` collection |
+| Project images | each project's frontmatter `images[]` | never hard-code duplicate paths |
+| Journal entries | `blog` collection, `!data.draft`, sorted by date desc | never hard-code article lists |
+| Research-direction copy | inline in the retro pages (same 3 lines everywhere) | foundation / developing direction / open question |
+| Profile image | `src/assets/profile/hitesh-kumar.jpg` | derived crop; original `/home/hedwig/Downloads/my_pfp.jpg` untouched — keep it that way |
+
+Do not duplicate config values in components; read them.
+
+## 13. Admin architecture and safety
+
+- Paths: `admin/server.js` (Express :4322), `admin/lib/frontmatter.js`
+  (merge logic), `admin/public/app.js` (SCHEMAS/SITE_SCHEMAS — the form
+  definitions), `admin/public/index.html`, `admin/public/styles.css`.
+- Behavior: list/read/write entries per type; image upload to
+  `public/images/<type>/…`; **delete = archive** to
+  `src/content/_archive/<type>/` (hard-delete only from archive view);
+  drafts + 20s autosave; demo import endpoints; git status/commit/push
+  endpoints; suggest-filename; "open on site" preview
+  (`http://localhost:4321/blog/<slug>/`).
+- **Unknown-frontmatter preservation**: form-owned keys update, everything
+  else survives verbatim (`mergeFrontmatter`, covered by `npm test`).
+- Safety: never test destructive actions on real content — create an
+  isolated fixture (e.g. `9999-…-fixture.md`), delete only it; **never run
+  the admin git push action** without explicit user approval; admin must
+  remain absent from `dist/` (verified 0 matches).
+- Known gotcha: a **newly created** entry 404s on the dev-server preview
+  until `astro dev` restarts (dev-time `getStaticPaths` caching); edits to
+  existing entries hot-reload fine. Documented in CLAUDE.md.
+
+## 14. Testing and validation
+
+Automated (exact commands, current counts verified):
+
+- `npm run build` — 53 pages, static, must stay GitHub-Pages compatible.
+- `npm test` — `tests/journal-pipeline.test.mjs`, **32 pass**: markdown
+  pipeline (math/callouts/citations/figures/tables/TOC/code), no-JS CSS
+  gating, admin merge, related-writing logic.
+- `npm run test:browser` — `tests/math-theme.browser.test.mjs`, **7 pass**
+  when a server is at `MATH_TEST_BASE` (default `http://127.0.0.1:4321`)
+  and Playwright resolves; otherwise skips with a message. Note: Playwright
+  is NOT a project dependency — the test loads it from a machine-local npx
+  cache path; verify availability before relying on it.
+
+Manual/scripted browser checks used throughout this project (Playwright
+scripts in the session scratchpad, not committed): overflow scans across
+8 viewports, no-JS rendering, reduced-motion, keyboard focus walks, link
+validation, sitemap/noindex checks, computed-color/contrast measurement.
+Report these separately from `npm test`.
+
+Artifact directories (all untracked, do not commit or delete):
+
+- `artifacts/journal-audit/` — pre-redesign audit screenshots
+- `artifacts/journal-redesign/` — journal prototype validation (+ math-theme-validation/)
+- `artifacts/journal-live-integration/` — live /blog promotion validation
+- `artifacts/homepage-live-integration/` — editorial homepage promotion validation
+- `artifacts/retro-homepage-experiment/` — retro v1 validation + editorial comparison
+- `artifacts/retro-homepage-variants/` — variant comparison set + contact sheet
+- `artifacts/retro-workstation-plus/` — Workstation Plus validation set
+- `artifacts/workstation-homepage-promotion/` — root promotion, parity,
+  responsive, reduced-motion, and no-JS captures
+
+## 15. Known repository hazards (verified; do not fix unprompted)
+
+- `res.txt` — untracked, unknown purpose; never commit or delete.
+- `artifacts/*` — untracked screenshot sets (see § 14).
+- `test-results/.last-run.json` — a stray Playwright artifact that IS
+  tracked in git; harmless, flagged in docs/FRONTEND_REVAMP.md decisions.
+- Empty `videos` collection → `[glob-loader] No files found` warning on
+  every build; expected.
+- `.claude/` folders exist under `public/demo-assets/<project>/` — stray,
+  shipped into dist with demo assets; user decision pending.
+- Large demo payloads: `public/demo-assets` 52M, `public/demos` 29M; demo
+  iframe viewer performance fix is a known deferred task.
+- Legacy content issues (paper-review missing figures, filename/URL
+  mismatches, dead external images) — see `docs/JOURNAL_CONTENT_CLEANUP.md`.
+- External-image dependencies: `latex.codecogs.com` (alive),
+  `sciweavers.org` (dead), one Wikimedia 404, `postimg.cc` article images.
+- New admin drafts need a dev-server restart to preview (§ 13).
+- Stale branches `design-2`/`design-4` predate the revamp; ignore.
+
+## 16. Safety boundaries
+
+Never modify without clear user instruction: `main`; other branches;
+Research OS source (`/home/hedwig/heetez/learning/paper_hub`);
+`~/.research-os`; anything in `/home/hedwig/Downloads`; public article
+URLs; real project/article content; `src/content/_archive/`; demo assets;
+the generated hero images in `src/assets/hero/`; the profile source photo.
+
+Never claim files are unchanged without checking (`git status`, `git
+diff`). Never use `git clean` or `reset --hard`. Never silently promote a
+prototype to `/`. Never silently deploy (pushing `main` IS deploying).
+
+## 17. Completed task: Workstation Plus rail animation
+
+Restrained animation was restored to the Workstation Plus Status and Reading
+right-rail modules on 2026-07-16 and now lives in the shared
+`src/components/home/WorkstationHome.astro` implementation.
+
+First, recover the original behavior from Git history. The original
+animated implementation lives on `main` in the old sidebar:
+
+```bash
+git show main:src/components/Sidebar.astro
+```
+
+(Relevant history: commits `09fd42c` "update animations" and `474a9c7`
+"update"; `git log --all --oneline -S waveform` finds them.) It contains:
+
+- a Status waveform: 40 SVG `<rect>` bars with SMIL `<animate>` height/y
+  loops — but with **random** peak heights (`Math.random()`), rust
+  `#c45d3e` fill;
+- a Reading "Kalman band": `setInterval` every 200ms making the mean
+  breathe ±1.5% around the configured progress and fabricating a
+  "ch. X ± Y" estimate from an assumed 12 chapters.
+
+The pending task adapts that personality to today's honesty rules:
+
+Status module requirements:
+- Status text stays config-driven (`site/config.md → status`).
+- Restore a deterministic animated waveform/activity strip — presentation
+  only, **no random data, no fake telemetry** (derive bar heights from a
+  fixed formula like the original's `sin(i * 1.3)` base pattern, not
+  `Math.random()`).
+- Optional subtle "LIVE" pulse.
+- Waveform hidden from assistive tech (`aria-hidden="true"`).
+- Reduced motion → static pattern. No JavaScript → static pattern.
+
+Currently Reading requirements:
+- Title, author, progress stay config-driven.
+- Animate the bar **once** from 0 to the real configured percentage, stop
+  exactly there. No repeats, no reset loops, no simulated further reading,
+  no breathing.
+- The visible percentage text stays factual; `role="progressbar"` keeps
+  the correct `aria-valuenow` (the real value, not animated values).
+- Reduced motion → final value immediately. No JavaScript → correct value
+  (CSS-only fallback: the bar must not require JS to show the real width).
+
+Do not animate journal rows, research-direction fields, or project
+descriptions. Do not redesign the rail. Do not alter the Workstation Plus
+layout. Do not promote it to `/`. Do not touch
+`/design-lab/retro-workstation` (the original variant).
+
+Approach: inspect the original first, then implement the smallest suitable
+adaptation (CSS animation preferred over JS timers where possible).
+
+Implemented adaptation:
+
+- Status uses 28 fixed-height bars with deterministic staggered CSS
+  transform cycles from 1.60s to 2.25s. There is no randomness and the bars
+  are `aria-hidden` decoration, not telemetry.
+- The LIVE text stays static; only its decorative dot receives a subtle
+  2.4s opacity pulse. The rust label contrast measured 4.88:1.
+- Reading progress uses the configured width as its CSS layout width and a
+  one-time 1.15s `scaleX` reveal after a 180ms delay. Visible `3%` and
+  `aria-valuenow="3"` remain factual throughout.
+- Repeating rail motion pauses on `document.hidden` via one visibility
+  listener. No timers, DOM creation loops, canvas, or animation-frame loops
+  were added to the Status or Reading modules.
+- The original random SMIL waveform and 200ms Kalman timer were inspected in
+  `09fd42c:src/components/Sidebar.astro` and intentionally not reused.
+
+## 18. Completed-task acceptance verification
+
+- Original animation source identified from Git history (§ 17 command):
+  commit `09fd42c`, `src/components/Sidebar.astro`.
+- Factual data remains config-driven; no random or fake values were added.
+- The original Workstation route remains unchanged. The approved Plus
+  implementation is shared by `/` and its retained design-lab wrapper.
+- Status output is deterministic across reloads.
+- Reading progress animates once and stops at the configured percentage.
+- Reduced-motion shows a static waveform and instant final progress.
+- No-JS shows a static waveform, correct progress width, and all text.
+- Decorative pieces are `aria-hidden`; no live regions announce animation.
+- `npm run build`, `npm test`, and `npm run test:browser` pass.
+- Design-lab route remains noindexed and sitemap-excluded.
+- Validation captures are under
+  `artifacts/retro-workstation-plus/status-reading-animation/`.
+- Nothing was pushed or deployed.
+
+Subsequent approved Workstation Plus refinements, completed 2026-07-16:
+
+- Replaced the static title-bar phrase with the bounded kinetic scope rail
+  described in § 10. Collision, boundary, deterministic reload, pointer,
+  focus, hidden-tab, resize, reduced-motion, no-JS, and mobile behavior were
+  browser-tested. No `Math.random()` or physics dependency is used.
+- Changed project thumbnail timing from 5800+450·i ms holds / 750ms fades
+  to 3600ms holds / 550ms fades. Initial and hidden-tab-resume starts retain
+  0 / 1100 / 2200ms staggering. Later images remain lazy.
+- Added the singular `demo` label immediately after `work`, targeting the
+  verified existing `/demos` archive. No demo route was created or changed.
+- Validation captures live under
+  `artifacts/retro-workstation-plus/header-demo-slideshow-refinement/`.
+- Status waveform, LIVE pulse, and Reading fill behavior were not changed
+  during these refinements.
+
+Homepage promotion, completed locally on 2026-07-16:
+
+- The approved experiment was checkpointed at `739210a`, then branch
+  `revamp/retro-workstation-site-v1` was created directly from it.
+- Implementation commit `337d500` extracts the page into
+  `src/components/home/WorkstationHome.astro`; root and design-lab routes are
+  thin metadata wrappers. The older root `RetroHome` remains preserved but
+  unmounted.
+- Root is indexed, canonical to `https://hitesh.one/`, present in the
+  sitemap, and uses Base-provided Open Graph/Twitter metadata. Design-lab
+  routes remain noindexed and sitemap-excluded.
+- `npm run build`, `npm test`, and `npm run test:browser` pass. Dedicated
+  browser validation covers parity, collision/boundary motion, deterministic
+  reload, pause behavior, portrait controls, slideshow timing/lazy loading,
+  reduced motion, no-JS, navigation, and eight responsive viewports with no
+  page overflow.
+- Captures are under `artifacts/workstation-homepage-promotion/` and remain
+  intentionally untracked. Nothing was pushed, deployed, merged, rebased,
+  reset, cleaned, or deleted.
+- Other public pages retain their previous visual systems. The next planned
+  task is a read-only audit of `/projects` and `/projects/[slug]`, not an
+  implementation pass.
+
+## 19. Quick start for a fresh Codex session
+
+```bash
+# 1–2. read AGENTS.md, then this file
+# 3–4. confirm state
+cd /home/hedwig/heetez/cool_stuff/portfolio/hitesh.one
+git status --short && git branch --show-current && git log -1 --oneline
+# expect: revamp/retro-workstation-site-v1; untracked res.txt + artifacts/*
+
+# 5. inspect the promoted shared homepage
+cat src/components/home/WorkstationHome.astro
+
+# 6. inspect the data source
+cat src/content/site/config.md
+
+# 7. inspect the original animation
+git show main:src/components/Sidebar.astro
+
+# 8. state the intended change BEFORE editing
+# 9. keep homepage changes inside the shared component and thin wrappers
+# 10. validate
+npm test && npm run build
+npm run dev           # then review http://localhost:4321/design-lab/retro-workstation-plus
+
+# 11. present the review URL + screenshots; 12. do not push/deploy/merge
+```
+
+## 20. Review URLs and local commands
+
+With `npm run dev` running (:4321):
+
+- Current homepage (promoted Workstation Plus): `http://localhost:4321/`
+- Workstation original: `http://localhost:4321/design-lab/retro-workstation`
+- **Workstation Plus (chosen)**: `http://localhost:4321/design-lab/retro-workstation-plus`
+- Variant comparison index: `http://localhost:4321/design-lab/retro-variants`
+- Writing index (live Journal): `http://localhost:4321/blog`
+- Admin (needs `npm run admin` or `admin:server`): `http://localhost:4322`
+
+Commands: `npm install` · `npm run dev` · `npm run preview` (or
+`npx astro preview --port 4323` beside dev) · `npm run admin` ·
+`npm test` · `npm run test:browser` · `npm run build`.
+
+Return to the parent branch safely (only with a clean tree):
+
+```bash
+git status --short   # must show only res.txt + artifacts/* untracked
+git checkout experiment/retro-homepage-variants-v1   # or revamp/editorial-portfolio-v1
+```
+
+## 21. Open decisions (user's, not the agent's)
+
+- How and when the Workstation visual language should extend to other pages.
+- Whether a reading chapter/note field should be added to the site config
+  schema (and admin form).
+- Whether the older variants/design-lab routes get deleted later.
+- Whether the experiment branches get merged (and which one).
+- Whether the deferred content cleanup (`docs/JOURNAL_CONTENT_CLEANUP.md`)
+  proceeds.
+- Whether the Research OS importer gets built.
+
+## 22. Final handoff summary
+
+- Branch: `revamp/retro-workstation-site-v1`; homepage implementation commit
+  `337d500`.
+- **Research Workstation Index Plus** renders at `/` through
+  `src/components/home/WorkstationHome.astro`. Its noindexed design-lab
+  wrapper and all older variants remain available.
+- Other public pages keep their previous visual systems. The next planned
+  task is a read-only audit of `/projects` and `/projects/[slug]`, not a
+  redesign implementation.
+- Most important safety rule: **never push, deploy, merge, reset, or clean
+  without explicit instruction** — pushing `main` deploys the live site.
+- Rail animation task: completed and validated (§ 17–18).
+- Kinetic title scope rail, faster project slideshows, the `/demos`
+  navigation item, and promotion to `/` are completed and validated locally.
+- First command: `git status --short && git branch --show-current`.
+- Read first: `AGENTS.md`, then this file, then `CLAUDE.md`.
