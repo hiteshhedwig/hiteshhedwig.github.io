@@ -27,19 +27,40 @@ const TAGS = [
   { label: "3D perception", tone: "teal" },
   { label: "Sensor fusion", tone: "rust" },
 ];
+
+// Fixed presentation values only. These bars do not represent measured
+// activity; the deterministic sequence replaces the old random waveform.
+const WAVE_BARS = [6, 11, 8, 15, 10, 18, 7, 13, 9, 16, 12, 7, 17, 10, 14, 8, 19, 11, 6, 15, 9, 17, 12, 8, 14, 10, 18, 7].map(
+  (height, index) => ({
+    height,
+    rest: (0.38 + (index % 4) * 0.1).toFixed(2),
+    delay: `-${((index * 0.13) % 2).toFixed(2)}s`,
+    duration: `${(1.6 + (index % 6) * 0.13).toFixed(2)}s`,
+  })
+);
 ---
 
 <Base title="Design Lab · Retro workstation plus" noindex>
   <main id="main" class="wsp flex-1">
     <div class="shell">
       <!-- workstation header -->
-      <header class="titlebar">
-        <p class="title">hitesh.one &mdash; perception / geometry / robotics</p>
+      <header class="titlebar" data-scope-header>
+        <p class="title">hitesh.one</p>
+        <div class="scope-rail" data-scope-rail>
+          <span class="sr-only">Areas of focus: perception, geometry, and robotics.</span>
+          <span class="scope-static" aria-hidden="true">perception · geometry · robotics</span>
+          <span class="scope-motion" aria-hidden="true" data-scope-motion>
+            <span class="scope-word scope-perception" data-scope-word>perception</span>
+            <span class="scope-word scope-geometry" data-scope-word>geometry</span>
+            <span class="scope-word scope-robotics" data-scope-word>robotics</span>
+          </span>
+        </div>
         <p class="title-meta">personal research index</p>
       </header>
       <nav class="dirnav" aria-label="Site">
         <span aria-current="page">index</span>
         <a href="/projects">work</a>
+        <a href="/demos">demo</a>
         <a href="/research">notes</a>
         <a href="/blog">journal</a>
         <a href="/about">contact</a>
@@ -139,9 +160,16 @@ const TAGS = [
         <!-- right information rail -->
         <aside class="rail" aria-label="Current status and recent writing">
           <section class="panel status" aria-labelledby="status-h">
-            <h2 id="status-h" class="panel-label">status <span class="live">· live</span></h2>
+            <h2 id="status-h" class="panel-label">status <span class="live"><span class="live-pulse" aria-hidden="true">·</span> live</span></h2>
             {config?.status && <p class="status-text">{config.status}</p>}
-            <div class="wave" aria-hidden="true"></div>
+            <div class="wave" aria-hidden="true">
+              {WAVE_BARS.map((bar) => (
+                <span
+                  class="wave-bar"
+                  style={`--bar-height:${bar.height}px;--bar-rest:${bar.rest};--bar-delay:${bar.delay};--bar-duration:${bar.duration}`}
+                ></span>
+              ))}
+            </div>
           </section>
 
           {reading && (
@@ -235,10 +263,58 @@ const TAGS = [
   .titlebar {
     background: #2b2e33; color: #e8eaec; border: 1px solid #1d1f23;
     padding: 0.55rem 0.9rem;
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1.5rem;
+    display: grid;
+    grid-template-columns: auto minmax(16rem, 1fr) auto;
+    align-items: center;
+    gap: 0.35rem 1rem;
   }
-  .title { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 500; }
+  .title { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
   .title-meta { font-family: var(--font-mono); font-size: var(--fs-label); color: #9aa0a8; }
+  .scope-rail {
+    position: relative;
+    min-width: 0;
+    height: 1.35rem;
+    overflow: hidden;
+    border-inline: 1px solid #444950;
+    box-shadow: inset 0 1px 0 rgba(232, 234, 236, 0.05), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.35rem;
+    white-space: nowrap;
+  }
+  .scope-static {
+    display: block;
+    overflow: hidden;
+    padding: 0 0.55rem;
+    color: #aeb3ba;
+    text-align: center;
+    text-overflow: ellipsis;
+  }
+  .scope-motion { display: none; position: absolute; inset: 0; }
+  .scope-word {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+  }
+  .scope-perception { color: #86aaa7; }
+  .scope-geometry { color: #c7b98f; }
+  .scope-robotics { color: #bd8067; }
+  :global([data-js]) .scope-motion { display: block; visibility: hidden; }
+  :global([data-js]) .scope-rail.is-ready .scope-static { visibility: hidden; }
+  :global([data-js]) .scope-rail.is-ready .scope-motion { visibility: visible; }
+
+  @media (max-width: 700px) {
+    .titlebar { grid-template-columns: minmax(0, 1fr) auto; }
+    .scope-rail { grid-column: 1 / -1; grid-row: 2; }
+    .scope-static { text-align: left; }
+    :global([data-js]) .scope-static { visibility: visible !important; }
+    :global([data-js]) .scope-motion { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global([data-js]) .scope-static { visibility: visible !important; }
+    :global([data-js]) .scope-motion { display: none !important; }
+  }
   .dirnav {
     display: flex; flex-wrap: wrap; gap: 0 1.4rem;
     font-family: var(--font-mono); font-size: 0.8125rem;
@@ -400,7 +476,7 @@ const TAGS = [
   .rec-thumb:hover { background: #23262b; }
   .slide {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
-    opacity: 0; transition: opacity 750ms ease;
+    opacity: 0; transition: opacity 550ms ease;
   }
   .slide.is-active { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
@@ -422,24 +498,74 @@ const TAGS = [
   .notes dd { color: var(--w-soft); font-size: var(--fs-body); }
 
   /* ── right rail modules ── */
-  .live { color: var(--w-amber); text-transform: none; letter-spacing: 0; }
+  .live { color: var(--w-rust); text-transform: none; letter-spacing: 0; }
   .status-text { color: var(--w-soft); font-size: var(--fs-body); }
-  /* deterministic decorative divider — a pattern, not fake telemetry */
+  /* Deterministic decoration only. It does not represent live measurements. */
   .wave {
-    height: 8px; margin-top: 0.7rem;
-    background: repeating-linear-gradient(
-      90deg,
-      var(--w-line) 0 2px, transparent 2px 5px,
-      var(--w-line) 5px 7px, transparent 7px 12px,
-      color-mix(in srgb, var(--w-teal) 55%, var(--w-line)) 12px 14px, transparent 14px 19px
-    );
+    height: 20px;
+    margin-top: 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    overflow: hidden;
+  }
+  .wave-bar {
+    display: block;
+    width: 2px;
+    height: var(--bar-height);
+    flex: 0 0 2px;
+    background: var(--w-rust);
+    opacity: 0.58;
+    transform-origin: center;
+  }
+  :global([data-js]) .wave-bar {
+    animation: wave-activity var(--bar-duration) ease-in-out var(--bar-delay) infinite;
+  }
+  :global([data-js]) .live-pulse {
+    animation: live-breathe 2.4s ease-in-out infinite;
+  }
+  @keyframes wave-activity {
+    0%, 100% { transform: scaleY(var(--bar-rest)); opacity: 0.42; }
+    45% { transform: scaleY(1); opacity: 0.68; }
+    70% { transform: scaleY(calc(var(--bar-rest) + 0.12)); opacity: 0.5; }
+  }
+  @keyframes live-breathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.72; }
   }
 
   .book { font-weight: 600; color: var(--w-ink); font-size: var(--fs-body); }
   .author { color: var(--w-dim); font-size: 0.8125rem; margin-bottom: 0.6rem; }
   .bar { height: 6px; border: 1px solid var(--w-edge-dk); background: var(--w-panel-soft); }
-  .bar-fill { height: 100%; background: var(--w-rust); }
+  .bar-fill {
+    height: 100%;
+    background: var(--w-rust);
+    transform-origin: left center;
+  }
+  :global([data-js]) .bar-fill {
+    animation: reading-fill 1.15s cubic-bezier(0.22, 0.72, 0.24, 1) 180ms both;
+  }
+  @keyframes reading-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
   .pct { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--w-dim); margin-top: 0.3rem; }
+
+  .wsp[data-animations-paused] .wave-bar,
+  .wsp[data-animations-paused] .live-pulse,
+  .wsp[data-animations-paused] .bar-fill {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global([data-js]) .wave-bar,
+    :global([data-js]) .live-pulse,
+    :global([data-js]) .bar-fill {
+      animation: none;
+      transform: none;
+    }
+  }
 
   .log { list-style: none; margin: 0; padding: 0; }
   .log li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.05rem 0.8rem; padding: 0.42rem 0; align-items: baseline; }
@@ -462,6 +588,198 @@ const TAGS = [
 </style>
 
 <script>
+  // Kinetic scope rail: one deterministic, transform-only horizontal loop.
+  // Measurements happen on setup/resize only; the visible words are
+  // aria-hidden beside one stable accessible description.
+  {
+    const rail = document.querySelector<HTMLElement>("[data-scope-rail]");
+    const header = rail?.closest<HTMLElement>("[data-scope-header]");
+    const words = rail
+      ? Array.from(rail.querySelectorAll<HTMLElement>("[data-scope-word]"))
+      : [];
+
+    if (rail && header && words.length === 3) {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const compact = window.matchMedia("(max-width: 700px)");
+      const velocities = [11, -9, -14];
+      const states = words.map((element, index) => ({
+        element,
+        x: 0,
+        width: 0,
+        velocity: velocities[index],
+      }));
+      const pauseReasons = new Set<string>();
+      let railWidth = 0;
+      let frame: number | undefined;
+      let lastTime = 0;
+      let active = false;
+
+      const clamp = (value: number, min: number, max: number) =>
+        Math.min(Math.max(value, min), max);
+
+      function render() {
+        states.forEach((state) => {
+          state.element.style.transform = `translate3d(${state.x.toFixed(2)}px, 0, 0)`;
+        });
+      }
+
+      function separateCollisions(exchangeVelocity: boolean) {
+        const collisionGap = 8;
+        const ordered = [...states].sort((a, b) => a.x - b.x);
+        for (let i = 0; i < ordered.length - 1; i++) {
+          const left = ordered[i];
+          const right = ordered[i + 1];
+          const overlap = left.x + left.width + collisionGap - right.x;
+          if (overlap <= 0) continue;
+
+          const leftRoom = left.x;
+          const rightRoom = railWidth - (right.x + right.width);
+          const moveLeft = Math.min(overlap / 2, leftRoom);
+          const moveRight = Math.min(overlap - moveLeft, rightRoom);
+          left.x -= moveLeft;
+          right.x += moveRight;
+          const remainder = overlap - moveLeft - moveRight;
+          if (remainder > 0) {
+            if (leftRoom - moveLeft > rightRoom - moveRight) left.x -= remainder;
+            else right.x += remainder;
+          }
+
+          left.x = clamp(left.x, 0, Math.max(0, railWidth - left.width));
+          right.x = clamp(right.x, 0, Math.max(0, railWidth - right.width));
+          if (exchangeVelocity && left.velocity > right.velocity) {
+            [left.velocity, right.velocity] = [right.velocity, left.velocity];
+          }
+        }
+      }
+
+      function measure(reset: boolean) {
+        const previousWidth = railWidth;
+        railWidth = rail.clientWidth;
+        states.forEach((state) => { state.width = state.element.offsetWidth; });
+
+        if (reset || previousWidth === 0) {
+          const edge = 8;
+          const free = Math.max(0, railWidth - states.reduce((sum, state) => sum + state.width, 0) - edge * 2);
+          const firstGap = clamp(free * 0.12, 18, 34);
+          states[0].x = edge;
+          states[1].x = states[0].x + states[0].width + firstGap;
+          states[2].x = Math.max(
+            states[1].x + states[1].width + firstGap,
+            railWidth - edge - states[2].width
+          );
+        } else {
+          const ratio = railWidth / previousWidth;
+          states.forEach((state) => {
+            state.x = clamp(state.x * ratio, 0, Math.max(0, railWidth - state.width));
+          });
+        }
+
+        separateCollisions(false);
+        render();
+      }
+
+      function stopFrame() {
+        if (frame !== undefined) cancelAnimationFrame(frame);
+        frame = undefined;
+        lastTime = 0;
+      }
+
+      function schedule() {
+        if (!active || pauseReasons.size > 0 || frame !== undefined) return;
+        frame = requestAnimationFrame(step);
+      }
+
+      function step(time: number) {
+        frame = undefined;
+        if (!active || pauseReasons.size > 0) return;
+        if (lastTime !== 0) {
+          const elapsed = Math.min((time - lastTime) / 1000, 0.05);
+          states.forEach((state) => {
+            state.x += state.velocity * elapsed;
+            const limit = Math.max(0, railWidth - state.width);
+            if (state.x <= 0) {
+              state.x = 0;
+              state.velocity = Math.abs(state.velocity);
+            } else if (state.x >= limit) {
+              state.x = limit;
+              state.velocity = -Math.abs(state.velocity);
+            }
+          });
+          separateCollisions(true);
+          render();
+        }
+        lastTime = time;
+        schedule();
+      }
+
+      function setPaused(reason: string, paused: boolean) {
+        if (paused) pauseReasons.add(reason);
+        else pauseReasons.delete(reason);
+        if (pauseReasons.size > 0) stopFrame();
+        else schedule();
+      }
+
+      function configure() {
+        const shouldAnimate = !reduced.matches && !compact.matches;
+        if (!shouldAnimate) {
+          active = false;
+          stopFrame();
+          rail.classList.remove("is-ready");
+          return;
+        }
+        const reset = !active;
+        active = true;
+        measure(reset);
+        rail.classList.add("is-ready");
+        schedule();
+      }
+
+      const onPointerEnter = () => setPaused("pointer", true);
+      const onPointerLeave = () => setPaused("pointer", false);
+      const onFocusIn = () => setPaused("focus", true);
+      const onFocusOut = (event: FocusEvent) => {
+        if (!header.contains(event.relatedTarget as Node)) setPaused("focus", false);
+      };
+      const onVisibility = () => setPaused("hidden", document.hidden);
+      const onMediaChange = () => configure();
+      const resizeObserver = new ResizeObserver(() => {
+        if (active) measure(false);
+      });
+
+      rail.addEventListener("pointerenter", onPointerEnter);
+      rail.addEventListener("pointerleave", onPointerLeave);
+      header.addEventListener("focusin", onFocusIn);
+      header.addEventListener("focusout", onFocusOut);
+      document.addEventListener("visibilitychange", onVisibility);
+      reduced.addEventListener("change", onMediaChange);
+      compact.addEventListener("change", onMediaChange);
+      resizeObserver.observe(rail);
+      onVisibility();
+      configure();
+
+      window.addEventListener("pagehide", () => {
+        active = false;
+        stopFrame();
+        resizeObserver.disconnect();
+        rail.removeEventListener("pointerenter", onPointerEnter);
+        rail.removeEventListener("pointerleave", onPointerLeave);
+        header.removeEventListener("focusin", onFocusIn);
+        header.removeEventListener("focusout", onFocusOut);
+        document.removeEventListener("visibilitychange", onVisibility);
+        reduced.removeEventListener("change", onMediaChange);
+        compact.removeEventListener("change", onMediaChange);
+      }, { once: true });
+    }
+  }
+
+  // Pause the rail's decorative CSS motion while the page is hidden.
+  {
+    const page = document.querySelector<HTMLElement>(".wsp");
+    const syncRailMotion = () => page?.toggleAttribute("data-animations-paused", document.hidden);
+    document.addEventListener("visibilitychange", syncRailMotion);
+    syncRailMotion();
+  }
+
   // Portrait flip: keyboard/touch toggle (hover flip is pure CSS).
   {
     const btn = document.querySelector<HTMLButtonElement>("[data-flip-btn]");
@@ -488,8 +806,8 @@ const TAGS = [
       const slides = Array.from(gallery.querySelectorAll<HTMLImageElement>(".slide"));
       if (slides.length < 2) return;
       const record = gallery.closest<HTMLElement>("[data-record]") ?? gallery;
-      const HOLD = 5800 + gi * 450;
-      const FIRST = 2800 + gi * 1700;
+      const HOLD = 3600;
+      const STAGGER = gi * 1100;
       let cur = 0;
       let timer: ReturnType<typeof setTimeout> | undefined;
       let paused = false;
@@ -523,10 +841,10 @@ const TAGS = [
       });
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) clearTimeout(timer);
-        else schedule(HOLD);
+        else schedule(HOLD + STAGGER);
       });
-      reduced.addEventListener("change", () => (reduced.matches ? clearTimeout(timer) : schedule(HOLD)));
-      schedule(FIRST);
+      reduced.addEventListener("change", () => (reduced.matches ? clearTimeout(timer) : schedule(HOLD + STAGGER)));
+      schedule(HOLD + STAGGER);
     });
   }
 </script>
