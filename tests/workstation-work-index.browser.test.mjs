@@ -96,6 +96,35 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     await context.close();
   });
 
+  await t.test("small structural text meets WCAG AA contrast", async () => {
+    const context = await browser.newContext({ colorScheme: "light", viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(ROUTE, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+    const colors = await page.evaluate(() => {
+      return {
+        metadata: [getComputedStyle(document.querySelector(".record-meta")).color, getComputedStyle(document.querySelector(".registry-pane")).backgroundColor],
+        group: [getComputedStyle(document.querySelector(".group-heading")).color, getComputedStyle(document.querySelector(".group-heading")).backgroundColor],
+        empty: [getComputedStyle(document.querySelector(".no-preview small")).color, getComputedStyle(document.querySelector(".preview-media")).backgroundColor],
+      };
+    });
+
+    const luminance = (color) => {
+      const values = color.match(/[\d.]+/g).slice(0, 3).map(Number).map((value) => value / 255);
+      const linear = values.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    };
+    const ratio = ([foreground, background]) => {
+      const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    };
+
+    for (const [label, pair] of Object.entries(colors)) {
+      assert.ok(ratio(pair) >= 4.5, `${label} contrast ${ratio(pair).toFixed(2)} is below 4.5:1`);
+    }
+    await context.close();
+  });
+
   await t.test("hover and keyboard focus update the selected preview without navigation", async () => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
