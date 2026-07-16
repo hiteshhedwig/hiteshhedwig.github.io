@@ -1,8 +1,8 @@
 ---
-import PageShell from "../../components/PageShell.astro";
-import TableOfContents from "../../components/TableOfContents.astro";
+import JournalArticle from "../../components/journal/JournalArticle.astro";
 import { getCollection, getEntry, render } from "astro:content";
-import { formatDate, readingTime } from "../../lib/format";
+import { readingTime } from "../../lib/format";
+import { relatedPosts } from "../../lib/journal/related.mjs";
 
 export async function getStaticPaths() {
   // Drafts stay out of production builds, but are routable in `astro dev` so
@@ -15,150 +15,78 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 
 const allPosts = (await getCollection("blog", ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const currentIndex = allPosts.findIndex((p) => p.id === post.id);
-const prevPost = allPosts[currentIndex + 1]; // older
-const nextPost = allPosts[currentIndex - 1]; // newer
+const prevPost = currentIndex === -1 ? undefined : allPosts[currentIndex + 1]; // older
+const nextPost = currentIndex <= 0 ? undefined : allPosts[currentIndex - 1]; // newer
 
-const related = allPosts
-  .filter((p) => p.id !== post.id && p.data.tags.some((t) => post.data.tags.includes(t)))
-  .slice(0, 3);
+const related = relatedPosts(post, allPosts);
 
-const relatedProject = post.data.relatedProject
-  ? await getEntry("projects", post.data.relatedProject)
-  : null;
+let relatedProject = null;
+if (post.data.relatedProject) {
+  relatedProject = await getEntry("projects", post.data.relatedProject);
+  if (!relatedProject)
+    console.warn(
+      `[journal] ${post.id}: relatedProject "${post.data.relatedProject}" matches no project — block hidden`
+    );
+}
 
-const mins = readingTime(post.body);
+// "Article" is the schema default carried by every legacy post; a label that
+// appears on everything distinguishes nothing, so only real types render.
+const type = post.data.type === "Article" ? undefined : post.data.type;
+
+if (post.data.heroImage && !post.data.heroAlt)
+  console.warn(`[journal] ${post.id}: heroImage without heroAlt — add meaningful alt text`);
+
+const hero = post.data.heroImage
+  ? {
+      image: post.data.heroImage,
+      alt: post.data.heroAlt ?? "",
+      mode: post.data.heroMode,
+      position: post.data.heroPosition,
+      caption: post.data.heroCaption,
+    }
+  : undefined;
 ---
 
-<PageShell
-  title={`${post.data.title} — Hitesh`}
-  description={post.data.summary}
-  ogType="article"
-  ogImage={post.data.heroImage}
-  publishedTime={post.data.date}
-  updatedTime={post.data.updated}
+<JournalArticle
+  page={{
+    title: `${post.data.title} — Hitesh`,
+    description: post.data.summary,
+    noindex: false,
+    ogType: "article",
+    ogImage: post.data.heroImage,
+    publishedTime: post.data.date,
+    updatedTime: post.data.updated,
+  }}
+  header={{
+    type,
+    title: post.data.title,
+    subtitle: post.data.subtitle,
+    date: post.data.date,
+    updated: post.data.updated,
+    minutes: readingTime(post.body),
+    tags: post.data.tags,
+    hero,
+  }}
+  headings={headings}
+  related={related.map((p) => ({
+    href: `/blog/${p.id}`,
+    title: p.data.title,
+    summary: p.data.summary,
+  }))}
+  prev={prevPost && { href: `/blog/${prevPost.id}`, title: prevPost.data.title }}
+  next={nextPost && { href: `/blog/${nextPost.id}`, title: nextPost.data.title }}
+  relatedProject={
+    relatedProject && {
+      href: `/projects/${relatedProject.id}`,
+      title: relatedProject.data.title,
+      description: relatedProject.data.description,
+    }
+  }
 >
-  <article>
-    <!-- Header -->
-    <section class="bg-cream">
-      <div class="max-w-6xl mx-auto px-6 pt-16 pb-8">
-        <div class="max-w-[68ch] mx-auto">
-          <a href="/blog" class="text-sm text-ink-lighter hover:text-accent transition-colors fade-up">
-            &larr; Back to Writing
-          </a>
-          <div class="mt-5 fade-up">
-            <span class="text-xs font-mono text-accent uppercase tracking-wider">{post.data.type}</span>
-            <h1 class="font-serif text-3xl sm:text-4xl font-semibold mt-2 mb-2 leading-tight">{post.data.title}</h1>
-            {post.data.subtitle && (
-              <p class="text-lg text-ink-light leading-relaxed mb-4">{post.data.subtitle}</p>
-            )}
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-lighter font-mono">
-              <span>{formatDate(post.data.date)}</span>
-              {post.data.updated && (
-                <>
-                  <span aria-hidden="true">&middot;</span>
-                  <span>Updated {formatDate(post.data.updated)}</span>
-                </>
-              )}
-              <span aria-hidden="true">&middot;</span>
-              <span>{mins} min read</span>
-            </div>
-            {post.data.tags.length > 0 && (
-              <div class="flex gap-2 flex-wrap mt-4">
-                {post.data.tags.map((tag) => (
-                  <span class="text-xs px-2 py-0.5 rounded-full bg-cream-dark text-ink-lighter">{tag}</span>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    {post.data.heroImage && (
-      <div class="max-w-6xl mx-auto px-6 mb-2 fade-up">
-        <img
-          src={post.data.heroImage}
-          alt={post.data.heroAlt || ""}
-          loading="eager"
-          class="w-full rounded-xl border border-border object-cover max-h-[480px]"
-        />
-      </div>
-    )}
-
-    <!-- Body -->
-    <section class="bg-warm-white">
-      <div class="max-w-6xl mx-auto px-6 py-12">
-        <div class="grid xl:grid-cols-[1fr_220px] gap-12 max-w-[calc(68ch+220px+3rem)] mx-auto">
-          <div class="min-w-0">
-            <TableOfContents variant="mobile" />
-
-            <div class="prose article-prose max-w-none fade-up">
-              <Content />
-            </div>
-
-            {relatedProject && (
-              <a
-                href={`/projects/${relatedProject.id}`}
-                class="group block mt-10 border border-border rounded-xl p-5 hover:border-border-dark hover:shadow-md transition-all"
-              >
-                <p class="text-xs font-mono text-ink-lighter uppercase tracking-wider mb-1.5">Related project</p>
-                <h3 class="font-medium group-hover:text-accent transition-colors">{relatedProject.data.title}</h3>
-                <p class="text-sm text-ink-light mt-1">{relatedProject.data.description}</p>
-              </a>
-            )}
-
-            {related.length > 0 && (
-              <div class="mt-12 pt-8 border-t border-border">
-                <h2 class="font-serif text-lg font-semibold mb-4">Related writing</h2>
-                <div class="space-y-4">
-                  {related.map((p) => (
-                    <a href={`/blog/${p.id}`} class="group block hover:pl-1 transition-all">
-                      <h3 class="font-medium group-hover:text-accent transition-colors">{p.data.title}</h3>
-                      <p class="text-sm text-ink-light mt-0.5">{p.data.summary}</p>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div class="mt-12 pt-8 border-t border-border flex flex-col sm:flex-row justify-between gap-4 text-sm">
-              {prevPost ? (
-                <a href={`/blog/${prevPost.id}`} class="group max-w-xs">
-                  <span class="text-ink-lighter block mb-1">&larr; Previous</span>
-                  <span class="text-ink group-hover:text-accent transition-colors">{prevPost.data.title}</span>
-                </a>
-              ) : <span />}
-              {nextPost && (
-                <a href={`/blog/${nextPost.id}`} class="group max-w-xs sm:text-right">
-                  <span class="text-ink-lighter block mb-1">Next &rarr;</span>
-                  <span class="text-ink group-hover:text-accent transition-colors">{nextPost.data.title}</span>
-                </a>
-              )}
-            </div>
-          </div>
-
-          <div class="hidden xl:block">
-            <TableOfContents variant="desktop" />
-          </div>
-        </div>
-      </div>
-    </section>
-  </article>
-</PageShell>
-
-<script>
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) entry.target.classList.add("visible");
-      });
-    },
-    { threshold: 0, rootMargin: "0px 0px -50px 0px" }
-  );
-  document.querySelectorAll(".fade-up").forEach((el) => observer.observe(el));
-</script>
+  <Content />
+</JournalArticle>

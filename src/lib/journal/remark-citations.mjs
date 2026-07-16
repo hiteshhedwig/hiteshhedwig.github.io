@@ -39,6 +39,7 @@ export default function remarkCitations() {
     const order = []; // keys in order of first citation
     const numbers = new Map();
 
+    bib.source = fm.bibliography ? String(fm.bibliography) : "(no bibliography in frontmatter)";
     transform(tree, bib, numbers, order, file);
 
     if (order.length > 0) {
@@ -127,7 +128,7 @@ function citeNodes(items, bib, numbers, order, file) {
         children: [{ type: "text", value: label }],
       });
     } else {
-      warn(file, `unknown citation key "@${item.key}"`);
+      warn(file, `unknown citation key "@${item.key}" — bibliography: ${bib.source ?? "(none)"}`);
       nodes.push({
         type: "journal-cite",
         data: {

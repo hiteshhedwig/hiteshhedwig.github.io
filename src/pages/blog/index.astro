@@ -1,93 +1,156 @@
 ---
+// Writing index: curated publication front — featured split composition,
+// one stronger secondary piece, compact editorial rows, dense archive.
 import PageShell from "../../components/PageShell.astro";
 import { getCollection } from "astro:content";
 import { formatDate, readingTime } from "../../lib/format";
 
-const posts = (await getCollection("blog", ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+// "Article" is the schema default on every legacy post — a label carried by
+// everything distinguishes nothing, so only deliberate types render.
+const typeOf = (post: (typeof posts)[number]) =>
+  post.data.type === "Article" ? undefined : post.data.type;
 
 const featured = posts.find((p) => p.data.featured) ?? posts[0];
-const selected = posts.filter((p) => p.id !== featured?.id).slice(0, 4);
+const rest = posts.filter((p) => p.id !== featured.id);
+const secondary = rest[0];
+const selected = rest.slice(1, 4);
 
-const types = [...new Set(posts.map((p) => p.data.type))].sort();
+const types = [...new Set(posts.map(typeOf).filter(Boolean))].sort() as string[];
+
+const featuredHero =
+  featured?.data.heroImage && featured.data.heroMode !== "none"
+    ? { src: featured.data.heroImage, alt: featured.data.heroAlt ?? "", position: featured.data.heroPosition }
+    : undefined;
 ---
 
-<PageShell title="Writing — Hitesh" description="Research notes, technical explainers, and tutorials on robotics, perception, and computer vision.">
+<PageShell
+  title="Writing — Hitesh"
+  description="Research notes, technical explainers, and tutorials on robotics, perception, and computer vision."
+>
   <!-- PageShell already renders <main id="main">; a second main is an invalid nested landmark -->
   <div>
-    <section class="bg-cream">
-      <div class="max-w-6xl mx-auto px-6 pt-16 pb-10">
-        <div class="max-w-[68ch] fade-up">
-          <h1 class="font-serif text-3xl font-semibold mb-3">Writing</h1>
-          <p class="text-ink-light leading-relaxed">
-            Notes, explainers, and tutorials — mostly about robotics, perception, and the craft
-            of building things. Writing is how I check whether I actually understand something.
-          </p>
-        </div>
+    <!-- intro -->
+    <section class="bg-cream border-b border-border">
+      <div class="max-w-6xl mx-auto px-6 pt-16 pb-12">
+        <h1 class="font-serif text-4xl sm:text-5xl font-semibold tracking-[-0.01em]">Writing</h1>
+        <p class="font-serif text-lg text-ink-light leading-relaxed mt-4 max-w-[36rem]">
+          A public notebook — technical systems, research ideas, equations and
+          evidence, explained carefully. Writing is how I check whether I
+          actually understand something.
+        </p>
       </div>
     </section>
 
+    <!-- featured: editorial split when a hero exists, typography-led otherwise -->
     {featured && (
       <section class="bg-warm-white">
-        <div class="max-w-6xl mx-auto px-6 py-10">
-          <p class="text-xs font-mono text-ink-lighter uppercase tracking-wider mb-4 fade-up">Featured</p>
+        <div class="max-w-6xl mx-auto px-6 py-12">
+          <p class="font-mono text-xs text-ink-lighter uppercase tracking-wider mb-6">Featured</p>
           <a
             href={`/blog/${featured.id}`}
-            class="group grid sm:grid-cols-[1fr_auto] gap-6 border border-border rounded-xl p-6 sm:p-8 hover:border-border-dark hover:shadow-md transition-all bg-cream/40 fade-up"
+            class:list={[
+              "group",
+              featuredHero && "grid md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-8 md:gap-12 items-center",
+            ]}
           >
             <div>
-              <span class="text-xs font-mono text-accent uppercase tracking-wider">{featured.data.type}</span>
-              <h2 class="font-serif text-2xl font-semibold mt-2 mb-2 group-hover:text-accent transition-colors">
+              {typeOf(featured) && (
+                <p class="font-mono text-xs text-accent uppercase tracking-[0.14em] mb-3">
+                  {typeOf(featured)}
+                </p>
+              )}
+              <h2 class="font-serif text-3xl sm:text-[2.5rem] leading-[1.15] font-semibold group-hover:text-accent transition-colors">
                 {featured.data.title}
               </h2>
-              <p class="text-ink-light leading-relaxed max-w-[60ch]">{featured.data.summary}</p>
-              <p class="text-sm text-ink-lighter font-mono mt-4">
-                {formatDate(featured.data.date)} &middot; {readingTime(featured.body)} min read
+              <p class="font-serif text-lg text-ink-light leading-relaxed mt-4 max-w-[34rem]">
+                {featured.data.summary}
+              </p>
+              <p class="font-mono text-[0.8125rem] text-ink-light mt-6">
+                {formatDate(featured.data.date)} · {readingTime(featured.body)} min read
               </p>
             </div>
+            {featuredHero && (
+              <figure class="md-figure !my-0 order-first md:order-none">
+                <img
+                  src={featuredHero.src}
+                  alt={featuredHero.alt}
+                  loading="eager"
+                  decoding="async"
+                  class="w-full max-h-[300px] object-cover"
+                  style={featuredHero.position ? `object-position: ${featuredHero.position}` : undefined}
+                />
+              </figure>
+            )}
           </a>
         </div>
       </section>
     )}
 
-    {selected.length > 0 && (
-      <section class="bg-cream">
-        <div class="max-w-6xl mx-auto px-6 py-10">
-          <p class="text-xs font-mono text-ink-lighter uppercase tracking-wider mb-4 fade-up">Selected writing</p>
-          <div class="grid sm:grid-cols-2 gap-4">
-            {selected.map((post, i) => (
-              <a
-                href={`/blog/${post.id}`}
-                class:list={[
-                  "group block border border-border rounded-xl p-5 hover:border-border-dark hover:shadow-md transition-all bg-warm-white hover:-translate-y-0.5 fade-up",
-                  `fade-up-delay-${(i % 3) + 1}`,
-                ]}
-              >
-                <span class="text-xs font-mono text-ink-lighter uppercase tracking-wider">{post.data.type}</span>
-                <h3 class="font-medium mt-1.5 group-hover:text-accent transition-colors">{post.data.title}</h3>
-                <p class="text-sm text-ink-light mt-1.5 leading-relaxed">{post.data.summary}</p>
-                <p class="text-xs text-ink-lighter font-mono mt-3">
-                  {formatDate(post.data.date)} &middot; {readingTime(post.body)} min
+    <!-- second lead + compact editorial rows -->
+    {secondary && (
+      <section class="bg-cream border-y border-border">
+        <div class="max-w-6xl mx-auto px-6 py-12">
+          <p class="font-mono text-xs text-ink-lighter uppercase tracking-wider mb-6">Recent</p>
+          <div class="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 lg:gap-16">
+            <a href={`/blog/${secondary.id}`} class="group block border-l-2 border-accent pl-5">
+              {typeOf(secondary) && (
+                <p class="font-mono text-xs text-accent uppercase tracking-[0.14em] mb-2">
+                  {typeOf(secondary)}
                 </p>
-              </a>
-            ))}
+              )}
+              <h3 class="font-serif text-2xl leading-snug font-semibold group-hover:text-accent transition-colors">
+                {secondary.data.title}
+              </h3>
+              <p class="text-[0.9375rem] font-sans text-ink-light leading-relaxed mt-3">
+                {secondary.data.summary}
+              </p>
+              <p class="font-mono text-[0.8125rem] text-ink-light mt-4">
+                {formatDate(secondary.data.date)} · {readingTime(secondary.body)} min
+              </p>
+            </a>
+            {selected.length > 0 && (
+              <div class="divide-y divide-border">
+                {selected.map((post) => (
+                  <a href={`/blog/${post.id}`} class="group flex flex-col gap-1 py-4 first:pt-0 last:pb-0">
+                    <span class="flex flex-wrap items-baseline gap-x-3">
+                      <span class="font-sans font-medium group-hover:text-accent transition-colors">
+                        {post.data.title}
+                      </span>
+                      {typeOf(post) && (
+                        <span class="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-lighter">
+                          {typeOf(post)}
+                        </span>
+                      )}
+                    </span>
+                    <span class="text-sm font-sans text-ink-light leading-relaxed">{post.data.summary}</span>
+                    <span class="font-mono text-xs text-ink-lighter mt-1">
+                      {formatDate(post.data.date, { month: "short", year: "numeric" })} · {readingTime(post.body)} min
+                    </span>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
     )}
 
-    <!-- Archive -->
+    <!-- dense archive -->
     <section class="bg-warm-white">
       <div class="max-w-6xl mx-auto px-6 py-12">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-4 mb-6">
           <h2 class="font-serif text-xl font-semibold">All writing</h2>
           {types.length > 1 && (
-            <div id="type-filters" class="flex flex-wrap gap-2 text-sm" role="group" aria-label="Filter by type">
+            <div id="type-filters" class="flex flex-wrap gap-2 text-sm font-sans" role="group" aria-label="Filter by type">
               <button type="button" data-type-filter="all" class="filter-btn is-active px-3 py-1 rounded-full border border-border-dark text-ink font-medium">
                 All
               </button>
               {types.map((t) => (
-                <button type="button" data-type-filter={t} class="filter-btn px-3 py-1 rounded-full border border-border text-ink-lighter hover:text-ink transition-colors">
+                <button type="button" data-type-filter={t} class="filter-btn px-3 py-1 rounded-full border border-border text-ink-light hover:text-ink transition-colors">
                   {t}
                 </button>
               ))}
@@ -99,39 +162,50 @@ const types = [...new Set(posts.map((p) => p.data.type))].sort();
           {posts.map((post) => (
             <a
               href={`/blog/${post.id}`}
-              data-type={post.data.type}
-              class="archive-row group flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6 py-4 hover:pl-2 transition-all"
+              data-type={typeOf(post) ?? "unsorted"}
+              class="archive-row group grid sm:grid-cols-[7rem_minmax(0,1fr)_auto] gap-x-6 gap-y-0.5 items-baseline py-3.5"
             >
-              <span class="text-xs text-ink-lighter font-mono shrink-0 sm:w-32">{formatDate(post.data.date, { month: "short", year: "numeric" })}</span>
-              <div class="flex-1 min-w-0">
-                <span class="font-medium group-hover:text-accent transition-colors">{post.data.title}</span>
-                <span class="text-ink-lighter text-sm ml-2">&middot; {post.data.type}</span>
-              </div>
-              <span class="text-xs text-ink-lighter font-mono shrink-0">{readingTime(post.body)} min</span>
+              <time class="font-mono text-xs text-ink-light" datetime={post.data.date.toISOString()}>
+                {formatDate(post.data.date, { month: "short", year: "numeric" })}
+              </time>
+              <span class="min-w-0">
+                <span class="font-sans font-medium text-[0.9375rem] group-hover:text-accent transition-colors">
+                  {post.data.title}
+                </span>
+                {typeOf(post) && (
+                  <span class="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-lighter ml-2 whitespace-nowrap">
+                    {typeOf(post)}
+                  </span>
+                )}
+              </span>
+              <span class="font-mono text-xs text-ink-light">{readingTime(post.body)} min</span>
             </a>
           ))}
         </div>
-        <p id="archive-empty" class="hidden text-sm text-ink-lighter py-6">No posts of this type yet.</p>
+        <p id="archive-empty" class="hidden text-sm text-ink-light py-6 font-sans">
+          Nothing of this type yet.
+        </p>
       </div>
     </section>
   </div>
 </PageShell>
 
 <script>
+  // type filter: pure enhancement; without JS the full archive renders
   const buttons = document.querySelectorAll<HTMLButtonElement>(".filter-btn");
   const rows = document.querySelectorAll<HTMLAnchorElement>(".archive-row");
   const empty = document.getElementById("archive-empty");
-
   buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
       const type = btn.dataset.typeFilter;
       buttons.forEach((b) => {
-        b.classList.toggle("is-active", b === btn);
-        b.classList.toggle("border-border-dark", b === btn);
-        b.classList.toggle("text-ink", b === btn);
-        b.classList.toggle("font-medium", b === btn);
-        b.classList.toggle("border-border", b !== btn);
-        b.classList.toggle("text-ink-lighter", b !== btn);
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.classList.toggle("border-border-dark", active);
+        b.classList.toggle("text-ink", active);
+        b.classList.toggle("font-medium", active);
+        b.classList.toggle("border-border", !active);
+        b.classList.toggle("text-ink-light", !active);
       });
       let visible = 0;
       rows.forEach((row) => {
@@ -142,14 +216,4 @@ const types = [...new Set(posts.map((p) => p.data.type))].sort();
       empty?.classList.toggle("hidden", visible > 0);
     });
   });
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) entry.target.classList.add("visible");
-      });
-    },
-    { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
-  );
-  document.querySelectorAll(".fade-up").forEach((el) => observer.observe(el));
 </script>

@@ -1,13 +1,22 @@
 ---
-// Design-lab article composition: header + one shared left axis, prose
-// column with figure breakout space, right TOC rail (server-rendered).
-// Used only by /design-lab/journal/* prototype routes for now.
+// Journal article composition: header + one shared left axis, prose column
+// with figure breakout space, right TOC rail (server-rendered). Used by the
+// live /blog/[slug] route and the /design-lab/journal/* prototypes.
 import PageShell from "../PageShell.astro";
 import JournalHeader from "./JournalHeader.astro";
 import JournalToc from "./JournalToc.astro";
 
 interface Props {
-  page: { title: string; description: string };
+  page: {
+    title: string;
+    description: string;
+    // prototypes stay noindexed unless a route explicitly opts in (live /blog)
+    noindex?: boolean;
+    ogType?: "website" | "article";
+    ogImage?: string;
+    publishedTime?: Date;
+    updatedTime?: Date;
+  };
   header: any; // forwarded to JournalHeader
   headings: { depth: number; slug: string; text: string }[];
   related?: { href: string; title: string; summary: string }[];
@@ -16,9 +25,18 @@ interface Props {
   relatedProject?: { href: string; title: string; description: string };
 }
 const { page, header, headings, related = [], prev, next, relatedProject } = Astro.props;
+const backHref = header?.backHref ?? "/blog";
 ---
 
-<PageShell title={page.title} description={page.description} noindex>
+<PageShell
+  title={page.title}
+  description={page.description}
+  noindex={page.noindex ?? true}
+  ogType={page.ogType}
+  ogImage={page.ogImage}
+  publishedTime={page.publishedTime}
+  updatedTime={page.updatedTime}
+>
   <article>
     <JournalHeader {...header} />
 
@@ -72,6 +90,10 @@ const { page, header, headings, related = [], prev, next, relatedProject } = Ast
               </a>
             )}
           </nav>
+
+          <p class="mt-10 max-w-[35em] font-sans text-sm">
+            <a href={backHref} class="text-ink-light hover:text-accent transition-colors">&larr; All writing</a>
+          </p>
         </div>
 
         <aside class="hidden xl:block" aria-label="Article contents">

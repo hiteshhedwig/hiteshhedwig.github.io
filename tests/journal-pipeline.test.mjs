@@ -8,6 +8,7 @@ import { createMarkdownProcessor, markdownConfigDefaults } from "@astrojs/markdo
 import { journalMarkdown } from "../src/lib/journal/markdown-config.mjs";
 import { tocItems, cleanHeadingText } from "../src/lib/journal/toc.mjs";
 import { mergeFrontmatter } from "../admin/lib/frontmatter.js";
+import { relatedPosts } from "../src/lib/journal/related.mjs";
 
 const processor = await createMarkdownProcessor({
   ...markdownConfigDefaults,
@@ -141,7 +142,8 @@ test("a missing citation key fails loudly, never silently", async () => {
   });
   assert.match(code, /class="citation-missing"/);
   assert.match(code, /\[@no-such-key\?\]/);
-  assert.ok(warnings.some((w) => w.includes("no-such-key")));
+  // the warning identifies the missing key AND the bibliography source
+  assert.ok(warnings.some((w) => w.includes("no-such-key") && w.includes("design-lab-demo.bib")));
 });
 
 test("citation tokens without a bibliography degrade to visible markers + warning", async () => {
@@ -261,6 +263,31 @@ test("no-JS safety: fade-up is gated behind data-js; prose wraps long URLs", () 
   assert.match(css, /\[data-js\]\s+\.fade-up/);
   assert.doesNotMatch(css, /^\s*\.fade-up\s*\{\s*opacity:\s*0/m);
   assert.match(css, /\.prose a\s*\{\s*overflow-wrap:\s*anywhere/);
+});
+
+test("related writing requires a strong signal — one weak shared tag is not enough", () => {
+  const mk = (id, tags, relatedProject) => ({
+    id,
+    data: { tags, relatedProject, date: new Date("2026-01-01") },
+  });
+  const me = mk("me", ["python", "calibration", "cameras"]);
+  const strong = mk("strong", ["calibration", "cameras"]);
+  const weak = mk("weak", ["python"]); // generic single overlap → excluded
+  const none = mk("none", ["cooking"]);
+  const picks = relatedPosts(me, [me, strong, weak, none]);
+  assert.deepEqual(picks.map((p) => p.id), ["strong"]);
+});
+
+test("related writing: shared related project counts as a strong signal; empty result hides block", () => {
+  const mk = (id, tags, relatedProject) => ({
+    id,
+    data: { tags, relatedProject, date: new Date("2026-01-01") },
+  });
+  const me = mk("me", ["a"], "proj-x");
+  const viaProject = mk("via-project", ["z"], "proj-x");
+  assert.deepEqual(relatedPosts(me, [me, viaProject]).map((p) => p.id), ["via-project"]);
+  const loner = mk("loner", ["only"], undefined);
+  assert.deepEqual(relatedPosts(loner, [loner, mk("other", ["different"])]), []);
 });
 
 test("admin merge preserves unknown frontmatter keys, arrays and objects", () => {

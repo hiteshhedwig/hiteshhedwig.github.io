@@ -19,14 +19,20 @@ src/
     bookmarks/    category.md               — link categories with items[]
     site/         about.md, config.md       — bio, sidebar, socials, status
     _archive/     <type>/<filename>         — soft-deleted entries (NOT in any glob)
-  components/     Astro components
+  components/     Astro components (components/journal/ = article layout system)
   layouts/        Base.astro
-  pages/          routes (index.astro, blog/, projects/, etc.)
+  lib/journal/    markdown pipeline: math, citations, semantic blocks, figures,
+                  tables, code blocks (markdown-config.mjs = single source of truth)
+  pages/          routes (index.astro, blog/, projects/, design-lab/, etc.)
   styles/         global.css (theme tokens live here)
   content.config.ts  ← zod schemas per collection
+  design-lab-fixtures/  isolated prototype content (never real articles)
 public/
   images/         site-served assets; referenced as /images/...
 admin/            local content studio (see below)
+tests/            journal pipeline tests (npm test) + browser tests (npm run test:browser)
+docs/             JOURNAL_CONTENT_CONTRACT.md (authoring conventions + Research OS
+                  import contract), JOURNAL_CONTENT_CLEANUP.md (deferred content fixes)
 ```
 
 Theme tokens (cream / paper / ink / accent `#c45d3e`) live in `src/styles/global.css` and are mirrored in `admin/public/styles.css`. Fonts: Lora (serif), Inter (sans), JetBrains Mono.
@@ -53,7 +59,9 @@ Local-only content management GUI. User prefers editing content through this ins
 
 ## Conventions and gotchas
 
-- **Scroll fade-in gotcha**: pages that wrap a long content block in a single `.fade-up` div must use `threshold: 0` in the IntersectionObserver — `threshold: 0.1` fails when the element is taller than ~10× the viewport (10% of it never fits on screen, so `isIntersecting` never fires, content stays `opacity: 0`). Already fixed on `src/pages/blog/[slug].astro` and `src/pages/projects/[slug].astro`. Listing pages use small per-card fade-ups and are fine with 0.1.
+- **Journal system**: `/blog` and `/blog/[slug]` render through `components/journal/` (JournalArticle/JournalHeader/JournalToc) and the shared markdown pipeline in `lib/journal/`. Authoring conventions (figures, `[!INSIGHT]` blocks, `$math$`, `[@citations]`, hero frontmatter) are documented in `docs/JOURNAL_CONTENT_CONTRACT.md`. Legacy posts all default `type: Article`, which deliberately renders no type label.
+- **Scroll fade-in gotcha**: pages that wrap a long content block in a single `.fade-up` div must use `threshold: 0` in the IntersectionObserver — `threshold: 0.1` fails when the element is taller than ~10× the viewport (10% of it never fits on screen, so `isIntersecting` never fires, content stays `opacity: 0`). Fixed on `src/pages/projects/[slug].astro`; blog articles no longer use a full-body fade-up at all. `.fade-up` opacity is gated behind `<html data-js>`, so no-JS readers always see content.
+- **New-entry dev preview gotcha**: a *newly created* markdown file (e.g. a fresh admin draft) is not picked up by a running `astro dev`'s `getStaticPaths` — the admin "open on site" preview 404s until the dev server restarts. Edits to existing entries hot-reload fine.
 - **Drafts** are hidden via `draft: true` in frontmatter; `getCollection("blog", ({ data }) => !data.draft)` filters them in the detail route.
 - **Bookmark category filename** must be the slug of `name` (admin handles this).
 - **Project filename** becomes the URL: `projects/<filename>.md` → `/projects/<filename>`.
