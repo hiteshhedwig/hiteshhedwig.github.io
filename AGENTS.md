@@ -46,17 +46,19 @@ Before substantial work, read in this order (all exist):
 - Preserve branch experiments; recover old implementations from Git history
   (`git show <ref>:<path>`) instead of rewriting them from memory.
 
-## 4. Current branch intent (verified 2026-07-16)
+## 4. Current branch intent (verified 2026-07-17)
 
-- Checked-out branch: `revamp/retro-workstation-site-v1`; homepage
-  implementation commit: `337d500`.
+- Checked-out branch: `revamp/workstation-work-index-v1`; Work-index
+  prototype implementation commit: `5213dcd`. It branches from the approved
+  site branch at `fc29264`.
 - **Research Workstation Index Plus** now renders at `/` through
   `src/components/home/WorkstationHome.astro` and establishes the visual
   direction for the forthcoming sitewide redesign.
 - `/design-lab/retro-workstation-plus` remains a noindexed reference route
   rendering the same shared component. Older design-lab variants remain.
-- Other public pages still use their previous visual systems. Do not begin
-  redesigning them without a specific task.
+- A noindexed Project Registry prototype renders at
+  `/design-lab/workstation-work-index`. Live `/projects`, project details, and
+  other public pages still use their previous visual systems.
 
 ## 5. Data safety
 
@@ -133,7 +135,8 @@ separately from automated validation.
 
 ## 10. Current pending task
 
-The homepage promotion is complete on the current branch. The next planned
-task is a **read-only audit** of `/projects` and `/projects/[slug]` before a
-separate Work-page redesign. Do not start implementing that redesign unless
-the user explicitly requests it.
+The Work-index Project Registry prototype is implemented and validated only
+in the design lab. The next decision is user approval or revision. Do not
+promote it to `/projects`, redesign project-detail pages, or repair demo
+packages without a specific request. Demo sanitization and privacy remediation
+must be completed before deployment.
