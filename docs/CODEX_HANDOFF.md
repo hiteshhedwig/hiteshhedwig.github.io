@@ -1,9 +1,9 @@
 # Codex handoff — hitesh.one portfolio
 
 Authoritative context for a fresh coding session. Everything below was
-verified against the repository on **2026-07-17** through project-record
-prototype implementation commit `c22bb94` on branch
-`revamp/workstation-project-record-v1`. Where something could not
+verified against the repository on **2026-07-17** through Project Experience
+v2 implementation commit `0a28a03` on branch
+`revamp/workstation-project-experience-v2`. Where something could not
 be verified it is marked as such.
 
 ## 1. Executive summary
@@ -22,9 +22,9 @@ be verified it is marked as such.
   production root homepage on the current local revamp branch and sets the
   visual direction for later page redesigns. Other pages retain their
   previous visual systems.
-- **Current branch**: `revamp/workstation-project-record-v1`; latest
-  project-record prototype implementation commit `c22bb94` (created from the
-  accepted Work-index branch after title-hover checkpoint `8645d75`).
+- **Current branch**: `revamp/workstation-project-experience-v2`; latest
+  implementation commit `0a28a03` (created from the preserved rejected Project
+  Record branch at `f01bda7`).
 - **Production-ready**: everything on `revamp/editorial-portfolio-v1`
   (Journal system live on /blog, editorial homepage live on /, robustness
   and admin fixes). None of it has been pushed or deployed yet.
@@ -49,8 +49,8 @@ be verified it is marked as such.
 | --- | --- |
 | Path | `/home/hedwig/heetez/cool_stuff/portfolio/hitesh.one` |
 | Remote | `pages` → `git@github.com:hiteshhedwig/hiteshhedwig.github.io.git` (only `pages/main` exists remotely) |
-| Branch | `revamp/workstation-project-record-v1` |
-| Commit | `c22bb94` "prototype workstation project records" (latest implementation) |
+| Branch | `revamp/workstation-project-experience-v2` |
+| Commit | `0a28a03` "prototype workstation project experience v2" |
 | Working tree | intentionally untracked `docs/WORK_PAGE_AUDIT.md`, `res.txt`, and `artifacts/*`; never commit artifact directories |
 | Package manager | npm (`package-lock.json`) |
 | Framework | Astro 6.1.7, Tailwind 4 (`@tailwindcss/vite` 4.2.2), `@tailwindcss/typography`, KaTeX 0.17 (`remark-math` + `rehype-katex`), Express (admin, dev-only) |
@@ -206,8 +206,11 @@ main (474a9c7 "update")                     ← pushed (pages/main), deploys sit
                                  5213dcd Project Registry design-lab prototype
                                  592986e WCAG contrast refinement + assertion
                                  8645d75 accepted title-hover correction
-                                 └─ revamp/workstation-project-record-v1 (c22bb94) ← CURRENT
+                                 └─ revamp/workstation-project-record-v1 (f01bda7)
                                          c22bb94 ten project-record prototypes
+                                         f01bda7 project-record handoff
+                                         └─ revamp/workstation-project-experience-v2 (0a28a03) ← CURRENT
+                                                 0a28a03 modern media experience prototypes
 
 stale: design-2, design-4 (both f6d4654, old pre-revamp design plans)
 ```
@@ -221,7 +224,8 @@ stale: design-2, design-4 (both f6d4654, old pre-revamp design plans)
 | `experiment/retro-workstation-modern-v1` | variants @ 70df0cf | RetroHome corrected (unchanged) | no | no | no |
 | `revamp/retro-workstation-site-v1` | workstation experiment @ 739210a | WorkstationHome (promoted locally) | no | no | no |
 | `revamp/workstation-work-index-v1` | workstation site @ fc29264 | WorkstationHome at `/`; Project Registry remains design-lab-only | no | no | no |
-| `revamp/workstation-project-record-v1` | Work-index @ 8645d75 | WorkstationHome at `/`; Registry and project records remain design-lab-only | no | no | no |
+| `revamp/workstation-project-record-v1` | Work-index @ 8645d75 | WorkstationHome at `/`; Registry and rejected project records remain design-lab-only | no | no | no |
+| `revamp/workstation-project-experience-v2` | project-record @ f01bda7 | WorkstationHome at `/`; Registry, v1 records, and v2 experiences remain design-lab-only | no | no | no |
 
 ## 7. Completed production foundation (preserve)
 
@@ -646,7 +650,7 @@ Homepage promotion, completed locally on 2026-07-16:
 # 3–4. confirm state
 cd /home/hedwig/heetez/cool_stuff/portfolio/hitesh.one
 git status --short && git branch --show-current && git log -1 --oneline
-# expect: revamp/workstation-project-record-v1; untracked audit + res.txt + artifacts/*
+# expect: revamp/workstation-project-experience-v2; untracked audit + res.txt + artifacts/*
 
 # 5. inspect the prototype and the unchanged live Work route
 cat src/components/work/ProjectRegistry.astro
@@ -677,6 +681,8 @@ With `npm run dev` running (:4321):
 - **Project Registry prototype**: `http://localhost:4321/design-lab/workstation-work-index`
 - **Project-record comparison index**: `http://localhost:4321/design-lab/workstation-projects`
 - **Example project record**: `http://localhost:4321/design-lab/workstation-project/ipt-infrastructure-perception-tracking-and-event-analytics`
+- **Project Experience v2 comparison index**: `http://localhost:4321/design-lab/workstation-project-experiences`
+- **Example Project Experience v2**: `http://localhost:4321/design-lab/workstation-project-experience/ipt-infrastructure-perception-tracking-and-event-analytics`
 - Variant comparison index: `http://localhost:4321/design-lab/retro-variants`
 - Writing index (live Journal): `http://localhost:4321/blog`
 - Admin (needs `npm run admin` or `admin:server`): `http://localhost:4322`
@@ -694,9 +700,9 @@ git checkout revamp/retro-workstation-site-v1
 
 ## 21. Open decisions (user's, not the agent's)
 
-- Whether to approve or revise the Workstation project-record prototype before
+- Whether to approve or revise Project Experience v2 before
   any promotion to `/projects/[slug]`.
-- Whether the approved Work-index and project-record prototypes should be
+- Whether the approved Work-index and project experience should be
   promoted together or in separate production passes.
 - Demo sanitization and privacy remediation must be completed before deployment.
 - Whether a reading chapter/note field should be added to the site config
@@ -709,9 +715,9 @@ git checkout revamp/retro-workstation-site-v1
 
 ## 22. Final handoff summary
 
-- Branch: `revamp/workstation-project-record-v1`; latest prototype
-  implementation commit `c22bb94`, based on the accepted Work-index title-fix
-  checkpoint `8645d75`.
+- Branch: `revamp/workstation-project-experience-v2`; latest implementation
+  commit `0a28a03`, based on the preserved rejected Project Record checkpoint
+  `f01bda7`.
 - **Research Workstation Index Plus** renders at `/` through
   `src/components/home/WorkstationHome.astro`. Its noindexed design-lab
   wrapper and all older variants remain available.
@@ -721,6 +727,10 @@ git checkout revamp/retro-workstation-site-v1
   `/design-lab/workstation-projects`. Both use the real project collection and
   shared deterministic W-ID logic. Live `/projects`, live project details,
   homepage, Journal, demos, and admin remain unchanged.
+- Ten Project Experience v2 routes live only below
+  `/design-lab/workstation-project-experience/`, with their private comparison
+  index at `/design-lab/workstation-project-experiences`. The v1 record routes
+  remain untouched for comparison.
 - Most important safety rule: **never push, deploy, merge, reset, or clean
   without explicit instruction** — pushing `main` deploys the live site.
 - Rail animation task: completed and validated (§ 17–18).
@@ -878,3 +888,74 @@ git checkout revamp/retro-workstation-site-v1
   images, demo bundles, homepage, Journal, admin, Research OS, and
   `~/.research-os` were not changed. Demo sanitization remains a deployment
   blocker. Nothing was pushed or deployed.
+
+## 25. Workstation Project Experience v2 (2026-07-17)
+
+- Branch: `revamp/workstation-project-experience-v2`, created directly from
+  the preserved rejected Project Record branch at `f01bda7`. Implementation
+  checkpoint: `0a28a03`.
+- The first Project Record concept was rejected because its manual-only media
+  workspace and permanent facts/actions rail made the project experience feel
+  like a constrained technical document. Its routes remain untouched at
+  `/design-lab/workstation-project/[slug]` for comparison.
+- Corrected principle: **retro Workstation frame plus modern media
+  experience**. Ten new static prototypes render at
+  `/design-lab/workstation-project-experience/[slug]`, with the private
+  noindexed index `/design-lab/workstation-project-experiences`.
+- The implementation reuses `WorkstationHeader`, `WorkstationTag`,
+  `PixelNoVisual`, `workstation.css`, and the deterministic W-ID/project
+  helper. It does not alter the homepage, Project Registry presentation, or
+  live project routes.
+- Main-branch interaction reference: commit `a70f20c` and
+  `main:src/pages/projects/[slug].astro`. The original page supplies the useful
+  editorial header, paired video/gallery preview cards, deferred YouTube
+  iframe, and overlay concepts. V2 adds automatic gallery discovery and fixes
+  the original overlay accessibility defects.
+- Header: Back to Work, quiet W-ID/status/year metadata, strong project title,
+  one factual summary, shared colored tags, and only real demo/repository
+  actions. There is no Record Facts or Record Actions sidebar and no repeated
+  availability table.
+- Media layout adapts to actual content. Video plus images produces a balanced
+  two-card grid. Image-only records use one dominant gallery. No-media records
+  use a moderate shared PixelNoVisual frame. The 94 by 94 Hide image remains at
+  its native rendered size. Mixed technical plots and diagrams use contained
+  framing rather than destructive crops.
+- Image-backed gallery cards crossfade automatically with a 4.2 second hold
+  and 600ms opacity fade. Autoplay pauses on hover, focus, and hidden tabs;
+  reduced motion keeps the first frame static. The next image source is added
+  at 3.6 seconds, shortly before transition, while remaining slides stay
+  source-deferred.
+- Gallery inspection uses a native modal dialog with an accessible name,
+  initial focus, focus trap, ArrowLeft/ArrowRight navigation, counter, named
+  controls, Escape close, full-size image link, background isolation, and
+  focus restoration. Without JavaScript, the first visual and a normal link
+  to every image remain available.
+- Video cards retain a normal YouTube fallback link. The privacy-enhanced
+  iframe has a factual title and receives no `src` until activation. The modal
+  supports initial focus, focus trapping, Escape, and focus restoration, and
+  clears the iframe synchronously on close.
+- Existing Markdown renders after media in an open editorial reading flow,
+  not a boxed record panel. Empty bodies omit the section. Exact
+  `relatedProject` matches remain the only related-writing source, and empty
+  results remain omitted.
+- Validation: 76 static pages build successfully. The focused v2 browser suite
+  passes 8 tests across all ten routes, adaptive media states, autoplay and
+  pause lifecycles, reduced motion, no JavaScript, gallery/video dialogs,
+  sparse and tiny media, responsive overflow, and live-route separation.
+  Existing Work-index tests pass 16, v1 Project Record tests pass 8, Journal
+  tests pass 32, and existing math browser tests pass 7. `dist/CNAME` remains,
+  design-lab routes are sitemap-excluded, and admin remains absent from dist.
+- Performance sample on LiftDepth: two initial image requests (video poster
+  and first gallery frame), five source-deferred gallery frames, one next-frame
+  request shortly before the first transition, zero initial video iframe URL,
+  and zero page-level overflow at 1440px.
+- Captures are under
+  `artifacts/workstation-project-experience-v2/` and remain intentionally
+  untracked. They include IPT, LiftDepth, TUMTraf, SceneSense, Zhang, Hide,
+  gallery/video dialogs, slideshow frames, mobile/responsive states, reduced
+  motion, no JavaScript, and live/v1/v2 comparisons.
+- `docs/PROJECT_CONTENT_GAPS.md` required no factual correction. Project and
+  article content, project media, demos, admin, Research OS, and
+  `~/.research-os` were not modified. Demo sanitization remains a deployment
+  blocker. Nothing was pushed, deployed, merged, rebased, reset, stashed, or
+  cleaned.
