@@ -49,7 +49,7 @@ Before substantial work, read in this order (all exist):
 ## 4. Current branch intent (verified 2026-07-17)
 
 - Checked-out branch: `revamp/workstation-work-index-v1`; latest Work-index
-  prototype implementation commit: `2269bb1`. It branches from the approved
+  prototype implementation commit: `a63463a`. It branches from the approved
   site branch at `fc29264`.
 - **Research Workstation Index Plus** now renders at `/` through
   `src/components/home/WorkstationHome.astro` and establishes the visual
@@ -135,8 +135,10 @@ separately from automated validation.
 
 ## 10. Current pending task
 
-The Work-index Project Registry prototype is implemented and validated only
-in the design lab. The next decision is user approval or revision. Do not
-promote it to `/projects`, redesign project-detail pages, or repair demo
+The corrected Work-index Project Registry prototype is implemented and
+validated only in the design lab. It now shares the homepage Workstation
+header, panel, spacing, and tag grammar, and uses one generic pixel fallback
+for projects without images. The next decision is user approval or revision.
+Do not promote it to `/projects`, redesign project-detail pages, or repair demo
 packages without a specific request. Demo sanitization and privacy remediation
 must be completed before deployment.
