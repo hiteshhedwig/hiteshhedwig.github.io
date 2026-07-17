@@ -56,7 +56,7 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
         demoLinks: document.querySelectorAll('.record-meta a[href^="/demo/"]').length,
         rowFrames: document.querySelectorAll("[data-row-gallery]").length,
         imageBackedRows: document.querySelectorAll('[data-row-gallery][data-gallery-count]:not([data-gallery-count="0"])').length,
-        emptyRowFrames: document.querySelectorAll(".record-thumbnail-empty").length,
+        emptyRowFrames: document.querySelectorAll(".record-thumbnail .project-plate").length,
         rowSlides: document.querySelectorAll("[data-row-slide]").length,
         eagerFirstFrames: document.querySelectorAll('[data-row-slide][data-slide-index="0"][loading="eager"]').length,
         lazyFirstFrames: document.querySelectorAll('[data-row-slide][data-slide-index="0"][loading="lazy"]').length,
@@ -65,6 +65,11 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
         repositoriesValid: [...document.querySelectorAll('.record-meta a[target="_blank"]')].every((link) =>
           link.rel.includes("noopener") && link.rel.includes("noreferrer"),
         ),
+        bannedPreviewCopy: /NO VISUAL PREVIEW|record remains available/.test(document.body.textContent),
+        previewBars: document.querySelectorAll(".preview-bar").length,
+        previewCanvases: document.querySelectorAll(".preview-media").length,
+        previewCaptions: document.querySelectorAll(".preview-caption").length,
+        previewMetaBlocks: document.querySelectorAll(".preview-meta").length,
       };
     });
 
@@ -89,6 +94,11 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     assert.equal(result.lazyFirstFrames, 4);
     assert.equal(result.deferredFrames, 10);
     assert.equal(result.selectedCurrent, "true");
+    assert.equal(result.bannedPreviewCopy, false);
+    assert.equal(result.previewBars, 1);
+    assert.equal(result.previewCanvases, 1);
+    assert.equal(result.previewCaptions, 1);
+    assert.equal(result.previewMetaBlocks, 0);
     assert.ok(result.repositoriesValid);
 
     await page.reload({ waitUntil: "networkidle" });
@@ -112,6 +122,47 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     await context.close();
   });
 
+  await t.test("persisted dark preference still renders the same light Workstation palette as the homepage", async () => {
+    const context = await browser.newContext({ colorScheme: "dark", viewport: { width: 1440, height: 900 } });
+    await context.addInitScript(() => localStorage.setItem("theme", "dark"));
+    const page = await context.newPage();
+    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    const home = await page.evaluate(() => {
+      const color = (selector, property) => getComputedStyle(document.querySelector(selector))[property];
+      return {
+        canvas: color(".wsp", "backgroundColor"),
+        panel: color(".panel", "backgroundColor"),
+        nav: color(".dirnav", "backgroundColor"),
+        title: color(".titlebar", "backgroundColor"),
+        text: color(".wsp", "color"),
+        muted: color(".rec-desc", "color"),
+        border: color(".panel", "borderRightColor"),
+        link: color(".panel a", "color"),
+        teal: color(".panel-label", "color"),
+      };
+    });
+    await page.goto(ROUTE, { waitUntil: "networkidle" });
+    const work = await page.evaluate(() => {
+      const color = (selector, property) => getComputedStyle(document.querySelector(selector))[property];
+      return {
+        canvas: color(".registry-shell", "backgroundColor"),
+        panel: color(".registry-pane", "backgroundColor"),
+        nav: color(".directory-nav", "backgroundColor"),
+        title: color(".title-bar", "backgroundColor"),
+        text: color(".registry-shell", "color"),
+        muted: color(".record-description", "color"),
+        border: color(".registry-pane", "borderRightColor"),
+        link: color(".record-title", "color"),
+        teal: color(".group-heading", "color"),
+      };
+    });
+    assert.deepEqual(work, home);
+    assert.notEqual(work.canvas, "rgb(37, 42, 46)");
+    assert.equal(work.canvas, "rgb(201, 206, 212)");
+    assert.equal(work.panel, "rgb(238, 240, 242)");
+    await context.close();
+  });
+
   await t.test("small structural text meets WCAG AA contrast", async () => {
     const context = await browser.newContext({ colorScheme: "light", viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
@@ -121,7 +172,7 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
       return {
         metadata: [getComputedStyle(document.querySelector(".record-meta")).color, getComputedStyle(document.querySelector(".registry-pane")).backgroundColor],
         group: [getComputedStyle(document.querySelector(".group-heading")).color, getComputedStyle(document.querySelector(".group-heading")).backgroundColor],
-        empty: [getComputedStyle(document.querySelector(".no-preview small")).color, getComputedStyle(document.querySelector(".preview-media")).backgroundColor],
+        plate: [getComputedStyle(document.querySelector(".project-plate .plate-label")).color, getComputedStyle(document.querySelector(".project-plate")).backgroundColor],
       };
     });
 
@@ -166,20 +217,30 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
         return (values[0] + 0.05) / (values[1] + 0.05);
       });
       const lightRatios = contrastRatios();
+      const lightBackgrounds = [...document.querySelectorAll(".record-tags .technical-tag")]
+        .map((tag) => getComputedStyle(tag).backgroundColor);
       document.documentElement.setAttribute("data-theme", "dark");
       const darkRatios = contrastRatios();
+      const darkBackgrounds = [...document.querySelectorAll(".record-tags .technical-tag")]
+        .map((tag) => getComputedStyle(tag).backgroundColor);
       return {
         classes: [...document.querySelectorAll(".technical-tag")].map((tag) => `${tag.textContent}:${[...tag.classList].find((name) => name.startsWith("tag-tone-"))}`),
         rowTagMaximum: Math.max(...[...document.querySelectorAll(".record-tags")].map((tags) => tags.querySelectorAll(".technical-tag").length)),
         overflowMarkers: document.querySelectorAll(".tag-more-desktop").length,
         minimumContrast: Math.min(...lightRatios),
         minimumDarkContrast: Math.min(...darkRatios),
+        uniqueLightBackgrounds: new Set(lightBackgrounds).size,
+        themeStableBackgrounds: lightBackgrounds.every((background, index) => background === darkBackgrounds[index]),
+        everyTagFilled: lightBackgrounds.every((background) => background !== "rgba(0, 0, 0, 0)"),
       };
     });
     assert.ok(result.rowTagMaximum <= 3);
     assert.ok(result.overflowMarkers > 0);
     assert.ok(result.minimumContrast >= 4.5, `tag contrast ${result.minimumContrast.toFixed(2)} is below 4.5:1`);
     assert.ok(result.minimumDarkContrast >= 4.5, `dark tag contrast ${result.minimumDarkContrast.toFixed(2)} is below 4.5:1`);
+    assert.ok(result.uniqueLightBackgrounds >= 5, `only ${result.uniqueLightBackgrounds} tag background colors rendered`);
+    assert.equal(result.themeStableBackgrounds, true);
+    assert.equal(result.everyTagFilled, true);
     await page.reload({ waitUntil: "networkidle" });
     const reloadClasses = await page.locator(".technical-tag").evaluateAll((tags) => tags.map((tag) => `${tag.textContent}:${[...tag.classList].find((name) => name.startsWith("tag-tone-"))}`));
     assert.deepEqual(reloadClasses, result.classes);
@@ -197,6 +258,20 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
       await page.waitForFunction(() => document.querySelector("[data-preview-title]")?.textContent?.startsWith("IPT:"));
     });
     assert.equal(await ipt.getAttribute("data-selected"), "true");
+    const hoverState = await ipt.evaluate((row) => ({
+      background: getComputedStyle(row).backgroundColor,
+      transform: getComputedStyle(row).transform,
+    }));
+    await page.locator(".registry-intro").hover();
+    await page.waitForTimeout(220);
+    const selectedState = await ipt.evaluate((row) => ({
+      background: getComputedStyle(row).backgroundColor,
+      transform: getComputedStyle(row).transform,
+    }));
+    const baseBackground = await page.locator('[data-project-id="activation-function-ablation-study-for-3d-point-cloud-classification"]').evaluate((row) => getComputedStyle(row).backgroundColor);
+    assert.notEqual(hoverState.transform, "none");
+    assert.equal(selectedState.transform, "none");
+    assert.notEqual(selectedState.background, baseBackground);
 
     const lift = page.locator('[data-project-id="liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk"] .record-title');
     await lift.focus();
@@ -215,7 +290,9 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     const page = await context.newPage();
     await page.goto(ROUTE, { waitUntil: "networkidle" });
 
-    assert.equal(await page.locator("[data-no-preview]").count(), 1);
+    assert.equal(await page.locator("[data-project-plate]").count(), 1);
+    assert.match(await page.locator("[data-project-plate] .project-plate").getAttribute("aria-label"), /Illustrative project plate/);
+    assert.doesNotMatch(await page.locator("body").textContent(), /NO VISUAL PREVIEW|record remains available/);
 
     await page.locator('[data-project-id="activation-function-ablation-study-for-3d-point-cloud-classification"]').hover();
     assert.equal(await page.locator(".preview-slide").count(), 1);
@@ -243,10 +320,10 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     const liftGallery = page.locator('[data-project-id="liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk"] [data-row-gallery]');
     const activationGallery = page.locator('[data-project-id="activation-function-ablation-study-for-3d-point-cloud-classification"] [data-row-gallery]');
     assert.equal(await activationGallery.locator("[data-row-slide]").count(), 1);
-    assert.equal(await page.locator(".record-thumbnail-empty").count(), 3);
+    assert.equal(await page.locator(".record-thumbnail .project-plate").count(), 3);
     assert.equal(await iptGallery.locator('[data-row-slide=""][data-slide-index="1"]').getAttribute("src"), null);
 
-    await page.waitForTimeout(4850);
+    await page.waitForTimeout(4150);
     assert.equal(await iptGallery.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "1");
     assert.equal(await liftGallery.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "0");
     assert.ok(await iptGallery.locator('[data-slide-index="1"]').getAttribute("src"));
@@ -254,13 +331,16 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     await page.reload({ waitUntil: "networkidle" });
     const iptRow = page.locator('[data-project-id="ipt-infrastructure-perception-tracking-and-event-analytics"]');
     await iptRow.hover();
-    await page.waitForTimeout(5000);
+    await page.waitForTimeout(4000);
     assert.equal(await iptRow.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "0");
+    await page.locator(".registry-intro").hover();
+    await page.waitForTimeout(3750);
+    assert.equal(await iptRow.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "1");
 
     await page.reload({ waitUntil: "networkidle" });
     const liftTitle = page.locator('[data-project-id="liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk"] .record-title');
     await liftTitle.focus();
-    await page.waitForTimeout(5500);
+    await page.waitForTimeout(5000);
     assert.equal(await page.locator('[data-project-id="liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk"] .record-thumbnail-slide.is-visible').getAttribute("data-slide-index"), "0");
     await context.close();
   });
@@ -269,27 +349,27 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     await page.goto(ROUTE, { waitUntil: "networkidle" });
-    const ipt = page.locator('[data-project-id="ipt-infrastructure-perception-tracking-and-event-analytics"]');
     const liftRowGallery = page.locator('[data-project-id="liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk"] [data-row-gallery]');
-    await ipt.hover();
-    await page.waitForTimeout(4200);
-    assert.equal(await page.locator(".preview-slide.is-visible").getAttribute("data-slide-index"), "0");
-    assert.equal(await liftRowGallery.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "0");
-
-    await page.locator(".registry-intro").hover();
     await page.evaluate(() => {
       Object.defineProperty(document, "hidden", { configurable: true, value: true });
       document.dispatchEvent(new Event("visibilitychange"));
     });
-    await page.waitForTimeout(4200);
+    await page.waitForTimeout(4700);
+    assert.equal(await liftRowGallery.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "0");
     await page.evaluate(() => {
       Object.defineProperty(document, "hidden", { configurable: true, value: false });
       document.dispatchEvent(new Event("visibilitychange"));
     });
+    await page.waitForTimeout(4600);
+    assert.equal(await liftRowGallery.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "1");
+
+    const ipt = page.locator('[data-project-id="ipt-infrastructure-perception-tracking-and-event-analytics"]');
+    await ipt.hover();
+    await page.waitForTimeout(3800);
     assert.equal(await page.locator(".preview-slide.is-visible").getAttribute("data-slide-index"), "0");
-    await page.waitForTimeout(4300);
+    await page.locator(".registry-intro").hover();
+    await page.waitForTimeout(3700);
     assert.equal(await page.locator(".preview-slide.is-visible").getAttribute("data-slide-index"), "1");
-    assert.equal(await liftRowGallery.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "0");
     await context.close();
   });
 
@@ -316,7 +396,9 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     assert.equal(await page.locator(".group-heading").count(), 2);
     assert.equal(await page.locator(".record-title").count(), 10);
     assert.equal(await page.locator("[data-preview-title]").textContent(), "Clean and Neat Implementation of Zhang's Checkerboard calibration");
-    assert.equal(await page.locator("[data-no-preview]").count(), 1);
+    assert.equal(await page.locator("[data-project-plate]").count(), 1);
+    assert.equal(await page.locator(".record-thumbnail .project-plate").count(), 3);
+    assert.doesNotMatch(await page.locator("body").textContent(), /NO VISUAL PREVIEW|record remains available/);
     assert.equal(await page.locator("[data-row-gallery]").count(), 10);
     assert.equal(await page.locator("[data-row-slide][src]").count(), 7);
     assert.equal(await page.locator("[data-row-slide][data-src]").count(), 10);

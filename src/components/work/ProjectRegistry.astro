@@ -1,15 +1,19 @@
 ---
 import { getCollection } from "astro:content";
+import ProjectPlate from "./ProjectPlate.astro";
 
 const statusOrder = ["Active", "Completed", "Open Source", "Archived"] as const;
 const statusRank = new Map(statusOrder.map((status, index) => [status, index]));
 
-const tagToneNames = ["indigo", "cyan", "amber", "teal", "rust"] as const;
+const tagToneNames = ["indigo", "cyan", "amber", "teal", "rust", "blue", "neutral"] as const;
 const tagToneRules: Array<[RegExp, (typeof tagToneNames)[number]]> = [
+  [/^c\+\+|cmake|cuda/i, "neutral"],
   [/robot|ros/i, "amber"],
-  [/lidar|point cloud|3d|depth/i, "cyan"],
-  [/calibrat|geometry|projection|camera/i, "teal"],
-  [/autonomous|driving|tracking|traffic|sensor fusion/i, "rust"],
+  [/autonomous|driving|tracking|traffic/i, "blue"],
+  [/sensor fusion|3d perception/i, "rust"],
+  [/lidar|point cloud|depth/i, "cyan"],
+  [/calibrat/i, "amber"],
+  [/projection|geometry|camera/i, "teal"],
   [/vision|deep learning|neural|detection|segmentation/i, "indigo"],
 ];
 
@@ -19,6 +23,23 @@ const tagTone = (tag: string) => {
   const hash = Array.from(tag.toLowerCase()).reduce((sum, character) => sum + character.charCodeAt(0), 0);
   return tagToneNames[hash % tagToneNames.length];
 };
+
+type PlateKind = "calibration" | "vision" | "spatial" | "general";
+const projectPlateKind = (title: string, tags: string[]): PlateKind => {
+  const signal = `${title} ${tags.join(" ")}`.toLowerCase();
+  if (/calibrat|checkerboard|projection/.test(signal)) return "calibration";
+  if (/sfm|3d|lidar|point cloud|geometry/.test(signal)) return "spatial";
+  if (/vision|image|yolo|tracking|reid/.test(signal)) return "vision";
+  return "general";
+};
+
+const projectInitials = (title: string) => title
+  .replace(/[^a-zA-Z0-9 ]/g, " ")
+  .split(/\s+/)
+  .filter((word) => word && !/^(a|an|and|for|of|the|to|in)$/i.test(word))
+  .slice(0, 2)
+  .map((word) => word[0].toUpperCase())
+  .join("") || "PR";
 
 const projects = (await getCollection("projects"))
   .sort((a, b) => {
@@ -47,6 +68,8 @@ const projects = (await getCollection("projects"))
       order: entry.data.order,
       tags: entry.data.tags,
       tagItems: entry.data.tags.map((tag) => ({ label: tag, tone: tagTone(tag) })),
+      plateKind: projectPlateKind(entry.data.title, entry.data.tags),
+      plateInitials: projectInitials(entry.data.title),
       images: entry.data.images,
       links: entry.data.links,
       repository,
@@ -152,7 +175,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
                     data-row-gallery
                     data-gallery-index={project.registryIndex}
                     data-gallery-count={project.images.length}
-                    aria-label={project.images.length ? `${project.title} thumbnail` : "No project image"}
+                    aria-label={project.images.length ? `${project.title} thumbnail` : undefined}
                   >
                     {project.images.length > 0 ? (
                       project.images.map((image, imageIndex) => (
@@ -169,7 +192,13 @@ const plural = (count: number, one: string, many = `${one}s`) =>
                         />
                       ))
                     ) : (
-                      <span class="record-thumbnail-empty">no image</span>
+                      <ProjectPlate
+                        title={project.title}
+                        recordId={project.recordId}
+                        initials={project.plateInitials}
+                        kind={project.plateKind}
+                        compact
+                      />
                     )}
                   </div>
                   <div class="record-body">
@@ -230,6 +259,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
           <div class="preview-panel">
             <div class="preview-bar">
               <span data-preview-record>{initialProject.recordId}</span>
+              <span data-preview-year>{initialProject.year}</span>
               <span data-preview-status>{initialProject.status.toUpperCase()}</span>
             </div>
 
@@ -242,26 +272,28 @@ const plural = (count: number, one: string, many = `${one}s`) =>
                   data-slide-index="0"
                 />
               ) : (
-                <div class="no-preview" data-no-preview>
-                  <span>NO VISUAL PREVIEW</span>
-                  <small>record remains available</small>
+                <div class="preview-plate" data-project-plate>
+                  <ProjectPlate
+                    title={initialProject.title}
+                    recordId={initialProject.recordId}
+                    initials={initialProject.plateInitials}
+                    kind={initialProject.plateKind}
+                  />
                 </div>
               )}
             </div>
 
-            <div class="preview-content">
-              <div class="preview-meta">
-                <span data-preview-year>{initialProject.year}</span>
-                <span data-preview-image-count>{plural(initialProject.images.length, "image")}</span>
-              </div>
-
+            <div class="preview-caption">
               <h2 data-preview-title>{initialProject.title}</h2>
               <p data-preview-description>{initialProject.description}</p>
 
               <div class="preview-topics" data-preview-topics aria-label="Project topics">
-                {initialProject.tagItems.map((tag) => (
+                {initialProject.tagItems.slice(0, 6).map((tag) => (
                   <span class={`technical-tag tag-tone-${tag.tone}`}>{tag.label}</span>
                 ))}
+                {initialProject.tagItems.length > 6 && (
+                  <span class="tag-more">+{initialProject.tagItems.length - 6}</span>
+                )}
               </div>
 
               <div class="preview-actions" data-preview-actions>
@@ -304,6 +336,8 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     order: number;
     tags: string[];
     tagItems: ProjectTag[];
+    plateKind: string;
+    plateInitials: string;
     images: ProjectImage[];
     links: ProjectLink[];
     repository?: ProjectLink;
@@ -325,7 +359,6 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     const record = previewPane.querySelector<HTMLElement>("[data-preview-record]");
     const status = previewPane.querySelector<HTMLElement>("[data-preview-status]");
     const year = previewPane.querySelector<HTMLElement>("[data-preview-year]");
-    const imageCount = previewPane.querySelector<HTMLElement>("[data-preview-image-count]");
     const title = previewPane.querySelector<HTMLElement>("[data-preview-title]");
     const description = previewPane.querySelector<HTMLElement>("[data-preview-description]");
     const topics = previewPane.querySelector<HTMLElement>("[data-preview-topics]");
@@ -333,9 +366,9 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const HOLD_MS = 3600;
     const FADE_MS = 550;
-    const ROW_HOLD_MS = 4200;
+    const ROW_HOLD_MS = 3600;
     const ROW_FADE_MS = 500;
-    const ROW_STAGGER_MS = 550;
+    const ROW_STAGGER_MS = 450;
 
     let selectedId = projects[0]?.id || "";
     let selectedRow = rows[0];
@@ -382,8 +415,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
       document.hidden ||
       reducedMotion.matches ||
       state.pointerPaused ||
-      state.focusPaused ||
-      state.row.dataset.selected === "true";
+      state.focusPaused;
 
     const scheduleRowGallery = (state: RowGalleryState, initial = false) => {
       clearRowTimers(state);
@@ -515,15 +547,17 @@ const plural = (count: number, one: string, many = `${one}s`) =>
       media.replaceChildren();
 
       if (project.images.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "no-preview";
-        empty.dataset.noPreview = "";
-        const label = document.createElement("span");
-        label.textContent = "NO VISUAL PREVIEW";
-        const note = document.createElement("small");
-        note.textContent = "record remains available";
-        empty.append(label, note);
-        media.append(empty);
+        const wrapper = document.createElement("div");
+        wrapper.className = "preview-plate";
+        wrapper.dataset.projectPlate = "";
+        const row = rows.find((candidate) => candidate.dataset.projectId === project.id);
+        const sourcePlate = row?.querySelector<HTMLElement>(".project-plate");
+        if (sourcePlate) {
+          const plate = sourcePlate.cloneNode(true) as HTMLElement;
+          plate.classList.remove("is-compact");
+          wrapper.append(plate);
+        }
+        media.append(wrapper);
         return;
       }
 
@@ -577,17 +611,23 @@ const plural = (count: number, one: string, many = `${one}s`) =>
       if (record) record.textContent = project.recordId;
       if (status) status.textContent = project.status.toUpperCase();
       if (year) year.textContent = project.year;
-      if (imageCount) imageCount.textContent = `${project.images.length} ${project.images.length === 1 ? "image" : "images"}`;
       if (title) title.textContent = project.title;
       if (description) description.textContent = project.description;
 
       if (topics) {
-        topics.replaceChildren(...project.tagItems.map((tag) => {
+        const tagNodes = project.tagItems.slice(0, 6).map((tag) => {
           const item = document.createElement("span");
           item.textContent = tag.label;
           item.className = `technical-tag tag-tone-${tag.tone}`;
           return item;
-        }));
+        });
+        if (project.tagItems.length > 6) {
+          const more = document.createElement("span");
+          more.className = "tag-more";
+          more.textContent = `+${project.tagItems.length - 6}`;
+          tagNodes.push(more);
+        }
+        topics.replaceChildren(...tagNodes);
       }
 
       if (actions) {
@@ -690,10 +730,12 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     --ws-indigo: #4f5b8f;
     --ws-cyan: #38708a;
     --ws-blue: #466882;
+    --ws-neutral: #6a6055;
     --ws-selected: #e4e8eb;
     --ws-hover: #f4f6f8;
     --ws-media: #23262b;
     min-height: 100vh;
+    color-scheme: light;
     background: var(--ws-canvas);
     color: var(--ws-ink);
     font-family: "Inter Variable", Inter, sans-serif;
@@ -744,6 +786,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 
   .directory-nav {
     border-top: 1px solid var(--ws-rule-dark);
+    background: var(--ws-panel);
     padding: 0.42rem 0.72rem;
   }
 
@@ -765,6 +808,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
+    transition: color 160ms ease, text-underline-offset 160ms ease, text-decoration-color 160ms ease;
   }
 
   .directory-nav a {
@@ -804,8 +848,6 @@ const plural = (count: number, one: string, many = `${one}s`) =>
   .record-meta,
   .record-status,
   .preview-bar,
-  .preview-meta,
-  .no-preview,
   .registry-footer {
     font-family: "JetBrains Mono", monospace;
   }
@@ -896,8 +938,8 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 
   .project-row {
     display: grid;
-    grid-template-columns: 50px 112px minmax(0, 1fr);
-    min-height: 120px;
+    grid-template-columns: 50px 136px minmax(0, 1fr);
+    min-height: 124px;
     position: relative;
     border-bottom: 1px solid var(--ws-rule);
     background: transparent;
@@ -919,8 +961,8 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     align-self: start;
     display: grid;
     place-items: center;
-    width: 104px;
-    aspect-ratio: 4 / 3;
+    width: 128px;
+    aspect-ratio: 3 / 2;
     margin: 0.72rem 0 0.72rem 0.5rem;
     overflow: hidden;
     border: 1px solid var(--ws-rule-dark);
@@ -930,11 +972,11 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 
   .record-thumbnail-slide {
     position: absolute;
-    inset: 6px;
+    inset: 4px;
     width: auto;
     height: auto;
-    max-width: calc(100% - 12px);
-    max-height: calc(100% - 12px);
+    max-width: calc(100% - 8px);
+    max-height: calc(100% - 8px);
     margin: auto;
     opacity: 0;
     object-fit: contain;
@@ -943,14 +985,6 @@ const plural = (count: number, one: string, many = `${one}s`) =>
   }
 
   .record-thumbnail-slide.is-visible { opacity: 1; }
-
-  .record-thumbnail-empty {
-    color: #b7bec3;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.58rem;
-    letter-spacing: 0.06em;
-    text-transform: lowercase;
-  }
 
   .record-body {
     min-width: 0;
@@ -961,7 +995,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
   .project-row:focus-within {
     z-index: 1;
     background: var(--ws-hover);
-    box-shadow: 0 3px 6px -4px rgba(35, 38, 43, 0.42), inset 2px 0 0 var(--ws-rule-dark);
+    box-shadow: inset 2px 0 0 var(--ws-rule-dark);
     transform: translateY(-1px);
   }
 
@@ -1028,24 +1062,30 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 
   .technical-tag,
   .tag-more {
-    --tag-tone: var(--ws-teal);
-    border: 1px solid color-mix(in srgb, var(--tag-tone) 48%, var(--ws-rule));
+    --tag-background: #d5e8e4;
+    --tag-foreground: #1f5c57;
+    --tag-border: #77a49f;
+    border: 1px solid var(--tag-border);
     border-radius: 3px;
-    background: color-mix(in srgb, var(--tag-tone) 12%, var(--ws-panel));
-    color: color-mix(in srgb, var(--tag-tone) 58%, var(--ws-ink));
+    background: var(--tag-background);
+    color: var(--tag-foreground);
     font-family: "JetBrains Mono", monospace;
     font-size: 0.54rem;
     line-height: 1.25;
     padding: 0.16rem 0.32rem;
   }
 
-  .tag-tone-indigo { --tag-tone: var(--ws-indigo); }
-  .tag-tone-cyan { --tag-tone: var(--ws-cyan); }
-  .tag-tone-amber { --tag-tone: var(--ws-amber); }
-  .tag-tone-teal { --tag-tone: var(--ws-teal); }
-  .tag-tone-rust { --tag-tone: var(--ws-rust); }
+  .tag-tone-indigo { --tag-background: #dde1f1; --tag-foreground: #364477; --tag-border: #8b96bd; }
+  .tag-tone-cyan { --tag-background: #d8eaee; --tag-foreground: #245c6b; --tag-border: #7fa8b2; }
+  .tag-tone-amber { --tag-background: #eee5c9; --tag-foreground: #6f520d; --tag-border: #b99b54; }
+  .tag-tone-teal { --tag-background: #d5e8e4; --tag-foreground: #1f5c57; --tag-border: #77a49f; }
+  .tag-tone-rust { --tag-background: #eddcd4; --tag-foreground: #7a3e29; --tag-border: #bb8068; }
+  .tag-tone-blue { --tag-background: #dbe6ef; --tag-foreground: #285473; --tag-border: #829fb5; }
+  .tag-tone-neutral { --tag-background: #e8e2d9; --tag-foreground: #554c42; --tag-border: #a99b8c; }
   .tag-more {
-    --tag-tone: var(--ws-dim);
+    --tag-background: #e2e6e9;
+    --tag-foreground: #4f5961;
+    --tag-border: #a5adb3;
     color: var(--ws-faint);
   }
   .tag-more-mobile { display: none; }
@@ -1073,7 +1113,9 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.48rem 0.62rem;
+    min-height: 36px;
+    align-items: center;
+    padding: 0.45rem 0.62rem;
     border-bottom: 1px solid var(--ws-rule-dark);
     background: var(--ws-title);
     color: var(--ws-title-text);
@@ -1082,12 +1124,13 @@ const plural = (count: number, one: string, many = `${one}s`) =>
   }
 
   .preview-bar span:last-child { color: #d4c39b; }
+  .preview-bar span:nth-child(2) { color: #aeb4bb; }
 
   .preview-media {
     position: relative;
     display: grid;
     place-items: center;
-    height: clamp(235px, 27vw, 330px);
+    height: clamp(290px, 27vw, 340px);
     overflow: hidden;
     border-bottom: 1px solid var(--ws-rule);
     background: var(--ws-media);
@@ -1109,61 +1152,37 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 
   .preview-slide.is-visible { opacity: 1; }
 
-  .no-preview {
-    display: grid;
-    place-items: center;
-    gap: 0.42rem;
-    color: #c8cecf;
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-align: center;
-  }
+  .preview-plate { position: absolute; inset: 12px; }
 
-  .no-preview::before {
-    content: "";
-    width: 62px;
-    border-top: 1px solid #687276;
-  }
+  .preview-caption { padding: 0.78rem 0.9rem 0.88rem; }
 
-  .no-preview small {
-    color: #9ca5a8;
-    font-size: 0.56rem;
-    letter-spacing: 0.04em;
-  }
-
-  .preview-content { padding: 0.9rem 0.95rem 1rem; }
-
-  .preview-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    color: var(--ws-faint);
-    font-size: 0.6rem;
-  }
-
-  .preview-content h2 {
-    margin: 0.48rem 0 0;
-    font-size: clamp(1.15rem, 2vw, 1.55rem);
+  .preview-caption h2 {
+    margin: 0;
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
     font-weight: 620;
-    line-height: 1.18;
+    line-height: 1.22;
   }
 
-  .preview-content > p {
-    margin: 0.58rem 0 0;
+  .preview-caption > p {
+    display: -webkit-box;
+    margin: 0.42rem 0 0;
+    overflow: hidden;
     color: var(--ws-muted);
     font-size: 0.78rem;
-    line-height: 1.5;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
   }
 
-  .preview-topics { margin-top: 0.7rem; }
-  .preview-topics .technical-tag { font-size: 0.57rem; padding: 0.18rem 0.36rem; }
+  .preview-topics { margin-top: 0.55rem; }
+  .preview-topics .technical-tag { font-size: 0.55rem; padding: 0.16rem 0.32rem; }
 
   .preview-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem 0.9rem;
-    margin-top: 0.85rem;
-    padding-top: 0.7rem;
+    margin-top: 0.62rem;
+    padding-top: 0.55rem;
     border-top: 1px solid var(--ws-rule);
     font-family: "JetBrains Mono", monospace;
     font-size: 0.64rem;
@@ -1199,8 +1218,8 @@ const plural = (count: number, one: string, many = `${one}s`) =>
       gap: 14px;
     }
 
-    .project-row { grid-template-columns: 45px 96px minmax(0, 1fr); }
-    .record-thumbnail { width: 88px; margin-left: 0.42rem; }
+    .project-row { grid-template-columns: 45px 108px minmax(0, 1fr); }
+    .record-thumbnail { width: 100px; margin-left: 0.42rem; }
     .record-title-line { align-items: flex-start; }
   }
 
@@ -1221,7 +1240,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 
     .project-row {
       min-height: 0;
-      grid-template-columns: 40px 88px minmax(0, 1fr);
+      grid-template-columns: 40px 112px minmax(0, 1fr);
     }
 
     .project-row[data-selected="true"] {
@@ -1229,7 +1248,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
       background: transparent;
     }
 
-    .record-thumbnail { width: 80px; margin: 0.72rem 0 0.72rem 0.38rem; }
+    .record-thumbnail { width: 104px; margin: 0.72rem 0 0.72rem 0.38rem; }
     .record-body { padding: 0.72rem 0.58rem 0.78rem; }
     .record-title-line { display: block; }
     .record-status { display: inline-block; margin-top: 0.28rem; }
@@ -1247,8 +1266,8 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     .registry-counts { font-size: 0.59rem; }
     .group-heading { font-size: 0.58rem; }
     .record-index { padding-inline: 0.42rem; }
-    .project-row { grid-template-columns: 36px 76px minmax(0, 1fr); }
-    .record-thumbnail { width: 68px; margin-left: 0.32rem; }
+    .project-row { grid-template-columns: 36px 104px minmax(0, 1fr); }
+    .record-thumbnail { width: 96px; margin-left: 0.32rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1259,67 +1278,4 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     .project-row:focus-within { transform: none; box-shadow: inset 2px 0 0 var(--ws-rule-dark); }
   }
 
-  :global(html[data-theme="dark"]) .registry-shell {
-    --ws-canvas: #252a2e;
-    --ws-panel: #30363a;
-    --ws-panel-alt: #383e42;
-    --ws-edge-light: #51595e;
-    --ws-title: #1d2024;
-    --ws-title-text: #e7e6df;
-    --ws-ink: #e6e5df;
-    --ws-muted: #bcc2c3;
-    --ws-dim: #9da6aa;
-    --ws-faint: #aeb6b8;
-    --ws-rule: #5c666b;
-    --ws-rule-dark: #747e83;
-    --ws-link: #a8c4e0;
-    --ws-teal: #82b0ad;
-    --ws-rust: #d49373;
-    --ws-amber: #d0ad6c;
-    --ws-indigo: #a8b2dc;
-    --ws-cyan: #8dbbd0;
-    --ws-blue: #95b6ce;
-    --ws-selected: #424a4e;
-    --ws-hover: #394044;
-    --ws-media: #1e2225;
-  }
-
-  :global(html[data-theme="dark"]) .project-row:hover,
-  :global(html[data-theme="dark"]) .project-row:focus-within {
-    background: var(--ws-hover);
-  }
-  :global(html[data-theme="dark"]) .project-row[data-selected="true"] { background: var(--ws-selected); }
-
-  @media (prefers-color-scheme: dark) {
-    :global(html:not([data-theme="light"])) .registry-shell {
-      --ws-canvas: #252a2e;
-      --ws-panel: #30363a;
-      --ws-panel-alt: #383e42;
-      --ws-edge-light: #51595e;
-      --ws-title: #1d2024;
-      --ws-title-text: #e7e6df;
-      --ws-ink: #e6e5df;
-      --ws-muted: #bcc2c3;
-      --ws-dim: #9da6aa;
-      --ws-faint: #aeb6b8;
-      --ws-rule: #5c666b;
-      --ws-rule-dark: #747e83;
-      --ws-link: #a8c4e0;
-      --ws-teal: #82b0ad;
-      --ws-rust: #d49373;
-      --ws-amber: #d0ad6c;
-      --ws-indigo: #a8b2dc;
-      --ws-cyan: #8dbbd0;
-      --ws-blue: #95b6ce;
-      --ws-selected: #424a4e;
-      --ws-hover: #394044;
-      --ws-media: #1e2225;
-    }
-
-    :global(html:not([data-theme="light"])) .project-row:hover,
-    :global(html:not([data-theme="light"])) .project-row:focus-within {
-      background: var(--ws-hover);
-    }
-    :global(html:not([data-theme="light"])) .project-row[data-selected="true"] { background: var(--ws-selected); }
-  }
 </style>
