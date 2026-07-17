@@ -1,9 +1,9 @@
 # Codex handoff — hitesh.one portfolio
 
 Authoritative context for a fresh coding session. Everything below was
-verified against the repository on **2026-07-17** through Work-index
-simple-placeholder implementation commit `a63463a` on branch
-`revamp/workstation-work-index-v1`. Where something could not
+verified against the repository on **2026-07-17** through project-record
+prototype implementation commit `c22bb94` on branch
+`revamp/workstation-project-record-v1`. Where something could not
 be verified it is marked as such.
 
 ## 1. Executive summary
@@ -22,10 +22,9 @@ be verified it is marked as such.
   production root homepage on the current local revamp branch and sets the
   visual direction for later page redesigns. Other pages retain their
   previous visual systems.
-- **Current branch**: `revamp/workstation-work-index-v1`; latest Work-index
-  prototype implementation commit `a63463a`
-  (created from approved site branch `revamp/retro-workstation-site-v1` at
-  `fc29264`).
+- **Current branch**: `revamp/workstation-project-record-v1`; latest
+  project-record prototype implementation commit `c22bb94` (created from the
+  accepted Work-index branch after title-hover checkpoint `8645d75`).
 - **Production-ready**: everything on `revamp/editorial-portfolio-v1`
   (Journal system live on /blog, editorial homepage live on /, robustness
   and admin fixes). None of it has been pushed or deployed yet.
@@ -38,9 +37,11 @@ be verified it is marked as such.
   faster 3.6s holds and 550ms fades, and `demo` links to `/demos` directly
   after `work`. The approved implementation now renders directly at `/`
   from a shared component; the noindexed design-lab route remains available.
-- **Work-index prototype awaiting review**: Project Registry renders only at
-  `/design-lab/workstation-work-index`. Live `/projects` and every project
-  detail route remain unchanged. Project-detail redesign has not begun.
+- **Project-record prototype awaiting review**: Project Registry remains only
+  at `/design-lab/workstation-work-index`. Ten record prototypes render at
+  `/design-lab/workstation-project/[slug]`, with a private comparison index at
+  `/design-lab/workstation-projects`. Live `/projects` and every live project
+  detail route remain unchanged.
 
 ## 2. Repository identity
 
@@ -48,8 +49,8 @@ be verified it is marked as such.
 | --- | --- |
 | Path | `/home/hedwig/heetez/cool_stuff/portfolio/hitesh.one` |
 | Remote | `pages` → `git@github.com:hiteshhedwig/hiteshhedwig.github.io.git` (only `pages/main` exists remotely) |
-| Branch | `revamp/workstation-work-index-v1` |
-| Commit | `a63463a` "refine registry with shared workstation primitives" (latest implementation) |
+| Branch | `revamp/workstation-project-record-v1` |
+| Commit | `c22bb94` "prototype workstation project records" (latest implementation) |
 | Working tree | intentionally untracked `docs/WORK_PAGE_AUDIT.md`, `res.txt`, and `artifacts/*`; never commit artifact directories |
 | Package manager | npm (`package-lock.json`) |
 | Framework | Astro 6.1.7, Tailwind 4 (`@tailwindcss/vite` 4.2.2), `@tailwindcss/typography`, KaTeX 0.17 (`remark-math` + `rehype-katex`), Express (admin, dev-only) |
@@ -201,9 +202,12 @@ main (474a9c7 "update")                     ← pushed (pages/main), deploys sit
                  └─ revamp/retro-workstation-site-v1 (fc29264)
                          337d500 Workstation Plus promoted to /
                          fc29264 homepage-promotion handoff
-                         └─ revamp/workstation-work-index-v1 (592986e) ← CURRENT
+                         └─ revamp/workstation-work-index-v1 (8645d75)
                                  5213dcd Project Registry design-lab prototype
                                  592986e WCAG contrast refinement + assertion
+                                 8645d75 accepted title-hover correction
+                                 └─ revamp/workstation-project-record-v1 (c22bb94) ← CURRENT
+                                         c22bb94 ten project-record prototypes
 
 stale: design-2, design-4 (both f6d4654, old pre-revamp design plans)
 ```
@@ -217,6 +221,7 @@ stale: design-2, design-4 (both f6d4654, old pre-revamp design plans)
 | `experiment/retro-workstation-modern-v1` | variants @ 70df0cf | RetroHome corrected (unchanged) | no | no | no |
 | `revamp/retro-workstation-site-v1` | workstation experiment @ 739210a | WorkstationHome (promoted locally) | no | no | no |
 | `revamp/workstation-work-index-v1` | workstation site @ fc29264 | WorkstationHome at `/`; Project Registry remains design-lab-only | no | no | no |
+| `revamp/workstation-project-record-v1` | Work-index @ 8645d75 | WorkstationHome at `/`; Registry and project records remain design-lab-only | no | no | no |
 
 ## 7. Completed production foundation (preserve)
 
@@ -641,7 +646,7 @@ Homepage promotion, completed locally on 2026-07-16:
 # 3–4. confirm state
 cd /home/hedwig/heetez/cool_stuff/portfolio/hitesh.one
 git status --short && git branch --show-current && git log -1 --oneline
-# expect: revamp/workstation-work-index-v1; untracked audit + res.txt + artifacts/*
+# expect: revamp/workstation-project-record-v1; untracked audit + res.txt + artifacts/*
 
 # 5. inspect the prototype and the unchanged live Work route
 cat src/components/work/ProjectRegistry.astro
@@ -670,6 +675,8 @@ With `npm run dev` running (:4321):
 - Workstation original: `http://localhost:4321/design-lab/retro-workstation`
 - **Workstation Plus (chosen)**: `http://localhost:4321/design-lab/retro-workstation-plus`
 - **Project Registry prototype**: `http://localhost:4321/design-lab/workstation-work-index`
+- **Project-record comparison index**: `http://localhost:4321/design-lab/workstation-projects`
+- **Example project record**: `http://localhost:4321/design-lab/workstation-project/ipt-infrastructure-perception-tracking-and-event-analytics`
 - Variant comparison index: `http://localhost:4321/design-lab/retro-variants`
 - Writing index (live Journal): `http://localhost:4321/blog`
 - Admin (needs `npm run admin` or `admin:server`): `http://localhost:4322`
@@ -687,10 +694,10 @@ git checkout revamp/retro-workstation-site-v1
 
 ## 21. Open decisions (user's, not the agent's)
 
-- Whether to approve or revise the Project Registry Work-index prototype
-  before any promotion to `/projects`.
-- How project-detail pages should adopt the Workstation language; that design
-  phase has not begun.
+- Whether to approve or revise the Workstation project-record prototype before
+  any promotion to `/projects/[slug]`.
+- Whether the approved Work-index and project-record prototypes should be
+  promoted together or in separate production passes.
 - Demo sanitization and privacy remediation must be completed before deployment.
 - Whether a reading chapter/note field should be added to the site config
   schema (and admin form).
@@ -702,16 +709,18 @@ git checkout revamp/retro-workstation-site-v1
 
 ## 22. Final handoff summary
 
-- Branch: `revamp/workstation-work-index-v1`; latest prototype implementation
-  commit `a63463a`, based on approved site commit `fc29264`.
+- Branch: `revamp/workstation-project-record-v1`; latest prototype
+  implementation commit `c22bb94`, based on the accepted Work-index title-fix
+  checkpoint `8645d75`.
 - **Research Workstation Index Plus** renders at `/` through
   `src/components/home/WorkstationHome.astro`. Its noindexed design-lab
   wrapper and all older variants remain available.
 - Project Registry exists only at the noindexed, sitemap-excluded
-  `/design-lab/workstation-work-index`. It derives all 10 records, status
-  groups, counts, project links, repository links, demo links, and real image
-  arrays from the project content collection. Live `/projects`, project
-  details, homepage, Journal, demos, and admin remain unchanged.
+  `/design-lab/workstation-work-index`. Ten noindexed project-record routes
+  exist below `/design-lab/workstation-project/`, with a comparison index at
+  `/design-lab/workstation-projects`. Both use the real project collection and
+  shared deterministic W-ID logic. Live `/projects`, live project details,
+  homepage, Journal, demos, and admin remain unchanged.
 - Most important safety rule: **never push, deploy, merge, reset, or clean
   without explicit instruction** — pushing `main` deploys the live site.
 - Rail animation task: completed and validated (§ 17–18).
@@ -799,8 +808,9 @@ git checkout revamp/retro-workstation-site-v1
   (intentionally untracked), including same-context homepage parity, shared
   header rhythm, filled tags, generic placeholder states, real-image previews,
   responsive layouts, and rejected-before versus corrected-after comparisons.
-- Stop point: user approval or revision of this design-lab prototype. Do not
-  promote it to `/projects` or begin project-detail redesign yet.
+- Historical stop point: the Work-index prototype was approved enough to begin
+  the separate project-record prototype in §24. It still has not been promoted
+  to `/projects`.
 - **Deployment blocker**: Demo sanitization and privacy remediation must be
   completed before deployment. Existing demo packages were not changed.
 - Nothing was pushed, deployed, merged, rebased, reset, stashed, cleaned,
@@ -808,3 +818,63 @@ git checkout revamp/retro-workstation-site-v1
   deleted as part of this requested correction and remains recoverable from
   Git history; no assets, content, audit material, or unrelated files were
   deleted.
+
+## 24. Workstation project-record prototype (2026-07-17)
+
+- Branch: `revamp/workstation-project-record-v1`, created from the accepted
+  Work-index title-hover checkpoint `8645d75`. Implementation checkpoint:
+  `c22bb94`.
+- Routes: ten static, noindexed, sitemap-excluded records at
+  `/design-lab/workstation-project/[slug]`, plus the noindexed comparison index
+  `/design-lab/workstation-projects`. Neither route is in public navigation.
+- Shared identity: the prototype reuses `WorkstationHeader.astro`,
+  `WorkstationTag.astro`, `PixelNoVisual.astro`, and `workstation.css`. The
+  header adds a record-only path mode without changing homepage or Registry
+  output.
+- W-ID consistency: `src/lib/workstation-projects.ts` now owns the existing
+  status/order/year/title sort, record numbering, deterministic tag tones, and
+  repository recognition. Project Registry consumes the same helper, so its
+  existing W-01 through W-10 identifiers remain unchanged.
+- Page concept: each route is a compact Project Record with a record path,
+  factual manifest, manual visual-evidence workspace, facts and actions rail,
+  authored Project Notes when a body exists, optional real related writing,
+  deterministic previous/next navigation, and a compact footer.
+- Manifest: title, status, year, description, colored tags, live record link,
+  real project links, demo link when `demoPath` exists, and video link when
+  `demoVideo` exists. No role, result, metric, architecture, or evaluation is
+  inferred from unstructured content.
+- Media workspace: real `images` arrays only. Multi-image projects use manual
+  numbered thumbnails and previous/next controls with no autoplay. One-image
+  projects have no inert controls. No-image projects use the shared generic
+  pixel fallback. The 94 by 94 Hide image remains at its natural rendered size
+  rather than being enlarged into a hero.
+- Progressive enhancement: without JavaScript the first image and a normal
+  link to every image remain available. Reduced motion has no autoplay or
+  essential transition. Manual selection uses a short opacity response only.
+- Lightbox: prototype-scoped native dialog semantics, accessible name, modal
+  background isolation, explicit close/previous/next controls, keyboard arrow
+  support, focus trapping, Escape close, and focus restoration. The live
+  project lightbox was not changed.
+- Notes: bodies render verbatim beneath `PROJECT NOTES`. Empty bodies omit the
+  panel completely, so SfM and YOLO remain honest summary records instead of
+  displaying an error or fabricated case-study structure.
+- Related writing: the same exact `relatedProject` matching used by live pages
+  is retained. Because there are currently no matches, the panel is omitted on
+  all ten records.
+- Content diagnostic: `docs/PROJECT_CONTENT_GAPS.md` records the real body
+  lengths, structured evidence, missing high-value authoring, and recommended
+  user-written additions without modifying project content.
+- Validation: production build generated 65 static pages. Focused browser tests
+  cover all ten routes, W-ID parity, real metadata and image counts, manual
+  media controls, no autoplay, single/no/tiny-image states, no-JS, reduced
+  motion, dialog focus behavior, previous/next links, mobile overflow, and live
+  route separation. Existing Work-index tests, Journal tests, and math-theme
+  browser tests pass.
+- Captures: `artifacts/workstation-project-record/` remains intentionally
+  untracked. It includes IPT, LiftDepth, TUMTraf, SceneSense, Zhang, Hide,
+  lightbox, keyboard, reduced-motion, no-JS, responsive, and live-versus-
+  prototype views.
+- Live `/projects`, `/projects/[slug]`, project Markdown, article Markdown,
+  images, demo bundles, homepage, Journal, admin, Research OS, and
+  `~/.research-os` were not changed. Demo sanitization remains a deployment
+  blocker. Nothing was pushed or deployed.

@@ -48,9 +48,9 @@ Before substantial work, read in this order (all exist):
 
 ## 4. Current branch intent (verified 2026-07-17)
 
-- Checked-out branch: `revamp/workstation-work-index-v1`; latest Work-index
-  prototype implementation commit: `a63463a`. It branches from the approved
-  site branch at `fc29264`.
+- Checked-out branch: `revamp/workstation-project-record-v1`; latest
+  project-record prototype implementation commit: `c22bb94`. It branches from
+  the accepted Work-index title-hover checkpoint at `8645d75`.
 - **Research Workstation Index Plus** now renders at `/` through
   `src/components/home/WorkstationHome.astro` and establishes the visual
   direction for the forthcoming sitewide redesign.
@@ -59,6 +59,9 @@ Before substantial work, read in this order (all exist):
 - A noindexed Project Registry prototype renders at
   `/design-lab/workstation-work-index`. Live `/projects`, project details, and
   other public pages still use their previous visual systems.
+- Ten noindexed project-record prototypes render at
+  `/design-lab/workstation-project/[slug]`, with a comparison index at
+  `/design-lab/workstation-projects`. Live `/projects/[slug]` remains unchanged.
 
 ## 5. Data safety
 
@@ -135,10 +138,9 @@ separately from automated validation.
 
 ## 10. Current pending task
 
-The corrected Work-index Project Registry prototype is implemented and
-validated only in the design lab. It now shares the homepage Workstation
-header, panel, spacing, and tag grammar, and uses one generic pixel fallback
-for projects without images. The next decision is user approval or revision.
-Do not promote it to `/projects`, redesign project-detail pages, or repair demo
-packages without a specific request. Demo sanitization and privacy remediation
-must be completed before deployment.
+The Work-index Project Registry and ten Workstation project-record prototypes
+are implemented and validated only in the design lab. The next decision is
+user approval or revision of the project-record experience. Do not promote the
+Registry to `/projects`, promote record prototypes to `/projects/[slug]`, edit
+project content, or repair demo packages without a specific request. Demo
+sanitization and privacy remediation must be completed before deployment.
