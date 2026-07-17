@@ -185,7 +185,14 @@ const records = getWorkstationProjectRecords(await getCollection("projects"))
   }
   .demo-intro h1 { margin: .45rem 0 .2rem; font-family: var(--font-serif); font-size: clamp(2rem, 4vw, 2.65rem); line-height: 1; }
   .demo-intro > p { color: var(--w-soft); }
-  .demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .demo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.125rem;
+    width: 100%;
+    max-width: 58.75rem;
+    margin-inline: auto;
+  }
   .demo-card {
     min-width: 0;
     overflow: hidden;
@@ -200,7 +207,7 @@ const records = getWorkstationProjectRecords(await getCollection("projects"))
     border-color: #818a94;
     box-shadow: 0 7px 18px rgba(34, 39, 46, .13);
   }
-  .demo-media { position: relative; aspect-ratio: 16 / 11; overflow: hidden; border-bottom: 1px solid var(--w-line); background: #25292e; }
+  .demo-media { position: relative; height: 12.375rem; overflow: hidden; border-bottom: 1px solid var(--w-line); background: #25292e; }
   .demo-launch-surface { position: absolute; inset: 0; display: block; overflow: hidden; background: #25292e; color: #f5f6f7 !important; text-decoration: none !important; }
   .demo-launch-surface:hover { background: #25292e !important; }
   .demo-launch-surface:focus-visible { outline: 2px solid var(--w-amber); outline-offset: -3px; }
@@ -252,8 +259,8 @@ const records = getWorkstationProjectRecords(await getCollection("projects"))
   .slide-dot::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #90979f; }
   .slide-dot.is-active::before { background: #f0c66b; box-shadow: 0 0 0 1px rgba(255,255,255,.5); }
   .slide-dot:focus-visible { outline: 2px solid #f0c66b; outline-offset: 0; }
-  .demo-info { display: grid; align-content: start; gap: .65rem; padding: .85rem .9rem .95rem; }
-  .demo-info h2 { margin: 0; font-family: var(--font-sans); font-size: clamp(1.06rem, 1.5vw, 1.22rem); font-weight: 600; line-height: 1.28; }
+  .demo-info { display: grid; align-content: start; gap: .48rem; padding: .75rem .8rem .82rem; }
+  .demo-info h2 { margin: 0; font-family: var(--font-sans); font-size: 1rem; font-weight: 600; line-height: 1.24; }
   .demo-info h2 a { color: var(--w-ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .demo-info h2 a:hover { background: transparent; color: var(--w-link); text-decoration-thickness: 2px; }
   .demo-info .tags { gap: .3rem; }
@@ -267,6 +274,7 @@ const records = getWorkstationProjectRecords(await getCollection("projects"))
     .demo-intro { min-height: 0; }
     .demo-grid { grid-template-columns: 1fr; }
     .demo-card { width: 100%; }
+    .demo-media { height: auto; aspect-ratio: 16 / 11; }
   }
   @media (hover: none), (pointer: coarse) {
     .media-overlay { justify-content: flex-end; padding: .55rem; }

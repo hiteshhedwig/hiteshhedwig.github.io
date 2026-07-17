@@ -40,6 +40,22 @@ test("live Workstation Demo Lab and viewers", { skip }, async (t) => {
       columns: getComputedStyle(document.querySelector(".demo-grid")).gridTemplateColumns.split(" ").length,
       dots: document.querySelectorAll("[data-slide-dot]").length,
       launchLinks: document.querySelectorAll(".demo-launch-surface").length,
+      geometry: (() => {
+        const grid = document.querySelector(".demo-grid").getBoundingClientRect();
+        const cards = [...document.querySelectorAll("[data-demo-card]")];
+        const boxes = cards.map((card) => card.getBoundingClientRect());
+        return {
+          gridWidth: grid.width,
+          centerDelta: Math.abs((grid.left + grid.right) / 2 - innerWidth / 2),
+          cardWidths: boxes.map((box) => box.width),
+          cardHeights: boxes.map((box) => box.height),
+          gap: boxes[1].left - boxes[0].right,
+          titleLines: cards.map((card) => {
+            const title = card.querySelector("h2");
+            return title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight);
+          }),
+        };
+      })(),
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     }));
     assert.equal(state.cards, 3);
@@ -54,6 +70,12 @@ test("live Workstation Demo Lab and viewers", { skip }, async (t) => {
     assert.equal(state.columns, 3);
     assert.equal(state.dots, 10);
     assert.equal(state.launchLinks, 3);
+    assert.ok(state.geometry.gridWidth >= 900 && state.geometry.gridWidth <= 980);
+    assert.ok(state.geometry.centerDelta <= 1);
+    assert.ok(state.geometry.cardWidths.every((width) => width >= 285 && width <= 310));
+    assert.ok(state.geometry.cardHeights.every((height) => height >= 330 && height <= 360));
+    assert.ok(state.geometry.gap >= 16 && state.geometry.gap <= 20);
+    assert.ok(state.geometry.titleLines.every((lines) => lines <= 3.1));
     assert.equal(state.overflow, 0);
 
     const first = page.locator("[data-demo-card]").first();
