@@ -215,12 +215,12 @@ test("Workstation project-record prototypes", { skip }, async (t) => {
     await context.close();
   });
 
-  await t.test("live project routes and approved Workstation surfaces remain separate", async () => {
+  await t.test("rejected record prototypes remain separate from the promoted live experience", async () => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     await page.goto(`${BASE}/projects/${slugs[1]}/`, { waitUntil: "networkidle" });
     assert.equal(await page.locator("[data-project-record]").count(), 0);
-    assert.equal(await page.locator("#gallery-lightbox").count(), 1);
+    assert.equal(await page.locator("[data-project-experience]").count(), 1);
 
     await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
     assert.equal(await page.locator(".id-panel").count(), 1);

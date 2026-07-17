@@ -11,9 +11,14 @@ interface Props {
   record: WorkstationProjectRecord;
   previous?: WorkstationProjectRecord;
   next?: WorkstationProjectRecord;
+  routeMode?: "prototype" | "production";
 }
 
-const { record, previous, next } = Astro.props;
+const { record, previous, next, routeMode = "prototype" } = Astro.props;
+const production = routeMode === "production";
+const workHref = production ? "/projects" : "/design-lab/workstation-work-index";
+const projectHref = (project: WorkstationProjectRecord) =>
+  production ? project.projectHref : project.experienceHref;
 const { Content } = await render(record.entry);
 const hasNotes = (record.entry.body ?? "").trim().length > 0;
 const relatedWriting = (await getCollection("blog", ({ data }) => !data.draft))
@@ -29,7 +34,7 @@ const statusClass = `status-${record.status.toLowerCase().replace(/\s+/g, "-")}`
 
     <main id="main" class="experience-main">
       <header class="project-header">
-        <a class="back-link" href="/design-lab/workstation-work-index">← Back to Work</a>
+        <a class="back-link" href={workHref}>← Back to Work</a>
         <p class="project-kicker">
           <span>{record.recordId}</span>
           <span class:list={["status", statusClass]}>{record.status}</span>
@@ -88,15 +93,15 @@ const statusClass = `status-${record.status.toLowerCase().replace(/\s+/g, "-")}`
       )}
 
       <nav class="project-navigation" aria-label="Adjacent projects">
-        <a class="back-work" href="/design-lab/workstation-work-index">← Back to Work</a>
+        <a class="back-work" href={workHref}>← Back to Work</a>
         <div class="adjacent-links">
           {previous ? (
-            <a href={previous.experienceHref} rel="prev" aria-label={`Previous project, ${previous.title}`}>
+            <a href={projectHref(previous)} rel="prev" aria-label={`Previous project, ${previous.title}`}>
               <span>← Previous project</span><strong>{previous.title}</strong>
             </a>
           ) : <span></span>}
           {next ? (
-            <a href={next.experienceHref} rel="next" aria-label={`Next project, ${next.title}`}>
+            <a href={projectHref(next)} rel="next" aria-label={`Next project, ${next.title}`}>
               <span>Next project →</span><strong>{next.title}</strong>
             </a>
           ) : <span></span>}

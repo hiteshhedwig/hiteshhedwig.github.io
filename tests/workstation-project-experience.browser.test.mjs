@@ -309,11 +309,12 @@ test("Workstation Project Experience v2", { skip }, async (t) => {
     await mobile.close();
   });
 
-  await t.test("live routes and approved prototypes remain separate", async () => {
+  await t.test("live routes now share the accepted experience while comparison prototypes remain available", async () => {
     const context = await browser.newContext();
     const page = await context.newPage();
     await page.goto(`${BASE}/projects/${slugs[1]}/`, { waitUntil: "domcontentloaded" });
-    assert.equal(await page.locator("[data-project-experience]").count(), 0);
+    assert.equal(await page.locator("[data-project-experience]").count(), 1);
+    assert.equal(await page.locator(".back-link").getAttribute("href"), "/projects");
     await page.goto(`${BASE}/design-lab/workstation-project/${slugs[1]}/`, { waitUntil: "domcontentloaded" });
     assert.equal(await page.locator("[data-project-record]").count(), 1);
     assert.equal(await page.locator("[data-project-experience]").count(), 0);
