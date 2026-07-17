@@ -35,7 +35,7 @@ test("live Workstation Journal", { skip }, async (t) => {
 
   await t.test("Writing index is indexed, editorial, complete, and responsive", async () => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
-    await page.goto(`${BASE}/blog/`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/blog/`, { waitUntil: "domcontentloaded" });
     const state = await page.evaluate(() => ({
       mains: document.querySelectorAll("main").length,
       h1s: document.querySelectorAll("h1").length,
@@ -62,7 +62,7 @@ test("live Workstation Journal", { skip }, async (t) => {
   await t.test("all twelve routes retain the shared reading pipeline on desktop and mobile", async () => {
     for (const slug of slugs) {
       const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-      const response = await page.goto(`${BASE}/blog/${slug}/`, { waitUntil: "networkidle" });
+      const response = await page.goto(`${BASE}/blog/${slug}/`, { waitUntil: "domcontentloaded" });
       assert.equal(response?.status(), 200, slug);
       const desktop = await page.evaluate(() => ({
         mains: document.querySelectorAll("main").length,
@@ -92,21 +92,21 @@ test("live Workstation Journal", { skip }, async (t) => {
 
   await t.test("technical and sparse article states remain intact", async () => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(`${BASE}/blog/2025-10-27-intuitive-understanding-of-backpropogation/`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/blog/2025-10-27-intuitive-understanding-of-backpropogation/`, { waitUntil: "domcontentloaded" });
     assert.equal(await page.locator(".code-block").count(), 38);
     assert.equal(await page.locator(".journal-toc a").count(), 18);
 
-    await page.goto(`${BASE}/blog/2024-03-27-paper-review-single-image-camera-calibration-with-model-free-distortion-correcti/`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/blog/2024-03-27-paper-review-single-image-camera-calibration-with-model-free-distortion-correcti/`, { waitUntil: "domcontentloaded" });
     assert.equal(await page.locator(".figure-missing-frame").count(), 11);
     assert.ok(await page.locator(".katex").count() > 0);
 
-    await page.goto(`${BASE}/blog/2026-03-27-how-does-a-lidar-work/`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/blog/2026-03-27-how-does-a-lidar-work/`, { waitUntil: "domcontentloaded" });
     assert.equal(await page.locator(".journal-toc a").count(), 30);
 
-    await page.goto(`${BASE}/blog/2025-09-03-ros2-package-from-scratch/`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/blog/2025-09-03-ros2-package-from-scratch/`, { waitUntil: "domcontentloaded" });
     assert.equal(await page.locator(".journal-toc").count(), 0);
 
-    await page.goto(`${BASE}/blog/2026-04-19-try-stuff/`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/blog/2026-04-19-try-stuff/`, { waitUntil: "domcontentloaded" });
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth), true);
     await page.close();
@@ -125,12 +125,12 @@ test("live Workstation Journal", { skip }, async (t) => {
     await noJsContext.close();
 
     const reduced = await browser.newPage({ viewport: { width: 1024, height: 768 }, reducedMotion: "reduce" });
-    await reduced.goto(`${BASE}/blog/2025-10-27-intuitive-understanding-of-backpropogation/`, { waitUntil: "networkidle" });
+    await reduced.goto(`${BASE}/blog/2025-10-27-intuitive-understanding-of-backpropogation/`, { waitUntil: "domcontentloaded" });
     assert.equal(await reduced.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), "auto");
     await reduced.close();
 
     const themed = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
-    await themed.goto(`${BASE}/blog/2025-10-27-intuitive-understanding-of-backpropogation/`, { waitUntil: "networkidle" });
+    await themed.goto(`${BASE}/blog/2025-10-27-intuitive-understanding-of-backpropogation/`, { waitUntil: "domcontentloaded" });
     const colors = await themed.evaluate(() => {
       const shell = document.querySelector(".journal-workstation");
       const prose = document.querySelector(".journal-prose p");
@@ -144,12 +144,51 @@ test("live Workstation Journal", { skip }, async (t) => {
     await themed.close();
   });
 
+  await t.test("Workstation pages share a light default and the persisted explicit dark theme", async () => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+    const page = await context.newPage();
+    const colors = async (route, selectors) => {
+      await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded" });
+      return page.evaluate((entries) => Object.fromEntries(entries.map(([key, selector]) => {
+        const style = getComputedStyle(document.querySelector(selector));
+        return [key, { background: style.backgroundColor, color: style.color, border: style.borderTopColor }];
+      })), Object.entries(selectors));
+    };
+
+    await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => { localStorage.removeItem("theme"); document.documentElement.removeAttribute("data-theme"); });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    const homeLight = await colors("/", { canvas: ".wsp", panel: ".panel", nav: ".dirnav", text: ".name" });
+    const indexLight = await colors("/blog/", { canvas: ".journal-workstation", panel: ".featured-writing", nav: ".dirnav", text: "h1" });
+    const articleLight = await colors("/blog/2025-10-27-intuitive-understanding-of-backpropogation/", { canvas: ".journal-workstation", panel: ".journal-reading-surface", nav: ".dirnav", text: ".journal-prose p" });
+    assert.equal(homeLight.canvas.background, "rgb(201, 206, 212)");
+    assert.equal(indexLight.canvas.background, homeLight.canvas.background);
+    assert.equal(indexLight.nav.background, homeLight.nav.background);
+    assert.equal(indexLight.text.color, homeLight.text.color);
+    assert.equal(articleLight.panel.background, "rgb(255, 254, 251)");
+    assert.equal(articleLight.text.color, "rgb(107, 100, 89)");
+
+    await page.evaluate(() => { localStorage.setItem("theme", "dark"); document.documentElement.setAttribute("data-theme", "dark"); });
+    const indexDark = await colors("/blog/", { canvas: ".journal-workstation", panel: ".featured-writing", nav: ".dirnav", text: "h1" });
+    const articleDark = await colors("/blog/2025-10-27-intuitive-understanding-of-backpropogation/", { canvas: ".journal-workstation", panel: ".journal-reading-surface", nav: ".dirnav", text: ".journal-prose p" });
+    const homeDark = await colors("/", { canvas: ".wsp", panel: ".panel", nav: ".dirnav", text: ".name" });
+    assert.equal(homeDark.canvas.background, "rgb(36, 39, 44)");
+    assert.equal(indexDark.canvas.background, homeDark.canvas.background);
+    assert.equal(indexDark.nav.background, homeDark.nav.background);
+    assert.equal(articleDark.panel.background, "rgb(30, 29, 36)");
+    assert.notEqual(articleDark.text.color, articleDark.panel.background);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    assert.equal(await page.evaluate(() => document.documentElement.getAttribute("data-theme")), "dark");
+    assert.equal(await page.evaluate(() => localStorage.getItem("theme")), "dark");
+    await context.close();
+  });
+
   await t.test("hero modes and regression surfaces remain available", async () => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.goto(`${BASE}/design-lab/journal/backpropagation/`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/design-lab/journal/backpropagation/`, { waitUntil: "domcontentloaded" });
     assert.ok(await page.locator(".journal-hero-diffused").count() + await page.locator(".journal-contained-hero").count() > 0);
     for (const route of ["/", "/projects/", "/demos/"]) {
-      const response = await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
+      const response = await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded" });
       assert.equal(response?.status(), 200, route);
       assert.equal(await page.locator("main").count(), 1, route);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth), true, route);
