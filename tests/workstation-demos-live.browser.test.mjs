@@ -28,25 +28,35 @@ test("live Workstation Demo Lab and viewers", { skip }, async (t) => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(`${BASE}/demos/`, { waitUntil: "networkidle" });
     const state = await page.evaluate(() => ({
-      modules: document.querySelectorAll("[data-demo-module]").length,
+      cards: document.querySelectorAll("[data-demo-card]").length,
       mains: document.querySelectorAll("main").length,
       nested: document.querySelectorAll("a a").length,
       robots: document.querySelector('meta[name="robots"]')?.content,
       canonical: document.querySelector('link[rel="canonical"]')?.href,
       active: document.querySelector('.dirnav a[aria-current="page"]')?.textContent,
       deferred: document.querySelectorAll('.demo-slide[data-src]:not([src])').length,
+      descriptions: document.querySelectorAll(".description").length,
+      repositories: [...document.querySelectorAll(".demo-grid a")].filter((link) => /github|gitlab|repository/i.test(link.textContent ?? "")).length,
+      columns: getComputedStyle(document.querySelector(".demo-grid")).gridTemplateColumns.split(" ").length,
+      dots: document.querySelectorAll("[data-slide-dot]").length,
+      launchLinks: document.querySelectorAll(".demo-launch-surface").length,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     }));
-    assert.equal(state.modules, 3);
+    assert.equal(state.cards, 3);
     assert.equal(state.mains, 1);
     assert.equal(state.nested, 0);
     assert.equal(state.robots, undefined);
     assert.equal(state.canonical, "https://hitesh.one/demos/");
     assert.equal(state.active, "demo");
-    assert.ok(state.deferred > 0);
+    assert.equal(state.deferred, 7);
+    assert.equal(state.descriptions, 0);
+    assert.equal(state.repositories, 0);
+    assert.equal(state.columns, 3);
+    assert.equal(state.dots, 10);
+    assert.equal(state.launchLinks, 3);
     assert.equal(state.overflow, 0);
 
-    const first = page.locator("[data-demo-module]").first();
+    const first = page.locator("[data-demo-card]").first();
     const before = await first.locator(".demo-slide.is-active").getAttribute("data-src");
     await page.waitForTimeout(4300);
     const activeCount = await first.locator(".demo-slide.is-active").count();
@@ -56,6 +66,19 @@ test("live Workstation Demo Lab and viewers", { skip }, async (t) => {
     await page.waitForTimeout(3900);
     assert.equal(await first.locator(".demo-slide.is-active").getAttribute("src"), activeSrc);
     assert.equal(before, null);
+    await first.locator('[data-slide-dot="0"]').click();
+    assert.equal(await first.locator('[data-slide-dot="0"]').getAttribute("aria-pressed"), "true");
+    await first.locator(".demo-launch-surface").focus();
+    const focusedSrc = await first.locator(".demo-slide.is-active").getAttribute("src");
+    await page.waitForTimeout(3900);
+    assert.equal(await first.locator(".demo-slide.is-active").getAttribute("src"), focusedSrc);
+
+    for (const viewport of [{ width: 1024, columns: 3 }, { width: 768, columns: 2 }, { width: 390, columns: 1 }]) {
+      await page.setViewportSize({ width: viewport.width, height: 844 });
+      assert.equal(await page.locator("[data-demo-card]").count(), 3);
+      assert.equal(await page.locator(".demo-grid").evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length), viewport.columns);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth), true);
+    }
     await page.close();
   });
 
@@ -96,13 +119,21 @@ test("live Workstation Demo Lab and viewers", { skip }, async (t) => {
   await t.test("reduced motion and no-JavaScript retain useful access", async () => {
     const reduced = await browser.newPage({ viewport: { width: 1024, height: 768 }, reducedMotion: "reduce" });
     await reduced.goto(`${BASE}/demos/`, { waitUntil: "networkidle" });
-    const src = await reduced.locator("[data-demo-module]").first().locator(".demo-slide.is-active").getAttribute("src");
+    const src = await reduced.locator("[data-demo-card]").first().locator(".demo-slide.is-active").getAttribute("src");
     await reduced.waitForTimeout(4100);
-    assert.equal(await reduced.locator("[data-demo-module]").first().locator(".demo-slide.is-active").getAttribute("src"), src);
+    assert.equal(await reduced.locator("[data-demo-card]").first().locator(".demo-slide.is-active").getAttribute("src"), src);
+    await reduced.locator('[data-demo-card]:first-child [data-slide-dot="1"]').click();
+    assert.equal(await reduced.locator('[data-demo-card]:first-child [data-slide-dot="1"]').getAttribute("aria-pressed"), "true");
     await reduced.close();
 
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
+    await page.goto(`${BASE}/demos/`, { waitUntil: "domcontentloaded" });
+    assert.equal(await page.locator("[data-demo-card]").count(), 3);
+    assert.equal(await page.locator("[data-slide-dot]:visible").count(), 0);
+    assert.equal(await page.locator(".demo-slide[src]").count(), 3);
+    assert.equal(await page.locator(".demo-launch-surface").count(), 3);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth), true);
     await page.goto(`${BASE}/demo/${demos[0][0]}/`, { waitUntil: "domcontentloaded" });
     assert.equal(await page.locator("iframe").count(), 1);
     assert.equal(await page.locator("[data-fullscreen]").isVisible(), false);

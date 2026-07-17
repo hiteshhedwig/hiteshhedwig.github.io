@@ -139,7 +139,8 @@ separately from automated validation.
 
 ## 10. Current pending task
 
-The live Demo Lab and three standardized demo viewers are implemented locally
-on the current branch, including public-bundle privacy sanitization. The next
-task is undecided pending user review. Do not redesign another page, rewrite
-demo applications, push, or deploy without a specific request.
+The live Demo Lab now uses the compact three-card gallery, and the three
+standardized demo viewers remain unchanged from accepted commit `9f9167d`.
+Public-bundle privacy sanitization remains clean. The next task is undecided
+pending user review. Do not redesign another page, rewrite demo applications,
+push, or deploy without a specific request.

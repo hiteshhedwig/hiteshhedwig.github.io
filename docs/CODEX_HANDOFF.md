@@ -1112,3 +1112,31 @@ git checkout revamp/retro-workstation-site-v1
 - Homepage, Work, project pages, Journal, Research, About, admin, project and
   article content, project assets, Research OS, and `~/.research-os` were not
   changed. The next task is intentionally undecided pending user review.
+
+## 30. Demo index card-gallery correction (2026-07-17)
+
+- Branch remains `revamp/workstation-demos-live-v1`; accepted viewer and
+  sanitization checkpoint is `9f9167d`.
+- The first live Demo Lab index treatment was rejected because its three wide
+  horizontal modules repeated project descriptions, metadata, and actions and
+  consumed excessive page height. Live `/demos` now uses a compact three-card
+  visual gallery inside the unchanged Workstation shell.
+- At 1440px the three equal cards are approximately 339px wide and 394px tall,
+  with a 20px gap. The compact introduction is 128px tall, and the entire page
+  including footer fits within the 900px viewport. The grid becomes two
+  columns at tablet width and one column on mobile.
+- Each card contains only real project media, one centered launch overlay, a
+  compact title, three shared colored tags plus a derived remainder count, and
+  one project link. Full descriptions, record IDs, repository actions, and
+  duplicate launch actions are absent.
+- Multi-image cards retain the 3.6-second hold, 550ms opacity crossfade, and
+  deterministic 0/900/1800ms start offsets. Small manual dot controls were
+  added; autoplay pauses for pointer hover, focus within the card, hidden tabs,
+  and reduced motion. Without JavaScript the dots are absent, each first image
+  and both normal links remain available, and no iframe is embedded.
+- `DemoViewer.astro`, the dynamic viewer route, all three demo bundles, their
+  responsive corrections, and privacy sanitization remain byte-identical to
+  `9f9167d`. Final served-output privacy scans remain clean.
+- Validation captures are intentionally untracked under
+  `artifacts/workstation-demos-live/card-gallery-refinement/`. Nothing was
+  pushed or deployed.
