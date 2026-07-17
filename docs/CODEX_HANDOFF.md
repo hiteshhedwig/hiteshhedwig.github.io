@@ -959,3 +959,29 @@ git checkout revamp/retro-workstation-site-v1
   `~/.research-os` were not modified. Demo sanitization remains a deployment
   blocker. Nothing was pushed, deployed, merged, rebased, reset, stashed, or
   cleaned.
+
+## 26. Project Experience v2 gallery lightbox refinement (2026-07-17)
+
+- The V2 project media layout is accepted as the current design-lab direction.
+  It remains experimental and has not been promoted to live project routes.
+- The first V2 gallery dialog was rejected because the reset native-dialog
+  margin and fixed positioning left it at the viewport origin, while its
+  Workstation title bar, square controls, and reserved navigation columns made
+  it read as a heavy retro application window.
+- Gallery inspection now uses a centered modern lightbox over the retro
+  Workstation page: a soft 12px dark media surface, restrained full-viewport
+  backdrop, dominant contained image, compact floating close control,
+  image-edge previous/next controls, and a small bottom title/counter/original
+  strip. Galleries of three or more images gain a compact lazy thumbnail strip.
+- The video/demo viewer now uses the same centered modern lightbox grammar
+  instead of retaining the earlier retro utility-window modal. Its real iframe
+  remains source-deferred until activation, and the compact footer retains the
+  normal external YouTube fallback.
+- The lightbox remains a native modal dialog with a project-specific accessible
+  name, focus entry and trapping, Escape and backdrop close, Arrow/Home/End
+  navigation, focus restoration, current-image original link, and no automatic
+  announcements. Reduced motion removes the scale transition. No JavaScript
+  retains the existing first-image and full-image-link fallback.
+- The project page outside the dialog, project media cards, slideshow lifecycle,
+  Workstation shell, homepage, Project Registry, and live `/projects` routes
+  remain unchanged. Project Experience V2 is still design-lab only.
