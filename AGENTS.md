@@ -48,20 +48,23 @@ Before substantial work, read in this order (all exist):
 
 ## 4. Current branch intent (verified 2026-07-17)
 
-- Checked-out branch: `revamp/workstation-project-experience-v2`; latest
-  Project Experience v2 implementation commit: `0a28a03`. It branches from
-  the preserved rejected Project Record checkpoint at `f01bda7`.
+- Checked-out branch: `revamp/workstation-project-pages-live-v1`; accepted
+  lightbox checkpoint: `e1ff51d`; live project-page promotion implementation:
+  `ef428ba`. It branches directly from the approved Project Experience v2
+  branch.
 - **Research Workstation Index Plus** now renders at `/` through
   `src/components/home/WorkstationHome.astro` and establishes the visual
   direction for the forthcoming sitewide redesign.
 - `/design-lab/retro-workstation-plus` remains a noindexed reference route
   rendering the same shared component. Older design-lab variants remain.
 - A noindexed Project Registry prototype renders at
-  `/design-lab/workstation-work-index`. Live `/projects`, project details, and
-  other public pages still use their previous visual systems.
+  `/design-lab/workstation-work-index`; live `/projects` remains on its prior
+  visual system. All ten live `/projects/[slug]` routes now render the accepted
+  shared Workstation Project Experience.
 - Ten noindexed project-record prototypes render at
   `/design-lab/workstation-project/[slug]`, with a comparison index at
-  `/design-lab/workstation-projects`. Live `/projects/[slug]` remains unchanged.
+  `/design-lab/workstation-projects`. The accepted v2 design-lab routes also
+  remain available for exact live-versus-prototype comparison.
 
 ## 5. Data safety
 
@@ -138,10 +141,9 @@ separately from automated validation.
 
 ## 10. Current pending task
 
-The Work-index Project Registry, the rejected Project Record v1, and the newer
-Project Experience v2 are implemented only in the design lab. V2 uses a retro
-Workstation frame with modern slideshow, video, gallery, and inspection
-interactions. The next decision is user approval or revision. Do not promote
-the Registry or project prototypes, edit project content, or repair demo
-packages without a specific request. Demo sanitization and privacy remediation
-must be completed before deployment.
+The accepted Project Experience is now the local production implementation for
+all `/projects/[slug]` routes. The Work-index Project Registry remains only in
+the design lab, and `/projects` remains unchanged. Stop for user review; do not
+promote the Registry, redesign another page, edit project content, or repair
+demo packages without a specific request. Demo sanitization and privacy
+remediation must be completed before deployment.

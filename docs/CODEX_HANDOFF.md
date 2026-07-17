@@ -1,9 +1,9 @@
 # Codex handoff — hitesh.one portfolio
 
 Authoritative context for a fresh coding session. Everything below was
-verified against the repository on **2026-07-17** through Project Experience
-v2 implementation commit `0a28a03` on branch
-`revamp/workstation-project-experience-v2`. Where something could not
+verified against the repository on **2026-07-17** through live project-page
+promotion implementation commit `ef428ba` on branch
+`revamp/workstation-project-pages-live-v1`. Where something could not
 be verified it is marked as such.
 
 ## 1. Executive summary
@@ -22,9 +22,9 @@ be verified it is marked as such.
   production root homepage on the current local revamp branch and sets the
   visual direction for later page redesigns. Other pages retain their
   previous visual systems.
-- **Current branch**: `revamp/workstation-project-experience-v2`; latest
-  implementation commit `0a28a03` (created from the preserved rejected Project
-  Record branch at `f01bda7`).
+- **Current branch**: `revamp/workstation-project-pages-live-v1`; accepted
+  centered-lightbox checkpoint `e1ff51d`, live project-page promotion
+  implementation `ef428ba`.
 - **Production-ready**: everything on `revamp/editorial-portfolio-v1`
   (Journal system live on /blog, editorial homepage live on /, robustness
   and admin fixes). None of it has been pushed or deployed yet.
@@ -37,11 +37,10 @@ be verified it is marked as such.
   faster 3.6s holds and 550ms fades, and `demo` links to `/demos` directly
   after `work`. The approved implementation now renders directly at `/`
   from a shared component; the noindexed design-lab route remains available.
-- **Project-record prototype awaiting review**: Project Registry remains only
-  at `/design-lab/workstation-work-index`. Ten record prototypes render at
-  `/design-lab/workstation-project/[slug]`, with a private comparison index at
-  `/design-lab/workstation-projects`. Live `/projects` and every live project
-  detail route remain unchanged.
+- **Project-page promotion**: Project Registry remains only at
+  `/design-lab/workstation-work-index`, and live `/projects` remains unchanged.
+  Every live `/projects/[slug]` route now renders the accepted shared Project
+  Experience; all design-lab comparison routes remain available.
 
 ## 2. Repository identity
 
@@ -49,8 +48,8 @@ be verified it is marked as such.
 | --- | --- |
 | Path | `/home/hedwig/heetez/cool_stuff/portfolio/hitesh.one` |
 | Remote | `pages` → `git@github.com:hiteshhedwig/hiteshhedwig.github.io.git` (only `pages/main` exists remotely) |
-| Branch | `revamp/workstation-project-experience-v2` |
-| Commit | `0a28a03` "prototype workstation project experience v2" |
+| Branch | `revamp/workstation-project-pages-live-v1` |
+| Commit | `ef428ba` "feat(projects): promote workstation project experience" |
 | Working tree | intentionally untracked `docs/WORK_PAGE_AUDIT.md`, `res.txt`, and `artifacts/*`; never commit artifact directories |
 | Package manager | npm (`package-lock.json`) |
 | Framework | Astro 6.1.7, Tailwind 4 (`@tailwindcss/vite` 4.2.2), `@tailwindcss/typography`, KaTeX 0.17 (`remark-math` + `rehype-katex`), Express (admin, dev-only) |
@@ -209,8 +208,11 @@ main (474a9c7 "update")                     ← pushed (pages/main), deploys sit
                                  └─ revamp/workstation-project-record-v1 (f01bda7)
                                          c22bb94 ten project-record prototypes
                                          f01bda7 project-record handoff
-                                         └─ revamp/workstation-project-experience-v2 (0a28a03) ← CURRENT
+                                         └─ revamp/workstation-project-experience-v2 (e1ff51d)
                                                  0a28a03 modern media experience prototypes
+                                                 e1ff51d accepted centered media lightboxes
+                                                 └─ revamp/workstation-project-pages-live-v1 (ef428ba) ← CURRENT
+                                                         ef428ba project details promoted live
 
 stale: design-2, design-4 (both f6d4654, old pre-revamp design plans)
 ```
@@ -226,6 +228,7 @@ stale: design-2, design-4 (both f6d4654, old pre-revamp design plans)
 | `revamp/workstation-work-index-v1` | workstation site @ fc29264 | WorkstationHome at `/`; Project Registry remains design-lab-only | no | no | no |
 | `revamp/workstation-project-record-v1` | Work-index @ 8645d75 | WorkstationHome at `/`; Registry and rejected project records remain design-lab-only | no | no | no |
 | `revamp/workstation-project-experience-v2` | project-record @ f01bda7 | WorkstationHome at `/`; Registry, v1 records, and v2 experiences remain design-lab-only | no | no | no |
+| `revamp/workstation-project-pages-live-v1` | Project Experience v2 @ e1ff51d | WorkstationHome at `/`; live project details use the shared accepted experience; `/projects` remains unchanged | no | no | no |
 
 ## 7. Completed production foundation (preserve)
 
@@ -650,7 +653,7 @@ Homepage promotion, completed locally on 2026-07-16:
 # 3–4. confirm state
 cd /home/hedwig/heetez/cool_stuff/portfolio/hitesh.one
 git status --short && git branch --show-current && git log -1 --oneline
-# expect: revamp/workstation-project-experience-v2; untracked audit + res.txt + artifacts/*
+# expect: revamp/workstation-project-pages-live-v1; untracked audit + res.txt + artifacts/*
 
 # 5. inspect the prototype and the unchanged live Work route
 cat src/components/work/ProjectRegistry.astro
@@ -700,10 +703,7 @@ git checkout revamp/retro-workstation-site-v1
 
 ## 21. Open decisions (user's, not the agent's)
 
-- Whether to approve or revise Project Experience v2 before
-  any promotion to `/projects/[slug]`.
-- Whether the approved Work-index and project experience should be
-  promoted together or in separate production passes.
+- Whether the approved Work-index prototype should later replace `/projects`.
 - Demo sanitization and privacy remediation must be completed before deployment.
 - Whether a reading chapter/note field should be added to the site config
   schema (and admin form).
@@ -715,9 +715,8 @@ git checkout revamp/retro-workstation-site-v1
 
 ## 22. Final handoff summary
 
-- Branch: `revamp/workstation-project-experience-v2`; latest implementation
-  commit `0a28a03`, based on the preserved rejected Project Record checkpoint
-  `f01bda7`.
+- Branch: `revamp/workstation-project-pages-live-v1`; accepted lightbox
+  checkpoint `e1ff51d`; live project-page implementation `ef428ba`.
 - **Research Workstation Index Plus** renders at `/` through
   `src/components/home/WorkstationHome.astro`. Its noindexed design-lab
   wrapper and all older variants remain available.
@@ -725,9 +724,11 @@ git checkout revamp/retro-workstation-site-v1
   `/design-lab/workstation-work-index`. Ten noindexed project-record routes
   exist below `/design-lab/workstation-project/`, with a comparison index at
   `/design-lab/workstation-projects`. Both use the real project collection and
-  shared deterministic W-ID logic. Live `/projects`, live project details,
-  homepage, Journal, demos, and admin remain unchanged.
-- Ten Project Experience v2 routes live only below
+  shared deterministic W-ID logic. Live `/projects` remains unchanged.
+- All ten live `/projects/[slug]` routes and ten noindexed Project Experience
+  v2 routes share the accepted `ProjectExperience.astro` presentation and
+  `ProjectExperienceMedia.astro` gallery/video implementation. The prototype
+  routes remain below
   `/design-lab/workstation-project-experience/`, with their private comparison
   index at `/design-lab/workstation-project-experiences`. The v1 record routes
   remain untouched for comparison.
@@ -985,3 +986,46 @@ git checkout revamp/retro-workstation-site-v1
 - The project page outside the dialog, project media cards, slideshow lifecycle,
   Workstation shell, homepage, Project Registry, and live `/projects` routes
   remain unchanged. Project Experience V2 is still design-lab only.
+
+## 27. Workstation project pages promoted live locally (2026-07-17)
+
+- Branch: `revamp/workstation-project-pages-live-v1`, created directly from
+  accepted Project Experience v2 lightbox checkpoint `e1ff51d`. Promotion
+  implementation commit: `ef428ba`.
+- `src/pages/projects/[slug].astro` is now a thin production wrapper around
+  the same `src/components/work/ProjectExperience.astro` used by the retained
+  design-lab routes. `ProjectExperienceMedia.astro` remains the single source
+  for accepted media cards, slideshow lifecycle, centered Gallery lightbox,
+  and centered Demo/Video lightbox. No second media implementation exists.
+- The shared page accepts only a route mode. Production Back/previous/next
+  links stay within `/projects`; design-lab links stay within their review
+  routes. Visible structure, spacing, tags, media behavior, notes, responsive
+  layout, reduced motion, and no-JavaScript rendering are otherwise identical.
+- All ten live project slugs are unchanged and now render the shared accepted
+  Workstation frame plus modern media experience. Live `/projects` remains
+  byte-unchanged and still uses its previous visual system. Rejected v1 and
+  accepted v2 design-lab comparison routes remain noindexed and excluded from
+  the sitemap.
+- Production pages are indexed, included in the sitemap, canonical to
+  `https://hitesh.one/projects/<slug>/`, and use real project descriptions and
+  first images for Open Graph/Twitter metadata. No-image records omit social
+  images and use the honest summary-card fallback. Production HTML contains no
+  design-lab, localhost, private filesystem, or Research OS paths.
+- Browser validation covers all ten live and all ten v2 routes, shared DOM and
+  measured geometry parity, Gallery and Video dialog semantics and visual
+  family, slideshow pause, keyboard navigation, focus trapping/restoration,
+  sparse/empty/long/tiny media states, reduced motion, no JavaScript, metadata,
+  sitemap behavior, and 390px overflow. The scripted 30-step live-route manual
+  acceptance workflow passes.
+- Performance remains equivalent to the accepted prototype. LiftDepth requests
+  two initial images, retains five source-deferred gallery frames, requests one
+  next frame before the first transition, and makes no video-frame request
+  before activation. Explicit media sizing yields no page-level overflow.
+- Validation captures are intentionally untracked under
+  `artifacts/workstation-project-pages-live/`, including IPT desktop/mobile,
+  both live lightboxes, LiftDepth thumbnails, TUMTraf, SceneSense, Zhang, SfM,
+  Hide, reduced-motion/no-JS states, and live-versus-design-lab comparisons.
+- Homepage, Project Registry prototype, Journal, demos, admin, project and
+  article content, project assets, Research OS, and `~/.research-os` were not
+  changed. Demo sanitization and privacy remediation remain required before
+  deployment. Nothing has been pushed or deployed.
