@@ -50,17 +50,17 @@ Before substantial work, read in this order (all exist):
 
 - Checked-out branch: `revamp/workstation-project-pages-live-v1`; accepted
   lightbox checkpoint: `e1ff51d`; live project-page promotion implementation:
-  `ef428ba`. It branches directly from the approved Project Experience v2
-  branch.
+  `ef428ba`; live Project Registry promotion: `d7a4645`. It branches directly
+  from the approved Project Experience v2 branch.
 - **Research Workstation Index Plus** now renders at `/` through
   `src/components/home/WorkstationHome.astro` and establishes the visual
   direction for the forthcoming sitewide redesign.
 - `/design-lab/retro-workstation-plus` remains a noindexed reference route
   rendering the same shared component. Older design-lab variants remain.
-- A noindexed Project Registry prototype renders at
-  `/design-lab/workstation-work-index`; live `/projects` remains on its prior
-  visual system. All ten live `/projects/[slug]` routes now render the accepted
-  shared Workstation Project Experience.
+- The approved shared Project Registry now renders at live `/projects`; its
+  noindexed `/design-lab/workstation-work-index` comparison route remains.
+  All ten live `/projects/[slug]` routes render the accepted shared Workstation
+  Project Experience.
 - Ten noindexed project-record prototypes render at
   `/design-lab/workstation-project/[slug]`, with a comparison index at
   `/design-lab/workstation-projects`. The accepted v2 design-lab routes also
@@ -141,9 +141,9 @@ separately from automated validation.
 
 ## 10. Current pending task
 
-The accepted Project Experience is now the local production implementation for
-all `/projects/[slug]` routes. The Work-index Project Registry remains only in
-the design lab, and `/projects` remains unchanged. Stop for user review; do not
-promote the Registry, redesign another page, edit project content, or repair
-demo packages without a specific request. Demo sanitization and privacy
-remediation must be completed before deployment.
+The approved Project Registry and Project Experience are now the local
+production implementations for `/projects` and all `/projects/[slug]` routes.
+All ten project pages have desktop and mobile validation captures. Stop for
+user review; do not redesign another page, edit project content, or repair demo
+packages without a specific request. Demo sanitization and privacy remediation
+must be completed before deployment.
