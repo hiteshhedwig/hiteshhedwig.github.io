@@ -53,7 +53,13 @@ const records = getWorkstationProjectRecords(await getCollection("projects"))
                   ) : (
                     <PixelNoVisual />
                   )}
-                  <span class="media-overlay"><span class="launch-mark">launch demo <span aria-hidden="true">↗</span></span></span>
+                  <span class="media-overlay">
+                    <span class="launch-mark">
+                      <span class="launch-label-full">launch demo</span>
+                      <span class="launch-label-touch">open</span>
+                      <span aria-hidden="true">↗</span>
+                    </span>
+                  </span>
                 </a>
                 {images.length > 1 && (
                   <div class="slide-dots js-only" aria-label={`${record.title} preview images`}>
@@ -197,26 +203,40 @@ const records = getWorkstationProjectRecords(await getCollection("projects"))
   .demo-media { position: relative; aspect-ratio: 16 / 11; overflow: hidden; border-bottom: 1px solid var(--w-line); background: #25292e; }
   .demo-launch-surface { position: absolute; inset: 0; display: block; overflow: hidden; background: #25292e; color: #f5f6f7 !important; text-decoration: none !important; }
   .demo-launch-surface:hover { background: #25292e !important; }
+  .demo-launch-surface:focus-visible { outline: 2px solid var(--w-amber); outline-offset: -3px; }
   .slides, .demo-slide { position: absolute; inset: 0; width: 100%; height: 100%; }
   .demo-slide { object-fit: contain; background: #25292e; opacity: 0; transition: opacity 550ms ease, filter 180ms ease; }
   .demo-slide.is-active { opacity: 1; }
-  .media-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 13, 17, .12); transition: background 180ms ease; }
+  .media-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: .7rem;
+    background: transparent;
+    pointer-events: none;
+    transition: background 180ms ease;
+  }
   .launch-mark {
-    min-height: 44px;
     display: inline-flex;
     align-items: center;
-    padding: .48rem .72rem;
+    gap: .28rem;
+    padding: .34rem .55rem;
     border: 1px solid rgba(255,255,255,.55);
     border-radius: 6px;
-    background: rgba(22,25,29,.76);
+    background: rgba(22,25,29,.8);
     color: #f5f6f7;
-    font-size: .78rem;
-    font-weight: 600;
-    transition: transform 180ms ease, background 180ms ease;
+    font-size: .7rem;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 180ms ease, transform 180ms ease, background 180ms ease;
   }
-  .demo-card:hover .media-overlay, .demo-card:focus-within .media-overlay { background: rgba(10, 13, 17, .2); }
+  .launch-label-touch { display: none; }
+  .demo-card:hover .media-overlay, .demo-card:focus-within .media-overlay { background: rgba(10, 13, 17, .08); }
   .demo-card:hover .demo-slide.is-active, .demo-card:focus-within .demo-slide.is-active { filter: contrast(1.04); }
-  .demo-card:hover .launch-mark, .demo-card:focus-within .launch-mark { transform: translateY(-2px); background: rgba(28,35,42,.92); }
+  .demo-card:hover .launch-mark, .demo-card:focus-within .launch-mark { opacity: 1; transform: translateY(0); background: rgba(28,35,42,.9); }
   .slide-dots {
     position: absolute;
     z-index: 3;
@@ -248,8 +268,15 @@ const records = getWorkstationProjectRecords(await getCollection("projects"))
     .demo-grid { grid-template-columns: 1fr; }
     .demo-card { width: 100%; }
   }
+  @media (hover: none), (pointer: coarse) {
+    .media-overlay { justify-content: flex-end; padding: .55rem; }
+    .launch-mark { padding: .28rem .46rem; font-size: .66rem; opacity: 1; transform: none; }
+    .launch-label-full { display: none; }
+    .launch-label-touch { display: inline; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .demo-card, .demo-slide, .media-overlay, .launch-mark { transition: none; }
     .demo-card:hover, .demo-card:focus-within { transform: none; }
+    .launch-mark { transform: none; }
   }
 </style>

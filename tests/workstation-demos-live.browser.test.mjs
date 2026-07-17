@@ -57,18 +57,27 @@ test("live Workstation Demo Lab and viewers", { skip }, async (t) => {
     assert.equal(state.overflow, 0);
 
     const first = page.locator("[data-demo-card]").first();
+    const launchMark = first.locator(".launch-mark");
+    assert.equal(await launchMark.evaluate((element) => getComputedStyle(element).opacity), "0");
+    assert.match(await launchMark.evaluate((element) => getComputedStyle(element).transform), /matrix/);
     const before = await first.locator(".demo-slide.is-active").getAttribute("data-src");
     await page.waitForTimeout(4300);
     const activeCount = await first.locator(".demo-slide.is-active").count();
     assert.equal(activeCount, 1);
     await first.hover();
+    await page.waitForTimeout(220);
+    assert.equal(await launchMark.evaluate((element) => getComputedStyle(element).opacity), "1");
     const activeSrc = await first.locator(".demo-slide.is-active").getAttribute("src");
     await page.waitForTimeout(3900);
     assert.equal(await first.locator(".demo-slide.is-active").getAttribute("src"), activeSrc);
     assert.equal(before, null);
     await first.locator('[data-slide-dot="0"]').click();
     assert.equal(await first.locator('[data-slide-dot="0"]').getAttribute("aria-pressed"), "true");
+    await page.mouse.move(0, 0);
     await first.locator(".demo-launch-surface").focus();
+    await page.waitForTimeout(220);
+    assert.equal(await launchMark.evaluate((element) => getComputedStyle(element).opacity), "1");
+    assert.equal(await first.locator(".demo-launch-surface").evaluate((element) => element === document.activeElement), true);
     const focusedSrc = await first.locator(".demo-slide.is-active").getAttribute("src");
     await page.waitForTimeout(3900);
     assert.equal(await first.locator(".demo-slide.is-active").getAttribute("src"), focusedSrc);
@@ -80,6 +89,17 @@ test("live Workstation Demo Lab and viewers", { skip }, async (t) => {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth), true);
     }
     await page.close();
+
+    const touchPage = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await touchPage.goto(`${BASE}/demos/`, { waitUntil: "networkidle" });
+    const touchCard = touchPage.locator("[data-demo-card]").first();
+    assert.equal(await touchCard.locator(".launch-mark").evaluate((element) => getComputedStyle(element).opacity), "1");
+    assert.equal(await touchCard.locator(".launch-label-full").evaluate((element) => getComputedStyle(element).display), "none");
+    assert.notEqual(await touchCard.locator(".launch-label-touch").evaluate((element) => getComputedStyle(element).display), "none");
+    assert.equal((await touchCard.locator(".launch-label-touch").textContent()).trim(), "open");
+    const touchTarget = await touchCard.locator(".demo-launch-surface").boundingBox();
+    assert.ok(touchTarget.width >= 44 && touchTarget.height >= 44);
+    await touchPage.close();
   });
 
   await t.test("all three viewers load isolated demos with controls and clean mobile containment", async () => {
