@@ -662,6 +662,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     --ws-rule: var(--w-line);
     --ws-rule-dark: var(--w-edge-dk);
     --ws-link: var(--w-link);
+    --ws-link-strong: color-mix(in srgb, var(--w-link) 84%, var(--w-ink));
     --ws-teal: var(--w-teal);
     --ws-amber: var(--w-amber);
     --ws-rust: var(--w-rust);
@@ -680,6 +681,15 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
     transition: color 160ms ease, text-underline-offset 160ms ease, text-decoration-color 160ms ease;
+  }
+
+  .record-title:hover,
+  .record-title:focus-visible {
+    background-color: transparent;
+    color: var(--ws-link-strong);
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
   }
 
   .registry-main { min-width: 0; }
@@ -834,7 +844,6 @@ const plural = (count: number, one: string, many = `${one}s`) =>
   .project-row:hover .record-title,
   .project-row:focus-within .record-title,
   .project-row[data-selected="true"] .record-title {
-    color: var(--ws-link);
     text-decoration-color: var(--ws-link);
     text-decoration-thickness: 2px;
   }

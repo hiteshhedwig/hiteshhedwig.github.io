@@ -346,6 +346,124 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     await context.close();
   });
 
+  await t.test("project titles remain readable under real pointer hover and keyboard Tab focus", async () => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(ROUTE, { waitUntil: "networkidle" });
+
+    const selectors = {
+      selectedWrapped: '[data-project-id="clean-and-neat-implementation-of-zhangs-checkerboard-calibration"] .record-title',
+      oneLine: '[data-project-id="hide-in-image"] .record-title',
+      longEdge: '[data-project-id="ipt-infrastructure-perception-tracking-and-event-analytics"] .record-title',
+    };
+
+    const channel = (value) => value / 255 <= 0.04045
+      ? value / 255 / 12.92
+      : ((value / 255 + 0.055) / 1.055) ** 2.4;
+    const luminance = (color) => {
+      const [red, green, blue] = color.match(/[\d.]+/g).slice(0, 3).map(Number);
+      return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue);
+    };
+    const contrast = (foreground, background) => {
+      const [lighter, darker] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+      return (lighter + 0.05) / (darker + 0.05);
+    };
+    const titleState = (locator) => locator.evaluate((anchor) => {
+      const resolvedRgb = (color) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 1;
+        const context = canvas.getContext("2d");
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+        return `rgb(${red}, ${green}, ${blue})`;
+      };
+      const style = getComputedStyle(anchor);
+      const row = anchor.closest("[data-project-row]");
+      const rowStyle = getComputedStyle(row);
+      const rect = anchor.getBoundingClientRect();
+      const lineHeight = Number.parseFloat(style.lineHeight);
+      const before = getComputedStyle(anchor, "::before");
+      const after = getComputedStyle(anchor, "::after");
+      return {
+        background: style.backgroundColor,
+        color: resolvedRgb(style.color),
+        rowBackground: resolvedRgb(rowStyle.backgroundColor),
+        decoration: style.textDecorationLine,
+        thickness: style.textDecorationThickness,
+        underlineOffset: style.textUnderlineOffset,
+        outlineStyle: style.outlineStyle,
+        outlineWidth: style.outlineWidth,
+        opacity: style.opacity,
+        visibility: style.visibility,
+        height: rect.height,
+        lineCount: rect.height / lineHeight,
+        before: { content: before.content, background: before.backgroundColor },
+        after: { content: after.content, background: after.backgroundColor },
+      };
+    });
+    const pointerHover = async (locator) => {
+      await locator.scrollIntoViewIfNeeded();
+      const box = await locator.boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(220);
+    };
+
+    const zhang = page.locator(selectors.selectedWrapped);
+    const zhangDefault = await titleState(zhang);
+    const zhangHeight = zhangDefault.height;
+    assert.equal(await zhang.locator("xpath=ancestor::*[@data-project-row][1]").getAttribute("data-selected"), "true");
+    await pointerHover(zhang);
+    const zhangHover = await titleState(zhang);
+    assert.equal(zhangHover.background, "rgba(0, 0, 0, 0)");
+    assert.notEqual(zhangHover.color, zhangDefault.color);
+    assert.ok(contrast(zhangHover.color, zhangHover.rowBackground) >= 4.5);
+    assert.equal(zhangHover.decoration, "underline");
+    assert.equal(zhangHover.opacity, "1");
+    assert.equal(zhangHover.visibility, "visible");
+    assert.equal(zhangHover.height, zhangHeight);
+    assert.ok(zhangHover.lineCount > 1.5);
+    assert.equal(zhangHover.before.content, "none");
+    assert.equal(zhangHover.after.content, "none");
+    assert.equal(zhangHover.before.background, "rgba(0, 0, 0, 0)");
+    assert.equal(zhangHover.after.background, "rgba(0, 0, 0, 0)");
+
+    const oneLine = page.locator(selectors.oneLine);
+    await pointerHover(oneLine);
+    const oneLineHover = await titleState(oneLine);
+    assert.equal(oneLineHover.background, "rgba(0, 0, 0, 0)");
+    assert.ok(oneLineHover.lineCount < 1.5);
+    assert.ok(contrast(oneLineHover.color, oneLineHover.rowBackground) >= 4.5);
+
+    const longEdge = page.locator(selectors.longEdge);
+    const longHeight = (await titleState(longEdge)).height;
+    await pointerHover(longEdge);
+    const longHover = await titleState(longEdge);
+    assert.equal(longHover.background, "rgba(0, 0, 0, 0)");
+    assert.equal(longHover.height, longHeight);
+    assert.ok(longHover.lineCount > 1.5);
+    assert.ok(contrast(longHover.color, longHover.rowBackground) >= 4.5);
+    await page.waitForFunction(() => document.querySelector("[data-preview-title]")?.textContent?.startsWith("IPT:"));
+
+    await page.locator(".registry-intro").hover();
+    await page.locator("body").press("Home");
+    for (let index = 0; index < 24; index += 1) {
+      await page.keyboard.press("Tab");
+      if (await page.evaluate(() => document.activeElement?.classList.contains("record-title"))) break;
+    }
+    assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("record-title")), true);
+    await page.waitForTimeout(220);
+    const focused = page.locator(".record-title:focus-visible");
+    const focusState = await titleState(focused);
+    assert.equal(focusState.background, "rgba(0, 0, 0, 0)");
+    assert.ok(contrast(focusState.color, focusState.rowBackground) >= 4.5);
+    assert.notEqual(focusState.outlineStyle, "none");
+    assert.notEqual(focusState.outlineWidth, "0px");
+    assert.equal(focusState.decoration, "underline");
+
+    await context.close();
+  });
+
   await t.test("preview covers no-image, single-image, and lazy multi-image states", async () => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
@@ -454,6 +572,9 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     assert.equal(await rowGallery.locator('[data-slide-index="1"]').getAttribute("src"), null);
     assert.equal(await page.locator(".pixel").first().evaluate((pixel) => getComputedStyle(pixel).animationName), "none");
     assert.equal(await page.locator(".scan-line").first().evaluate((line) => getComputedStyle(line).animationName), "none");
+    const reducedTitle = page.locator('[data-project-id="clean-and-neat-implementation-of-zhangs-checkerboard-calibration"] .record-title');
+    await reducedTitle.hover();
+    assert.equal(await reducedTitle.evaluate((link) => getComputedStyle(link).backgroundColor), "rgba(0, 0, 0, 0)");
     await context.close();
   });
 
@@ -475,6 +596,9 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     assert.equal(await page.locator(".tag-project").count() > 0, true);
     const pixelAnimation = await page.locator(".pixel").first().evaluate((pixel) => getComputedStyle(pixel).animationName);
     assert.equal(pixelAnimation, "none");
+    const noScriptTitle = page.locator('[data-project-id="clean-and-neat-implementation-of-zhangs-checkerboard-calibration"] .record-title');
+    await noScriptTitle.hover();
+    assert.equal(await noScriptTitle.evaluate((link) => getComputedStyle(link).backgroundColor), "rgba(0, 0, 0, 0)");
     await context.close();
   });
 
