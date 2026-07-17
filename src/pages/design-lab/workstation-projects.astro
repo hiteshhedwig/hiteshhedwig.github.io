@@ -1,0 +1,74 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import WorkstationHeader from "../../components/workstation/WorkstationHeader.astro";
+import WorkstationTag from "../../components/workstation/WorkstationTag.astro";
+import { getWorkstationProjectRecords } from "../../lib/workstation-projects";
+import "../../styles/workstation.css";
+
+const records = getWorkstationProjectRecords(await getCollection("projects"));
+---
+
+<Base
+  title="Design Lab · Workstation project records"
+  description="Private comparison index for the Workstation project-record prototypes."
+  noindex
+  canonical={false}
+>
+  <div class="wsp comparison-shell">
+    <div class="shell">
+      <WorkstationHeader mode="work" active="work" />
+      <main id="main">
+        <section class="panel comparison-intro" aria-labelledby="comparison-title">
+          <p class="panel-label">design lab / project records</p>
+          <h1 id="comparison-title">Project-record review index</h1>
+          <p>Ten static prototype routes generated from the real project collection.</p>
+        </section>
+        <section class="panel record-index" aria-labelledby="record-index-heading">
+          <h2 id="record-index-heading" class="panel-label">project records / {String(records.length).padStart(2, "0")}</h2>
+          <ol>
+            {records.map((record) => (
+              <li>
+                <span class="record-id">{record.recordId}</span>
+                <div>
+                  <a href={record.prototypeHref}>{record.title}</a>
+                  <p>{record.description}</p>
+                  <div class="tags" aria-label="Project topics">
+                    {record.tagItems.slice(0, 3).map((tag) => (
+                      <WorkstationTag tone={tag.tone}>{tag.label}</WorkstationTag>
+                    ))}
+                  </div>
+                </div>
+                <span class="record-status">{record.status.toLowerCase()} / {record.year}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </main>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .comparison-shell { min-height: 100vh; }
+  .comparison-intro h1 { margin: 0; font-family: var(--font-serif); font-size: 2rem; }
+  .comparison-intro > p:last-child { margin: 0.45rem 0 0; color: var(--w-soft); }
+  .record-index ol { margin: 0; padding: 0; list-style: none; }
+  .record-index li {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 0.8rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--w-line);
+  }
+  .record-index li:last-child { border-bottom: 0; }
+  .record-id,
+  .record-status { font-family: var(--font-mono); font-size: 0.62rem; }
+  .record-id { color: var(--w-teal); }
+  .record-status { color: var(--w-dim); white-space: nowrap; }
+  .record-index p { margin: 0.25rem 0 0.45rem; color: var(--w-soft); font-size: 0.78rem; }
+  @media (max-width: 620px) {
+    .record-index li { grid-template-columns: 40px minmax(0, 1fr); }
+    .record-status { grid-column: 2; }
+  }
+</style>

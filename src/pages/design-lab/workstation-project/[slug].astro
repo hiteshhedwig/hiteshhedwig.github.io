@@ -1,0 +1,30 @@
+---
+import { getCollection } from "astro:content";
+import ProjectRecord from "../../../components/work/ProjectRecord.astro";
+import Base from "../../../layouts/Base.astro";
+import { getWorkstationProjectRecords } from "../../../lib/workstation-projects";
+
+export async function getStaticPaths() {
+  const records = getWorkstationProjectRecords(await getCollection("projects"));
+  return records.map((record, index) => ({
+    params: { slug: record.id },
+    props: {
+      record,
+      previous: records[index - 1],
+      next: records[index + 1],
+    },
+  }));
+}
+
+const { record, previous, next } = Astro.props;
+---
+
+<Base
+  title={`${record.title} · Project record prototype`}
+  description={record.description}
+  ogImage={record.images[0]?.src}
+  noindex
+  canonical={false}
+>
+  <ProjectRecord record={record} previous={previous} next={next} />
+</Base>

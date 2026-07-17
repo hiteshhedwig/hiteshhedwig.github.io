@@ -1,10 +1,11 @@
 ---
 interface Props {
-  mode: "home" | "work";
+  mode: "home" | "work" | "record";
   active?: "index" | "work";
+  recordId?: string;
 }
 
-const { mode, active } = Astro.props;
+const { mode, active, recordId } = Astro.props;
 const navItems = [
   { label: "index", href: "/" },
   { label: "work", href: "/projects" },
@@ -15,7 +16,7 @@ const navItems = [
 ];
 ---
 
-<header class:list={["titlebar", mode === "work" && "is-work"]} data-scope-header={mode === "home" ? "" : undefined}>
+<header class:list={["titlebar", mode !== "home" && "is-work"]} data-scope-header={mode === "home" ? "" : undefined}>
   <p class="title">hitesh.one</p>
   {mode === "home" ? (
     <div class="scope-rail" data-scope-rail>
@@ -28,9 +29,9 @@ const navItems = [
       </span>
     </div>
   ) : (
-    <p class="title-path">/ work.index</p>
+    <p class="title-path">{mode === "record" ? `/ work / ${recordId ?? "record"}` : "/ work.index"}</p>
   )}
-  <p class="title-meta">{mode === "home" ? "personal research index" : "project registry"}</p>
+  <p class="title-meta">{mode === "home" ? "personal research index" : mode === "record" ? "project record" : "project registry"}</p>
 </header>
 <nav class="dirnav" aria-label="Site">
   {navItems.map((item) => (

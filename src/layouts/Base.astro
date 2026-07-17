@@ -15,6 +15,7 @@ interface Props {
   publishedTime?: Date;
   updatedTime?: Date;
   noindex?: boolean;
+  canonical?: string | false;
 }
 
 const {
@@ -25,9 +26,12 @@ const {
   publishedTime,
   updatedTime,
   noindex = false,
+  canonical,
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const canonicalURL = canonical === false
+  ? null
+  : new URL(canonical ?? Astro.url.pathname, Astro.site);
 // Only claim a large social card when a real image exists; a favicon blown up
 // to summary_large_image renders as a broken card on most platforms.
 const resolvedOgImage = ogImage ? new URL(ogImage, Astro.site) : null;
@@ -57,14 +61,14 @@ const twitterCard = resolvedOgImage ? "summary_large_image" : "summary";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <link rel="canonical" href={canonicalURL} />
+    {canonicalURL && <link rel="canonical" href={canonicalURL} />}
     {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
 
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalURL} />
+    {canonicalURL && <meta property="og:url" content={canonicalURL} />}
     {resolvedOgImage && <meta property="og:image" content={resolvedOgImage} />}
     <meta name="twitter:card" content={twitterCard} />
     <meta name="twitter:title" content={title} />
