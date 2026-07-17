@@ -1,0 +1,31 @@
+---
+interface Props {
+  path?: string;
+}
+
+const { path = "journal.index" } = Astro.props;
+---
+
+<footer class="journal-footer">
+  <span>hitesh.one / {path}</span>
+  <a href="/about">contact</a>
+</footer>
+
+<style>
+  .journal-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2.4rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--w-edge-dk);
+    background: var(--w-panel);
+    color: var(--w-dim);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+  }
+
+  @media (max-width: 480px) {
+    .journal-footer { flex-wrap: wrap; }
+  }
+</style>

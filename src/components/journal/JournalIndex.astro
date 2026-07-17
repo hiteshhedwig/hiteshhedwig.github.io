@@ -1,0 +1,156 @@
+---
+import { getCollection } from "astro:content";
+import { formatDate, readingTime } from "../../lib/format";
+import { workstationTagTone } from "../../lib/workstation-projects";
+import WorkstationHeader from "../workstation/WorkstationHeader.astro";
+import WorkstationTag from "../workstation/WorkstationTag.astro";
+import JournalFooter from "./JournalFooter.astro";
+import "../../styles/workstation.css";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const featured = posts.find((post) => post.data.featured) ?? posts[0];
+const remaining = posts.filter((post) => post.id !== featured?.id);
+const recent = remaining.slice(0, 4);
+const archive = remaining.slice(4);
+const typeOf = (post: (typeof posts)[number]) =>
+  post.data.type === "Article" ? undefined : post.data.type;
+const hero = featured?.data.heroImage && featured.data.heroMode !== "none"
+  ? featured.data.heroImage
+  : undefined;
+---
+
+<div class="wsp journal-workstation writing-index">
+  <div class="shell">
+    <WorkstationHeader mode="journal" active="journal" />
+    <main id="main">
+      <header class="writing-intro">
+        <div class="intro-meta">
+          <p>Journal / Writing</p>
+          <p>{String(posts.length).padStart(2, "0")} entries</p>
+        </div>
+        <h1>Writing</h1>
+        <p>A public notebook for technical systems, research ideas, equations, and evidence explained carefully.</p>
+      </header>
+
+      {featured && (
+        <section class:list={["featured-writing", hero && "has-hero"]} aria-labelledby="featured-heading">
+          <div class="section-heading">
+            <p>Featured</p>
+            <span>{formatDate(featured.data.date, { month: "short", year: "numeric" })}</span>
+          </div>
+          {hero && (
+            <a class="featured-media" href={`/blog/${featured.id}`} aria-label={`Read ${featured.data.title}`}>
+              <img src={hero} alt={featured.data.heroAlt ?? ""} loading="eager" decoding="async" />
+            </a>
+          )}
+          <div class="featured-copy">
+            {typeOf(featured) && <p class="entry-type">{typeOf(featured)}</p>}
+            <h2 id="featured-heading"><a href={`/blog/${featured.id}`}>{featured.data.title}</a></h2>
+            <p class="featured-summary">{featured.data.summary}</p>
+            <div class="entry-meta">
+              <time datetime={featured.data.date.toISOString()}>{formatDate(featured.data.date)}</time>
+              <span>{readingTime(featured.body)} min read</span>
+            </div>
+            {featured.data.tags.length > 0 && (
+              <div class="tags" aria-label="Article topics">
+                {featured.data.tags.slice(0, 4).map((tag) => (
+                  <WorkstationTag tone={workstationTagTone(tag)}>{tag}</WorkstationTag>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {recent.length > 0 && (
+        <section class="writing-section" aria-labelledby="recent-heading">
+          <div class="section-heading"><h2 id="recent-heading">Recent writing</h2><span>{String(recent.length).padStart(2, "0")} selected</span></div>
+          <ol class="recent-list">
+            {recent.map((post) => (
+              <li>
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, { month: "short", year: "numeric" })}</time>
+                <div>
+                  {typeOf(post) && <p class="entry-type">{typeOf(post)}</p>}
+                  <h3><a href={`/blog/${post.id}`}>{post.data.title}</a></h3>
+                  <p>{post.data.summary}</p>
+                  <div class="row-tags" aria-label="Article topics">
+                    {post.data.tags.slice(0, 2).map((tag) => <WorkstationTag tone={workstationTagTone(tag)}>{tag}</WorkstationTag>)}
+                  </div>
+                </div>
+                <span>{readingTime(post.body)} min</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {archive.length > 0 && (
+        <section class="writing-section archive-section" aria-labelledby="archive-heading">
+          <div class="section-heading"><h2 id="archive-heading">Complete archive</h2><span>{String(archive.length).padStart(2, "0")} entries</span></div>
+          <ol class="archive-list">
+            {archive.map((post) => (
+              <li>
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, { month: "short", year: "numeric" })}</time>
+                <a href={`/blog/${post.id}`}>{post.data.title}</a>
+                <span>{readingTime(post.body)} min</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </main>
+    <JournalFooter />
+  </div>
+</div>
+
+<style>
+  .writing-index { min-height: 100vh; }
+  .writing-intro { padding: 0.2rem 0.15rem 1.35rem; border-bottom: 1px solid var(--w-edge-dk); }
+  .intro-meta, .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .intro-meta { color: var(--w-teal); font-family: var(--font-mono); font-size: var(--fs-label); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+  .writing-intro h1 { margin: 0.5rem 0 0.3rem; font-family: var(--font-serif); font-size: clamp(2.3rem, 5vw, 3.4rem); font-weight: 560; line-height: 1; }
+  .writing-intro > p { max-width: 48rem; margin: 0; color: var(--w-soft); font-size: 0.98rem; }
+  .featured-writing, .writing-section { margin-top: 1.25rem; border-top: 1px solid var(--w-line); }
+  .featured-writing { display: grid; grid-template-columns: minmax(0, 1fr); padding: 1rem 0.15rem 1.45rem; }
+  .featured-writing.has-hero { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 1.5rem; }
+  .featured-writing .section-heading { grid-column: 1 / -1; margin-bottom: 1rem; }
+  .section-heading { color: var(--w-teal); font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: 0.06em; text-transform: uppercase; }
+  .section-heading h2, .section-heading p { margin: 0; font: inherit; }
+  .section-heading span { color: var(--w-dim); }
+  .featured-copy { max-width: 50rem; }
+  .featured-media { min-height: 15rem; overflow: hidden; border: 1px solid var(--w-line); border-radius: 8px; background: #292d32; }
+  .featured-media:hover { background: #292d32; }
+  .featured-media img { width: 100%; height: 100%; object-fit: cover; }
+  .entry-type { margin: 0 0 0.25rem; color: var(--w-rust); font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.05em; text-transform: uppercase; }
+  .featured-copy h2 { max-width: 28ch; margin: 0; font-family: var(--font-serif); font-size: clamp(1.85rem, 4vw, 3.2rem); font-weight: 560; line-height: 1.05; }
+  .featured-copy h2 a, .recent-list h3 a { background: transparent; color: var(--w-link); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .featured-copy h2 a:hover, .recent-list h3 a:hover { background: transparent; color: #122f70; text-decoration-thickness: 2px; }
+  .featured-summary { max-width: 62ch; margin: 0.8rem 0 0; color: var(--w-soft); font-size: 1rem; line-height: 1.6; }
+  .entry-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.9rem; color: var(--w-dim); font-family: var(--font-mono); font-size: 0.68rem; }
+  .featured-copy .tags { margin-top: 0.8rem; }
+  .writing-section { padding-top: 0.75rem; }
+  .recent-list, .archive-list { margin: 0.55rem 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--w-line); }
+  .recent-list > li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 4rem; gap: 1rem; padding: 0.9rem 0.15rem; border-top: 1px solid var(--w-line); }
+  .recent-list time, .recent-list > li > span, .archive-list time, .archive-list span { color: var(--w-dim); font-family: var(--font-mono); font-size: 0.65rem; }
+  .recent-list h3 { margin: 0; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 560; line-height: 1.15; }
+  .recent-list div > p:not(.entry-type) { max-width: 70ch; margin: 0.3rem 0 0; color: var(--w-soft); font-size: 0.84rem; line-height: 1.5; }
+  .row-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.55rem; }
+  .archive-section { margin-top: 1.6rem; }
+  .archive-list li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 4rem; gap: 1rem; align-items: baseline; padding: 0.65rem 0.15rem; border-top: 1px solid var(--w-line); }
+  .archive-list a { background: transparent; font-family: var(--font-serif); font-size: 1rem; text-underline-offset: 3px; }
+  .archive-list a:hover { background: transparent; color: #122f70; text-decoration-thickness: 2px; }
+  @media (max-width: 720px) {
+    .featured-writing.has-hero { grid-template-columns: 1fr; }
+    .featured-media { min-height: 12rem; }
+    .recent-list > li { grid-template-columns: 1fr auto; gap: 0.35rem 1rem; }
+    .recent-list time { grid-column: 1 / -1; }
+    .archive-list li { grid-template-columns: 1fr auto; gap: 0.2rem 0.7rem; }
+    .archive-list time { grid-column: 1 / -1; }
+  }
+  @media (max-width: 420px) {
+    .intro-meta { align-items: flex-start; flex-direction: column; gap: 0.15rem; }
+    .recent-list > li > span { display: none; }
+  }
+</style>

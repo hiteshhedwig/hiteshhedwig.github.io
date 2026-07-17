@@ -30,6 +30,56 @@
   line-height: 1.55;
 }
 
+:root[data-theme="dark"] .wsp.journal-workstation {
+  --w-canvas: #24272c;
+  --w-panel: #30343a;
+  --w-panel-soft: #363a41;
+  --w-edge-lt: #4b5058;
+  --w-edge-dk: #17191d;
+  --w-ink: #ece9e3;
+  --w-soft: #c0bbb2;
+  --w-dim: #9b968d;
+  --w-line: #4c5159;
+  --w-link: #b3c8f1;
+  --w-teal: #82aaa4;
+  --w-amber: #d0aa63;
+  --w-rust: #d08b6c;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .wsp.journal-workstation {
+    --w-canvas: #24272c;
+    --w-panel: #30343a;
+    --w-panel-soft: #363a41;
+    --w-edge-lt: #4b5058;
+    --w-edge-dk: #17191d;
+    --w-ink: #ece9e3;
+    --w-soft: #c0bbb2;
+    --w-dim: #9b968d;
+    --w-line: #4c5159;
+    --w-link: #b3c8f1;
+    --w-teal: #82aaa4;
+    --w-amber: #d0aa63;
+    --w-rust: #d08b6c;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] .wsp.journal-workstation .tag-project {
+  --tag-background: color-mix(in srgb, var(--tag) 24%, #25282e);
+  --tag-foreground: color-mix(in srgb, var(--tag) 48%, #f2eee7);
+  --tag-border: color-mix(in srgb, var(--tag) 55%, #575c64);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .wsp.journal-workstation .tag-project {
+    --tag-background: color-mix(in srgb, var(--tag) 24%, #25282e);
+    --tag-foreground: color-mix(in srgb, var(--tag) 48%, #f2eee7);
+    --tag-border: color-mix(in srgb, var(--tag) 55%, #575c64);
+  }
+}
+
 .wsp .shell {
   max-width: 70rem;
   margin: 0 auto;

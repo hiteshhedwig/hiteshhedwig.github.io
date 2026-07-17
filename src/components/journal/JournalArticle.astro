@@ -2,9 +2,12 @@
 // Journal article composition: header + one shared left axis, prose column
 // with figure breakout space, right TOC rail (server-rendered). Used by the
 // live /blog/[slug] route and the /design-lab/journal/* prototypes.
-import PageShell from "../PageShell.astro";
+import Base from "../../layouts/Base.astro";
 import JournalHeader from "./JournalHeader.astro";
 import JournalToc from "./JournalToc.astro";
+import JournalFooter from "./JournalFooter.astro";
+import WorkstationHeader from "../workstation/WorkstationHeader.astro";
+import "../../styles/workstation.css";
 
 interface Props {
   page: {
@@ -26,9 +29,10 @@ interface Props {
 }
 const { page, header, headings, related = [], prev, next, relatedProject } = Astro.props;
 const backHref = header?.backHref ?? "/blog";
+const articleSlug = header?.slug ?? page.title.replace(/ — Hitesh$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 ---
 
-<PageShell
+<Base
   title={page.title}
   description={page.description}
   noindex={page.noindex ?? true}
@@ -37,11 +41,15 @@ const backHref = header?.backHref ?? "/blog";
   publishedTime={page.publishedTime}
   updatedTime={page.updatedTime}
 >
-  <article>
-    <JournalHeader {...header} />
+  <div class="wsp journal-workstation journal-article-page">
+    <div class="shell">
+      <WorkstationHeader mode="article" active="journal" recordId={articleSlug} />
+      <main id="main">
+        <article>
+          <JournalHeader {...header} />
 
-    <div class="bg-warm-white">
-      <div class="max-w-6xl mx-auto px-6 py-12 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-12">
+          <div class="journal-reading-surface">
+      <div class="article-layout">
         <div class="min-w-0">
           <JournalToc headings={headings} variant="mobile" />
 
@@ -54,7 +62,7 @@ const backHref = header?.backHref ?? "/blog";
           {relatedProject && (
             <a
               href={relatedProject.href}
-              class="group block mt-14 border border-border rounded-xl p-5 hover:border-border-dark hover:shadow-sm transition-all max-w-[35em]"
+              class="related-project-link group block mt-14 border border-border rounded-lg p-5 hover:border-border-dark hover:shadow-sm transition-all max-w-[35em]"
             >
               <p class="font-mono text-xs text-ink-lighter uppercase tracking-wider mb-1.5">Related project</p>
               <h2 class="font-medium font-sans text-base group-hover:text-accent transition-colors">{relatedProject.title}</h2>
@@ -76,7 +84,7 @@ const backHref = header?.backHref ?? "/blog";
             </aside>
           )}
 
-          <nav class="mt-14 pt-8 border-t border-border flex flex-col sm:flex-row justify-between gap-6 text-sm max-w-[35em] font-sans" aria-label="Adjacent articles">
+          <nav class="article-adjacent mt-14 pt-8 border-t border-border flex flex-col sm:flex-row justify-between gap-6 text-sm max-w-[35em] font-sans" aria-label="Adjacent articles">
             {prev ? (
               <a href={prev.href} class="group max-w-xs">
                 <span class="font-mono text-xs text-ink-lighter block mb-1">&larr; Previous</span>
@@ -92,7 +100,7 @@ const backHref = header?.backHref ?? "/blog";
           </nav>
 
           <p class="mt-10 max-w-[35em] font-sans text-sm">
-            <a href={backHref} class="text-ink-light hover:text-accent transition-colors">&larr; All writing</a>
+            <a href={backHref} class="article-back-link text-ink-light hover:text-accent transition-colors">&larr; All writing</a>
           </p>
         </div>
 
@@ -100,6 +108,36 @@ const backHref = header?.backHref ?? "/blog";
           <JournalToc headings={headings} variant="desktop" />
         </aside>
       </div>
+          </div>
+        </article>
+      </main>
+      <JournalFooter path={`journal / ${articleSlug}`} />
     </div>
-  </article>
-</PageShell>
+  </div>
+</Base>
+
+<style>
+  .journal-article-page { min-height: 100vh; }
+  .journal-reading-surface {
+    margin-inline: calc(-1 * clamp(0.8rem, 3vw, 2rem));
+    padding: 0 clamp(0.8rem, 3vw, 2rem);
+    border-block: 1px solid var(--w-line);
+    background: var(--color-warm-white);
+    color: var(--color-ink);
+  }
+  .article-layout {
+    max-width: 67rem;
+    margin-inline: auto;
+    padding: 3rem 0;
+  }
+  .article-layout > :global(.min-w-0) { min-width: 0; }
+  .journal-reading-surface :global(a:hover) { background: transparent; color: var(--color-accent-hover); }
+  .related-project-link:hover { background: var(--color-cream) !important; }
+  .article-adjacent a:hover, .article-back-link:hover { background: transparent !important; }
+  @media (min-width: 1280px) {
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 4rem; }
+  }
+  @media (max-width: 700px) {
+    .article-layout { padding-block: 2rem; }
+  }
+</style>

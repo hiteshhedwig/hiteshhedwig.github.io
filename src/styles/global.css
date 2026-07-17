@@ -645,7 +645,7 @@ section[data-footnotes] .data-footnote-backref {
    untouched; replacement with build-time math is a separate content task. */
 .prose img[src*="latex.codecogs.com"],
 .prose img[src*="sciweavers.org"] {
-  box-sizing: content-box;
+  box-sizing: border-box;
   border-radius: 4px;
   background: var(--color-equation-matte, transparent);
 }

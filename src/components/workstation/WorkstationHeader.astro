@@ -1,7 +1,7 @@
 ---
 interface Props {
-  mode: "home" | "work" | "record" | "demo" | "demo-viewer";
-  active?: "index" | "work" | "demo";
+  mode: "home" | "work" | "record" | "demo" | "demo-viewer" | "journal" | "article";
+  active?: "index" | "work" | "demo" | "journal";
   recordId?: string;
 }
 
@@ -12,14 +12,22 @@ const titlePath = mode === "record"
     ? `/ demo / ${recordId ?? "viewer"}`
     : mode === "demo"
       ? "/ demo.lab"
-      : "/ work.index";
+      : mode === "article"
+        ? `/ journal / ${recordId ?? "article"}`
+        : mode === "journal"
+          ? "/ journal.index"
+          : "/ work.index";
 const titleMeta = mode === "record"
   ? "project record"
   : mode === "demo-viewer"
     ? "interactive viewer"
     : mode === "demo"
       ? "interactive systems"
-      : "project registry";
+      : mode === "article"
+        ? "article"
+        : mode === "journal"
+          ? "writing archive"
+          : "project registry";
 const navItems = [
   { label: "index", href: "/" },
   { label: "work", href: "/projects" },
@@ -30,7 +38,7 @@ const navItems = [
 ];
 ---
 
-<header class:list={["titlebar", mode !== "home" && "is-work"]} data-scope-header={mode === "home" ? "" : undefined}>
+<header class:list={["titlebar", mode !== "home" && "is-work", mode === "article" && "is-article"]} data-scope-header={mode === "home" ? "" : undefined}>
   <p class="title">hitesh.one</p>
   {mode === "home" ? (
     <div class="scope-rail" data-scope-rail>
@@ -80,6 +88,7 @@ const navItems = [
 
   .title-meta { color: #9aa0a8; }
   .title-path { color: #d4c39b; }
+  .titlebar.is-article .title-path { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .titlebar.is-work { min-height: 41.1875px; }
 
   .scope-rail {
