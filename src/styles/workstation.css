@@ -1,0 +1,157 @@
+/* Shared visual grammar for the approved Research Workstation surfaces. */
+.wsp {
+  --w-canvas: #c9ced4;
+  --w-panel: #eef0f2;
+  --w-panel-soft: #f4f6f8;
+  --w-edge-lt: #fafbfc;
+  --w-edge-dk: #969ca6;
+  --w-ink: #23262b;
+  --w-soft: #4c5158;
+  --w-dim: #71777f;
+  --w-line: #b3b9c1;
+  --w-link: #1c3f8f;
+  --w-teal: #2b6f6a;
+  --w-amber: #9a6c12;
+  --w-rust: #a1522f;
+  --w-indigo: #4f5b8f;
+  --w-cyan: #38708a;
+  --w-blue: #466882;
+  --w-neutral: #6a6055;
+  --portrait-border: var(--w-edge-dk);
+  --fs-label: 0.71875rem;
+  --fs-meta: 0.75rem;
+  --fs-body: 0.875rem;
+  --fs-title: 0.9375rem;
+  color-scheme: light;
+  background: var(--w-canvas);
+  color: var(--w-ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+
+.wsp .shell {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 1.8rem clamp(0.8rem, 3vw, 2rem) 2.4rem;
+}
+
+.wsp a {
+  color: var(--w-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.wsp a:hover {
+  background: var(--w-link);
+  color: var(--w-panel);
+}
+
+.wsp a:focus-visible {
+  outline: 2px solid var(--w-amber);
+  outline-offset: 1px;
+}
+
+.wsp .panel {
+  margin-bottom: 1.2rem;
+  padding: 0 0.9rem 0.9rem;
+  border: 1px solid;
+  border-color: var(--w-edge-lt) var(--w-edge-dk) var(--w-edge-dk) var(--w-edge-lt);
+  outline: 1px solid var(--w-edge-dk);
+  background: var(--w-panel);
+}
+
+.wsp .panel-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 -0.9rem 0.9rem;
+  padding: 0.5rem 0.9rem;
+  border-bottom: 1px solid var(--w-line);
+  color: var(--w-teal);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.wsp .panel-link {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.wsp .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wsp .tag {
+  --tag: var(--w-teal);
+  padding: 0.28rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--tag) 45%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tag) 14%, var(--w-panel));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  color: color-mix(in srgb, var(--tag) 72%, var(--w-ink));
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+@supports (backdrop-filter: blur(4px)) {
+  .wsp .tag:not(.tag-project) {
+    background: color-mix(in srgb, var(--tag) 13%, transparent);
+    backdrop-filter: blur(4px);
+  }
+}
+
+.wsp .tag-indigo { --tag: var(--w-indigo); }
+.wsp .tag-cyan { --tag: var(--w-cyan); }
+.wsp .tag-amber { --tag: var(--w-amber); }
+.wsp .tag-teal { --tag: var(--w-teal); }
+.wsp .tag-rust { --tag: var(--w-rust); }
+.wsp .tag-blue { --tag: var(--w-blue); }
+.wsp .tag-neutral { --tag: var(--w-neutral); }
+
+.wsp .tag-project {
+  --tag-background: #d5e8e4;
+  --tag-foreground: #1f5c57;
+  --tag-border: #77a49f;
+  padding: 0.16rem 0.32rem;
+  border-color: var(--tag-border);
+  background: var(--tag-background);
+  box-shadow: none;
+  color: var(--tag-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  line-height: 1.25;
+}
+
+.wsp .tag-project.tag-indigo { --tag-background: #dde1f1; --tag-foreground: #364477; --tag-border: #8b96bd; }
+.wsp .tag-project.tag-cyan { --tag-background: #d8eaee; --tag-foreground: #245c6b; --tag-border: #7fa8b2; }
+.wsp .tag-project.tag-amber { --tag-background: #eee5c9; --tag-foreground: #6f520d; --tag-border: #b99b54; }
+.wsp .tag-project.tag-teal { --tag-background: #d5e8e4; --tag-foreground: #1f5c57; --tag-border: #77a49f; }
+.wsp .tag-project.tag-rust { --tag-background: #eddcd4; --tag-foreground: #7a3e29; --tag-border: #bb8068; }
+.wsp .tag-project.tag-blue { --tag-background: #dbe6ef; --tag-foreground: #285473; --tag-border: #829fb5; }
+.wsp .tag-project.tag-neutral { --tag-background: #e8e2d9; --tag-foreground: #554c42; --tag-border: #a99b8c; }
+.wsp .tag-more-mobile { display: none; }
+
+@media (max-width: 760px) {
+  .wsp .record-tags .tag-project:nth-of-type(n + 3) { display: none; }
+  .wsp .tag-more-desktop { display: none; }
+  .wsp .tag-more-mobile { display: inline-block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wsp *,
+  .wsp *::before,
+  .wsp *::after {
+    scroll-behavior: auto !important;
+  }
+}

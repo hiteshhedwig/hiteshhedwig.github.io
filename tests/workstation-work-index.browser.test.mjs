@@ -56,7 +56,7 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
         demoLinks: document.querySelectorAll('.record-meta a[href^="/demo/"]').length,
         rowFrames: document.querySelectorAll("[data-row-gallery]").length,
         imageBackedRows: document.querySelectorAll('[data-row-gallery][data-gallery-count]:not([data-gallery-count="0"])').length,
-        emptyRowFrames: document.querySelectorAll(".record-thumbnail .project-plate").length,
+        emptyRowFrames: document.querySelectorAll(".record-thumbnail .pixel-no-visual").length,
         rowSlides: document.querySelectorAll("[data-row-slide]").length,
         eagerFirstFrames: document.querySelectorAll('[data-row-slide][data-slide-index="0"][loading="eager"]').length,
         lazyFirstFrames: document.querySelectorAll('[data-row-slide][data-slide-index="0"][loading="lazy"]').length,
@@ -65,7 +65,10 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
         repositoriesValid: [...document.querySelectorAll('.record-meta a[target="_blank"]')].every((link) =>
           link.rel.includes("noopener") && link.rel.includes("noreferrer"),
         ),
-        bannedPreviewCopy: /NO VISUAL PREVIEW|record remains available/.test(document.body.textContent),
+        bannedPreviewCopy: /NO VISUAL PREVIEW|record remains available|illustrative project plate/.test(document.body.textContent),
+        projectSpecificPlaceholderSvg: document.querySelectorAll(".pixel-no-visual svg, .project-plate").length,
+        pixelPlaceholders: document.querySelectorAll(".pixel-no-visual").length,
+        noVisualLabels: [...document.querySelectorAll(".pixel-label")].every((label) => label.textContent.trim() === "no visual"),
         previewBars: document.querySelectorAll(".preview-bar").length,
         previewCanvases: document.querySelectorAll(".preview-media").length,
         previewCaptions: document.querySelectorAll(".preview-caption").length,
@@ -95,6 +98,9 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     assert.equal(result.deferredFrames, 10);
     assert.equal(result.selectedCurrent, "true");
     assert.equal(result.bannedPreviewCopy, false);
+    assert.equal(result.projectSpecificPlaceholderSvg, 0);
+    assert.equal(result.pixelPlaceholders, 4);
+    assert.equal(result.noVisualLabels, true);
     assert.equal(result.previewBars, 1);
     assert.equal(result.previewCanvases, 1);
     assert.equal(result.previewCaptions, 1);
@@ -145,11 +151,11 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     const work = await page.evaluate(() => {
       const color = (selector, property) => getComputedStyle(document.querySelector(selector))[property];
       return {
-        canvas: color(".registry-shell", "backgroundColor"),
+        canvas: color(".wsp", "backgroundColor"),
         panel: color(".registry-pane", "backgroundColor"),
-        nav: color(".directory-nav", "backgroundColor"),
-        title: color(".title-bar", "backgroundColor"),
-        text: color(".registry-shell", "color"),
+        nav: color(".dirnav", "backgroundColor"),
+        title: color(".titlebar", "backgroundColor"),
+        text: color(".wsp", "color"),
         muted: color(".record-description", "color"),
         border: color(".registry-pane", "borderRightColor"),
         link: color(".record-title", "color"),
@@ -160,6 +166,25 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     assert.notEqual(work.canvas, "rgb(37, 42, 46)");
     assert.equal(work.canvas, "rgb(201, 206, 212)");
     assert.equal(work.panel, "rgb(238, 240, 242)");
+
+    const sharedRhythm = await page.evaluate(() => {
+      const dimensions = (selector) => {
+        const element = document.querySelector(selector);
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return { height: rect.height, padding: style.padding, border: style.borderTopColor };
+      };
+      return {
+        shellWidth: document.querySelector(".shell").getBoundingClientRect().width,
+        title: dimensions(".titlebar"),
+        nav: dimensions(".dirnav"),
+        label: dimensions(".panel-label"),
+      };
+    });
+    assert.equal(sharedRhythm.shellWidth, 1120);
+    assert.equal(sharedRhythm.title.height, 41.1875);
+    assert.equal(sharedRhythm.nav.height, 35.515625);
+    assert.equal(sharedRhythm.label.height, 34.8125);
     await context.close();
   });
 
@@ -171,8 +196,8 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     const colors = await page.evaluate(() => {
       return {
         metadata: [getComputedStyle(document.querySelector(".record-meta")).color, getComputedStyle(document.querySelector(".registry-pane")).backgroundColor],
-        group: [getComputedStyle(document.querySelector(".group-heading")).color, getComputedStyle(document.querySelector(".group-heading")).backgroundColor],
-        plate: [getComputedStyle(document.querySelector(".project-plate .plate-label")).color, getComputedStyle(document.querySelector(".project-plate")).backgroundColor],
+        group: [getComputedStyle(document.querySelector(".group-heading")).color, getComputedStyle(document.querySelector(".registry-pane")).backgroundColor],
+        placeholder: [getComputedStyle(document.querySelector(".pixel-label")).color, getComputedStyle(document.querySelector(".pixel-no-visual")).backgroundColor],
       };
     });
 
@@ -189,6 +214,42 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     for (const [label, pair] of Object.entries(colors)) {
       assert.ok(ratio(pair) >= 4.5, `${label} contrast ${ratio(pair).toFixed(2)} is below 4.5:1`);
     }
+    await context.close();
+  });
+
+  await t.test("generic pixel placeholders animate deterministically without project-specific diagrams", async () => {
+    const context = await browser.newContext({ reducedMotion: "no-preference", viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(ROUTE, { waitUntil: "networkidle" });
+    const result = await page.evaluate(() => {
+      const placeholder = document.querySelector(".pixel-no-visual");
+      const pixel = placeholder.querySelector(".pixel");
+      const scan = placeholder.querySelector(".scan-line");
+      return {
+        count: document.querySelectorAll(".pixel-no-visual").length,
+        pixelsPerPlaceholder: [...document.querySelectorAll(".pixel-no-visual")].map((item) => item.querySelectorAll(".pixel").length),
+        label: placeholder.querySelector(".pixel-label").textContent.trim(),
+        accessibleName: placeholder.getAttribute("aria-label"),
+        pixelAnimation: getComputedStyle(pixel).animationName,
+        pixelDuration: getComputedStyle(pixel).animationDuration,
+        scanAnimation: getComputedStyle(scan).animationName,
+        svgCount: document.querySelectorAll(".pixel-no-visual svg").length,
+        canvasCount: document.querySelectorAll(".pixel-no-visual canvas").length,
+      };
+    });
+    assert.equal(result.count, 4);
+    assert.deepEqual(result.pixelsPerPlaceholder, [20, 20, 20, 20]);
+    assert.equal(result.label, "no visual");
+    assert.equal(result.accessibleName, "No project image is currently available.");
+    assert.equal(result.pixelAnimation, "pixel-flicker");
+    assert.equal(result.pixelDuration, "2.4s");
+    assert.equal(result.scanAnimation, "scan-pass");
+    assert.equal(result.svgCount, 0);
+    assert.equal(result.canvasCount, 0);
+    const placeholderMarkup = await page.locator(".pixel-no-visual").evaluateAll((items) => items.map((item) => item.innerHTML).join(" "));
+    const scriptText = await page.locator("script").evaluateAll((scripts) => scripts.map((script) => script.textContent).join(" "));
+    assert.doesNotMatch(placeholderMarkup, /checkerboard|frustum|wireframe|point-cloud|project plate/i);
+    assert.doesNotMatch(scriptText, /Math\.random/);
     await context.close();
   });
 
@@ -211,21 +272,21 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
         .map((value) => value / 255)
         .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
         .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
-      const contrastRatios = () => [...document.querySelectorAll(".technical-tag")].map((tag) => {
+      const contrastRatios = () => [...document.querySelectorAll(".tag-project")].map((tag) => {
         const style = getComputedStyle(tag);
         const values = [luminance(rgba(style.color)), luminance(rgba(style.backgroundColor))].sort((a, b) => b - a);
         return (values[0] + 0.05) / (values[1] + 0.05);
       });
       const lightRatios = contrastRatios();
-      const lightBackgrounds = [...document.querySelectorAll(".record-tags .technical-tag")]
+      const lightBackgrounds = [...document.querySelectorAll(".record-tags .tag-project")]
         .map((tag) => getComputedStyle(tag).backgroundColor);
       document.documentElement.setAttribute("data-theme", "dark");
       const darkRatios = contrastRatios();
-      const darkBackgrounds = [...document.querySelectorAll(".record-tags .technical-tag")]
+      const darkBackgrounds = [...document.querySelectorAll(".record-tags .tag-project")]
         .map((tag) => getComputedStyle(tag).backgroundColor);
       return {
-        classes: [...document.querySelectorAll(".technical-tag")].map((tag) => `${tag.textContent}:${[...tag.classList].find((name) => name.startsWith("tag-tone-"))}`),
-        rowTagMaximum: Math.max(...[...document.querySelectorAll(".record-tags")].map((tags) => tags.querySelectorAll(".technical-tag").length)),
+        classes: [...document.querySelectorAll(".tag-project")].map((tag) => `${tag.textContent.trim()}:${[...tag.classList].find((name) => /^tag-(indigo|cyan|amber|teal|rust|blue|neutral)$/.test(name))}`),
+        rowTagMaximum: Math.max(...[...document.querySelectorAll(".record-tags")].map((tags) => tags.querySelectorAll(".tag-project:not(.tag-more)").length)),
         overflowMarkers: document.querySelectorAll(".tag-more-desktop").length,
         minimumContrast: Math.min(...lightRatios),
         minimumDarkContrast: Math.min(...darkRatios),
@@ -242,7 +303,7 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     assert.equal(result.themeStableBackgrounds, true);
     assert.equal(result.everyTagFilled, true);
     await page.reload({ waitUntil: "networkidle" });
-    const reloadClasses = await page.locator(".technical-tag").evaluateAll((tags) => tags.map((tag) => `${tag.textContent}:${[...tag.classList].find((name) => name.startsWith("tag-tone-"))}`));
+    const reloadClasses = await page.locator(".tag-project").evaluateAll((tags) => tags.map((tag) => `${tag.textContent.trim()}:${[...tag.classList].find((name) => /^tag-(indigo|cyan|amber|teal|rust|blue|neutral)$/.test(name))}`));
     assert.deepEqual(reloadClasses, result.classes);
     await context.close();
   });
@@ -290,9 +351,15 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     const page = await context.newPage();
     await page.goto(ROUTE, { waitUntil: "networkidle" });
 
-    assert.equal(await page.locator("[data-project-plate]").count(), 1);
-    assert.match(await page.locator("[data-project-plate] .project-plate").getAttribute("aria-label"), /Illustrative project plate/);
-    assert.doesNotMatch(await page.locator("body").textContent(), /NO VISUAL PREVIEW|record remains available/);
+    assert.equal(await page.locator("[data-pixel-placeholder]").count(), 1);
+    assert.equal(await page.locator("[data-pixel-placeholder] .pixel-no-visual").getAttribute("aria-label"), "No project image is currently available.");
+    assert.equal((await page.locator("[data-pixel-placeholder] .pixel-label").textContent()).trim(), "no visual");
+    assert.doesNotMatch(await page.locator("body").textContent(), /NO VISUAL PREVIEW|record remains available|illustrative project plate/);
+
+    const previewTags = page.locator(".preview-topics .tag-project");
+    assert.deepEqual(await previewTags.evaluateAll((tags) => tags.map((tag) => tag.textContent.trim())), ["Computer Vision", "C++"]);
+    assert.equal(await previewTags.count(), 2);
+    assert.notEqual(await previewTags.nth(0).evaluate((tag) => getComputedStyle(tag).backgroundColor), await previewTags.nth(1).evaluate((tag) => getComputedStyle(tag).backgroundColor));
 
     await page.locator('[data-project-id="activation-function-ablation-study-for-3d-point-cloud-classification"]').hover();
     assert.equal(await page.locator(".preview-slide").count(), 1);
@@ -320,7 +387,7 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     const liftGallery = page.locator('[data-project-id="liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk"] [data-row-gallery]');
     const activationGallery = page.locator('[data-project-id="activation-function-ablation-study-for-3d-point-cloud-classification"] [data-row-gallery]');
     assert.equal(await activationGallery.locator("[data-row-slide]").count(), 1);
-    assert.equal(await page.locator(".record-thumbnail .project-plate").count(), 3);
+    assert.equal(await page.locator(".record-thumbnail .pixel-no-visual").count(), 3);
     assert.equal(await iptGallery.locator('[data-row-slide=""][data-slide-index="1"]').getAttribute("src"), null);
 
     await page.waitForTimeout(4150);
@@ -385,6 +452,8 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     const rowGallery = page.locator('[data-project-id="liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk"] [data-row-gallery]');
     assert.equal(await rowGallery.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "0");
     assert.equal(await rowGallery.locator('[data-slide-index="1"]').getAttribute("src"), null);
+    assert.equal(await page.locator(".pixel").first().evaluate((pixel) => getComputedStyle(pixel).animationName), "none");
+    assert.equal(await page.locator(".scan-line").first().evaluate((line) => getComputedStyle(line).animationName), "none");
     await context.close();
   });
 
@@ -396,13 +465,16 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     assert.equal(await page.locator(".group-heading").count(), 2);
     assert.equal(await page.locator(".record-title").count(), 10);
     assert.equal(await page.locator("[data-preview-title]").textContent(), "Clean and Neat Implementation of Zhang's Checkerboard calibration");
-    assert.equal(await page.locator("[data-project-plate]").count(), 1);
-    assert.equal(await page.locator(".record-thumbnail .project-plate").count(), 3);
-    assert.doesNotMatch(await page.locator("body").textContent(), /NO VISUAL PREVIEW|record remains available/);
+    assert.equal(await page.locator("[data-pixel-placeholder]").count(), 1);
+    assert.equal(await page.locator(".record-thumbnail .pixel-no-visual").count(), 3);
+    assert.equal(await page.locator(".pixel-label").first().textContent(), "no visual");
+    assert.doesNotMatch(await page.locator("body").textContent(), /NO VISUAL PREVIEW|record remains available|illustrative project plate/);
     assert.equal(await page.locator("[data-row-gallery]").count(), 10);
     assert.equal(await page.locator("[data-row-slide][src]").count(), 7);
     assert.equal(await page.locator("[data-row-slide][data-src]").count(), 10);
-    assert.equal(await page.locator(".technical-tag").count() > 0, true);
+    assert.equal(await page.locator(".tag-project").count() > 0, true);
+    const pixelAnimation = await page.locator(".pixel").first().evaluate((pixel) => getComputedStyle(pixel).animationName);
+    assert.equal(pixelAnimation, "none");
     await context.close();
   });
 
@@ -420,7 +492,7 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
         }).length,
         previewDisplay: getComputedStyle(document.querySelector("[data-preview-pane]")).display,
         visibleTagsPerRow: [...document.querySelectorAll(".record-tags")].map((tags) =>
-          [...tags.querySelectorAll(".technical-tag")].filter((tag) => getComputedStyle(tag).display !== "none").length,
+          [...tags.querySelectorAll(".tag-project")].filter((tag) => getComputedStyle(tag).display !== "none").length,
         ),
       }));
       assert.equal(result.overflow, 0, `overflow at ${viewport.width}px`);
@@ -428,7 +500,7 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
       assert.equal(result.visibleDescriptions, 10);
       if (viewport.width <= 760) {
         assert.equal(result.previewDisplay, "none");
-        assert.ok(result.visibleTagsPerRow.every((count) => count <= 2));
+        assert.ok(result.visibleTagsPerRow.every((count) => count <= 3));
       }
       await context.close();
     }

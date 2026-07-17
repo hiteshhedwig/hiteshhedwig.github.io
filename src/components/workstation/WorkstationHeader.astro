@@ -1,0 +1,135 @@
+---
+interface Props {
+  mode: "home" | "work";
+  active?: "index" | "work";
+}
+
+const { mode, active } = Astro.props;
+const navItems = [
+  { label: "index", href: "/" },
+  { label: "work", href: "/projects" },
+  { label: "demo", href: "/demos" },
+  { label: "notes", href: "/research" },
+  { label: "journal", href: "/blog" },
+  { label: "contact", href: "/about" },
+];
+---
+
+<header class:list={["titlebar", mode === "work" && "is-work"]} data-scope-header={mode === "home" ? "" : undefined}>
+  <p class="title">hitesh.one</p>
+  {mode === "home" ? (
+    <div class="scope-rail" data-scope-rail>
+      <span class="sr-only">Areas of focus: perception, geometry, and robotics.</span>
+      <span class="scope-static" aria-hidden="true">perception · geometry · robotics</span>
+      <span class="scope-motion" aria-hidden="true" data-scope-motion>
+        <span class="scope-word scope-perception" data-scope-word>perception</span>
+        <span class="scope-word scope-geometry" data-scope-word>geometry</span>
+        <span class="scope-word scope-robotics" data-scope-word>robotics</span>
+      </span>
+    </div>
+  ) : (
+    <p class="title-path">/ work.index</p>
+  )}
+  <p class="title-meta">{mode === "home" ? "personal research index" : "project registry"}</p>
+</header>
+<nav class="dirnav" aria-label="Site">
+  {navItems.map((item) => (
+    <a href={item.href} aria-current={item.label === active ? "page" : undefined}>{item.label}</a>
+  ))}
+</nav>
+
+<style>
+  .titlebar {
+    display: grid;
+    grid-template-columns: auto minmax(16rem, 1fr) auto;
+    align-items: center;
+    gap: 0.35rem 1rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid #1d1f23;
+    background: #2b2e33;
+    color: #e8eaec;
+  }
+
+  .title {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .title-meta,
+  .title-path {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+  }
+
+  .title-meta { color: #9aa0a8; }
+  .title-path { color: #d4c39b; }
+  .titlebar.is-work { min-height: 41.1875px; }
+
+  .scope-rail {
+    position: relative;
+    min-width: 0;
+    height: 1.35rem;
+    overflow: hidden;
+    border-inline: 1px solid #444950;
+    box-shadow: inset 0 1px 0 rgba(232, 234, 236, 0.05), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.35rem;
+    white-space: nowrap;
+  }
+
+  .scope-static {
+    display: block;
+    overflow: hidden;
+    padding: 0 0.55rem;
+    color: #aeb3ba;
+    text-align: center;
+    text-overflow: ellipsis;
+  }
+
+  .scope-motion { display: none; position: absolute; inset: 0; }
+  .scope-word { position: absolute; top: 0; left: 0; will-change: transform; }
+  .scope-perception { color: #86aaa7; }
+  .scope-geometry { color: #c7b98f; }
+  .scope-robotics { color: #bd8067; }
+  :global([data-js]) .scope-motion { display: block; visibility: hidden; }
+  :global([data-js]) .scope-rail.is-ready .scope-static { visibility: hidden; }
+  :global([data-js]) .scope-rail.is-ready .scope-motion { visibility: visible; }
+
+  .dirnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.4rem;
+    margin-bottom: 1.2rem;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--w-edge-dk);
+    border-top: 0;
+    background: var(--w-panel);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .dirnav :global(a) { text-decoration: none; }
+  .dirnav :global(a[aria-current]) { color: var(--w-teal); font-weight: 500; }
+  .dirnav :global(a:hover) { background: var(--w-link); color: var(--w-panel); }
+
+  @media (max-width: 700px) {
+    .titlebar:not(.is-work) { grid-template-columns: minmax(0, 1fr) auto; }
+    .titlebar.is-work { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; }
+    .scope-rail { grid-column: 1 / -1; grid-row: 2; }
+    .scope-static { text-align: left; }
+    :global([data-js]) .scope-static { visibility: visible !important; }
+    :global([data-js]) .scope-motion { display: none !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global([data-js]) .scope-static { visibility: visible !important; }
+    :global([data-js]) .scope-motion { display: none !important; }
+  }
+
+  @media (max-width: 390px) {
+    .titlebar.is-work .title-meta { display: none; }
+  }
+</style>

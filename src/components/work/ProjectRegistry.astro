@@ -1,6 +1,9 @@
 ---
 import { getCollection } from "astro:content";
-import ProjectPlate from "./ProjectPlate.astro";
+import PixelNoVisual from "./PixelNoVisual.astro";
+import WorkstationHeader from "../workstation/WorkstationHeader.astro";
+import WorkstationTag from "../workstation/WorkstationTag.astro";
+import "../../styles/workstation.css";
 
 const statusOrder = ["Active", "Completed", "Open Source", "Archived"] as const;
 const statusRank = new Map(statusOrder.map((status, index) => [status, index]));
@@ -23,23 +26,6 @@ const tagTone = (tag: string) => {
   const hash = Array.from(tag.toLowerCase()).reduce((sum, character) => sum + character.charCodeAt(0), 0);
   return tagToneNames[hash % tagToneNames.length];
 };
-
-type PlateKind = "calibration" | "vision" | "spatial" | "general";
-const projectPlateKind = (title: string, tags: string[]): PlateKind => {
-  const signal = `${title} ${tags.join(" ")}`.toLowerCase();
-  if (/calibrat|checkerboard|projection/.test(signal)) return "calibration";
-  if (/sfm|3d|lidar|point cloud|geometry/.test(signal)) return "spatial";
-  if (/vision|image|yolo|tracking|reid/.test(signal)) return "vision";
-  return "general";
-};
-
-const projectInitials = (title: string) => title
-  .replace(/[^a-zA-Z0-9 ]/g, " ")
-  .split(/\s+/)
-  .filter((word) => word && !/^(a|an|and|for|of|the|to|in)$/i.test(word))
-  .slice(0, 2)
-  .map((word) => word[0].toUpperCase())
-  .join("") || "PR";
 
 const projects = (await getCollection("projects"))
   .sort((a, b) => {
@@ -68,18 +54,12 @@ const projects = (await getCollection("projects"))
       order: entry.data.order,
       tags: entry.data.tags,
       tagItems: entry.data.tags.map((tag) => ({ label: tag, tone: tagTone(tag) })),
-      plateKind: projectPlateKind(entry.data.title, entry.data.tags),
-      plateInitials: projectInitials(entry.data.title),
       images: entry.data.images,
       links: entry.data.links,
       repository,
       demoPath: entry.data.demoPath,
-      demoVideo: entry.data.demoVideo,
       projectHref: `/projects/${entry.id}`,
       demoHref: entry.data.demoPath ? `/demo/${entry.id}` : undefined,
-      videoHref: entry.data.demoVideo
-        ? `https://www.youtube.com/watch?v=${entry.data.demoVideo}`
-        : undefined,
     };
   });
 
@@ -93,42 +73,17 @@ const demoCount = projects.filter((project) => project.demoHref).length;
 const initialProject = projects[0];
 const serializedProjects = JSON.stringify(projects).replace(/</g, "\\u003c");
 
-const navItems = [
-  { label: "index", href: "/" },
-  { label: "work", href: "/projects", active: true },
-  { label: "demo", href: "/demos" },
-  { label: "notes", href: "/research" },
-  { label: "journal", href: "/blog" },
-  { label: "contact", href: "/about" },
-];
-
 const plural = (count: number, one: string, many = `${one}s`) =>
   `${count} ${count === 1 ? one : many}`;
 ---
 
-<div class="registry-shell">
-  <header class="registry-header">
-    <div class="title-bar">
-      <a class="site-name" href="/">hitesh.one</a>
-      <span class="title-divider" aria-hidden="true">/</span>
-      <span class="title-path">work.index</span>
-      <span class="title-context">project registry</span>
-    </div>
-
-    <nav class="directory-nav" aria-label="Primary navigation">
-      <ul>
-        {navItems.map((item) => (
-          <li>
-            <a href={item.href} aria-current={item.active ? "page" : undefined}>{item.label}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  </header>
+<div class="wsp registry-shell">
+  <div class="shell">
+    <WorkstationHeader mode="work" active="work" />
 
   <main id="main" class="registry-main">
-    <section class="registry-intro" aria-labelledby="work-title">
-      <p class="eyebrow">WORK / PROJECT REGISTRY</p>
+    <section class="panel registry-intro" aria-labelledby="work-title">
+      <p class="panel-label eyebrow">WORK / PROJECT REGISTRY</p>
       <div class="intro-grid">
         <div>
           <h1 id="work-title">Work</h1>
@@ -147,12 +102,12 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     </section>
 
     <div class="registry-layout">
-      <section class="registry-pane" aria-labelledby="registry-heading">
+      <section class="panel registry-pane" aria-labelledby="registry-heading">
         <h2 id="registry-heading" class="visually-hidden">Project registry</h2>
 
         {groups.map((group) => (
           <section class="registry-group" aria-labelledby={`group-${group.status.toLowerCase().replace(/\s+/g, "-")}`}>
-            <h3 id={`group-${group.status.toLowerCase().replace(/\s+/g, "-")}`} class="group-heading">
+            <h3 id={`group-${group.status.toLowerCase().replace(/\s+/g, "-")}`} class="panel-label group-heading">
               <span>{group.status.toUpperCase()}</span>
               <span>{String(group.projects.length).padStart(2, "0")} RECORDS</span>
             </h3>
@@ -192,13 +147,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
                         />
                       ))
                     ) : (
-                      <ProjectPlate
-                        title={project.title}
-                        recordId={project.recordId}
-                        initials={project.plateInitials}
-                        kind={project.plateKind}
-                        compact
-                      />
+                      <PixelNoVisual compact />
                     )}
                   </div>
                   <div class="record-body">
@@ -221,13 +170,13 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 
                     <div class="record-tags" aria-label="Project topics">
                       {project.tagItems.slice(0, 3).map((tag) => (
-                        <span class={`technical-tag tag-tone-${tag.tone}`}>{tag.label}</span>
+                        <WorkstationTag tone={tag.tone}>{tag.label}</WorkstationTag>
                       ))}
                       {project.tagItems.length > 3 && (
-                        <span class="tag-more tag-more-desktop">+{project.tagItems.length - 3}</span>
+                        <WorkstationTag tone="neutral" class="tag-more tag-more-desktop">+{project.tagItems.length - 3}</WorkstationTag>
                       )}
                       {project.tagItems.length > 2 && (
-                        <span class="tag-more tag-more-mobile">+{project.tagItems.length - 2}</span>
+                        <WorkstationTag tone="neutral" class="tag-more tag-more-mobile">+{project.tagItems.length - 2}</WorkstationTag>
                       )}
                     </div>
 
@@ -256,8 +205,8 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 
       {initialProject && (
         <aside class="preview-pane" aria-label="Selected project preview" data-preview-pane>
-          <div class="preview-panel">
-            <div class="preview-bar">
+          <div class="panel preview-panel">
+            <div class="panel-label preview-bar">
               <span data-preview-record>{initialProject.recordId}</span>
               <span data-preview-year>{initialProject.year}</span>
               <span data-preview-status>{initialProject.status.toUpperCase()}</span>
@@ -272,13 +221,8 @@ const plural = (count: number, one: string, many = `${one}s`) =>
                   data-slide-index="0"
                 />
               ) : (
-                <div class="preview-plate" data-project-plate>
-                  <ProjectPlate
-                    title={initialProject.title}
-                    recordId={initialProject.recordId}
-                    initials={initialProject.plateInitials}
-                    kind={initialProject.plateKind}
-                  />
+                <div class="preview-placeholder" data-pixel-placeholder>
+                  <PixelNoVisual />
                 </div>
               )}
             </div>
@@ -289,10 +233,10 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 
               <div class="preview-topics" data-preview-topics aria-label="Project topics">
                 {initialProject.tagItems.slice(0, 6).map((tag) => (
-                  <span class={`technical-tag tag-tone-${tag.tone}`}>{tag.label}</span>
+                  <WorkstationTag tone={tag.tone}>{tag.label}</WorkstationTag>
                 ))}
                 {initialProject.tagItems.length > 6 && (
-                  <span class="tag-more">+{initialProject.tagItems.length - 6}</span>
+                  <WorkstationTag tone="neutral" class="tag-more">+{initialProject.tagItems.length - 6}</WorkstationTag>
                 )}
               </div>
 
@@ -301,9 +245,6 @@ const plural = (count: number, one: string, many = `${one}s`) =>
                 {initialProject.demoHref && <a href={initialProject.demoHref}>demo</a>}
                 {initialProject.repository && (
                   <a href={initialProject.repository.href} target="_blank" rel="noopener noreferrer">repository</a>
-                )}
-                {initialProject.videoHref && (
-                  <a href={initialProject.videoHref} target="_blank" rel="noopener noreferrer">video</a>
                 )}
               </div>
             </div>
@@ -317,6 +258,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     <span>hitesh.one / work.index</span>
     <a href="/about">contact</a>
   </footer>
+  </div>
 </div>
 
 <script type="application/json" id="project-registry-data" set:html={serializedProjects}></script>
@@ -336,16 +278,12 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     order: number;
     tags: string[];
     tagItems: ProjectTag[];
-    plateKind: string;
-    plateInitials: string;
     images: ProjectImage[];
     links: ProjectLink[];
     repository?: ProjectLink;
     demoPath?: string;
-    demoVideo?: string;
     projectHref: string;
     demoHref?: string;
-    videoHref?: string;
   };
 
   const dataNode = document.querySelector<HTMLScriptElement>("#project-registry-data");
@@ -548,14 +486,14 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 
       if (project.images.length === 0) {
         const wrapper = document.createElement("div");
-        wrapper.className = "preview-plate";
-        wrapper.dataset.projectPlate = "";
+        wrapper.className = "preview-placeholder";
+        wrapper.dataset.pixelPlaceholder = "";
         const row = rows.find((candidate) => candidate.dataset.projectId === project.id);
-        const sourcePlate = row?.querySelector<HTMLElement>(".project-plate");
-        if (sourcePlate) {
-          const plate = sourcePlate.cloneNode(true) as HTMLElement;
-          plate.classList.remove("is-compact");
-          wrapper.append(plate);
+        const sourcePlaceholder = row?.querySelector<HTMLElement>(".pixel-no-visual");
+        if (sourcePlaceholder) {
+          const placeholder = sourcePlaceholder.cloneNode(true) as HTMLElement;
+          placeholder.classList.remove("is-compact");
+          wrapper.append(placeholder);
         }
         media.append(wrapper);
         return;
@@ -618,12 +556,12 @@ const plural = (count: number, one: string, many = `${one}s`) =>
         const tagNodes = project.tagItems.slice(0, 6).map((tag) => {
           const item = document.createElement("span");
           item.textContent = tag.label;
-          item.className = `technical-tag tag-tone-${tag.tone}`;
+          item.className = `tag tag-${tag.tone} tag-project`;
           return item;
         });
         if (project.tagItems.length > 6) {
           const more = document.createElement("span");
-          more.className = "tag-more";
+          more.className = "tag tag-neutral tag-project tag-more";
           more.textContent = `+${project.tagItems.length - 6}`;
           tagNodes.push(more);
         }
@@ -634,7 +572,6 @@ const plural = (count: number, one: string, many = `${one}s`) =>
         const links = [createAction("open record", project.projectHref)];
         if (project.demoHref) links.push(createAction("demo", project.demoHref));
         if (project.repository) links.push(createAction("repository", project.repository.href, true));
-        if (project.videoHref) links.push(createAction("video", project.videoHref, true));
         actions.replaceChildren(...links);
       }
 
@@ -690,6 +627,10 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     previewPane.addEventListener("focusin", updatePlayback);
     previewPane.addEventListener("focusout", () => window.setTimeout(updatePlayback, 0));
     const updateVisibilityPlayback = () => {
+      document.querySelectorAll<HTMLElement>(".pixel-no-visual").forEach((placeholder) => {
+        if (document.hidden) placeholder.dataset.paused = "";
+        else delete placeholder.dataset.paused;
+      });
       updatePlayback();
       syncRowGalleries(!document.hidden);
     };
@@ -710,96 +651,26 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 
 <style>
   .registry-shell {
-    /* Exact light-theme family from the approved Workstation homepage. */
-    --ws-canvas: #c9ced4;
-    --ws-panel: #eef0f2;
-    --ws-panel-alt: #f4f6f8;
-    --ws-edge-light: #fafbfc;
-    --ws-title: #2b2e33;
-    --ws-title-text: #e8eaec;
-    --ws-ink: #23262b;
-    --ws-muted: #4c5158;
-    --ws-dim: #71777f;
-    --ws-faint: color-mix(in srgb, var(--ws-ink) 72%, var(--ws-dim));
-    --ws-rule: #b3b9c1;
-    --ws-rule-dark: #969ca6;
-    --ws-link: #1c3f8f;
-    --ws-teal: #2b6f6a;
-    --ws-amber: #9a6c12;
-    --ws-rust: #a1522f;
-    --ws-indigo: #4f5b8f;
-    --ws-cyan: #38708a;
-    --ws-blue: #466882;
-    --ws-neutral: #6a6055;
+    --ws-canvas: var(--w-canvas);
+    --ws-panel: var(--w-panel);
+    --ws-panel-alt: var(--w-panel-soft);
+    --ws-edge-light: var(--w-edge-lt);
+    --ws-ink: var(--w-ink);
+    --ws-muted: var(--w-soft);
+    --ws-dim: var(--w-dim);
+    --ws-faint: color-mix(in srgb, var(--w-ink) 72%, var(--w-dim));
+    --ws-rule: var(--w-line);
+    --ws-rule-dark: var(--w-edge-dk);
+    --ws-link: var(--w-link);
+    --ws-teal: var(--w-teal);
+    --ws-amber: var(--w-amber);
+    --ws-rust: var(--w-rust);
     --ws-selected: #e4e8eb;
-    --ws-hover: #f4f6f8;
+    --ws-hover: var(--w-panel-soft);
     --ws-media: #23262b;
     min-height: 100vh;
-    color-scheme: light;
-    background: var(--ws-canvas);
-    color: var(--ws-ink);
-    font-family: "Inter Variable", Inter, sans-serif;
-    padding: 18px;
   }
 
-  .registry-header,
-  .registry-main,
-  .registry-footer {
-    width: min(100%, 1200px);
-    margin-inline: auto;
-  }
-
-  .registry-header {
-    border: 1px solid var(--ws-rule-dark);
-    background: var(--ws-panel);
-  }
-
-  .title-bar {
-    min-height: 42px;
-    display: grid;
-    grid-template-columns: auto auto 1fr auto;
-    align-items: center;
-    gap: 0.65rem;
-    padding: 0.62rem 0.8rem;
-    background: var(--ws-title);
-    color: var(--ws-title-text);
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.035em;
-  }
-
-  .site-name {
-    color: inherit;
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  .site-name:hover,
-  .site-name:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .title-divider { color: #9ba4a8; }
-  .title-path { color: #d4c39b; }
-  .title-context { color: #b8c1c4; text-transform: lowercase; }
-
-  .directory-nav {
-    border-top: 1px solid var(--ws-rule-dark);
-    background: var(--ws-panel);
-    padding: 0.42rem 0.72rem;
-  }
-
-  .directory-nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem 1.1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .directory-nav a,
   .record-title,
   .record-meta a,
   .preview-actions a,
@@ -811,37 +682,8 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     transition: color 160ms ease, text-underline-offset 160ms ease, text-decoration-color 160ms ease;
   }
 
-  .directory-nav a {
-    display: inline-block;
-    padding: 0.2rem 0;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.72rem;
-  }
+  .registry-main { min-width: 0; }
 
-  .directory-nav a[aria-current="page"] {
-    color: var(--ws-rust);
-    font-weight: 500;
-    text-decoration-thickness: 2px;
-  }
-
-  a:focus-visible {
-    outline: 2px solid var(--ws-rust);
-    outline-offset: 3px;
-  }
-
-  .registry-main {
-    margin-top: 12px;
-  }
-
-  .registry-intro {
-    border: 1px solid;
-    border-color: var(--ws-edge-light) var(--ws-rule-dark) var(--ws-rule-dark) var(--ws-edge-light);
-    outline: 1px solid var(--ws-rule-dark);
-    background: var(--ws-panel);
-    padding: 1rem 1.1rem;
-  }
-
-  .eyebrow,
   .registry-counts,
   .group-heading,
   .record-index,
@@ -850,13 +692,6 @@ const plural = (count: number, one: string, many = `${one}s`) =>
   .preview-bar,
   .registry-footer {
     font-family: "JetBrains Mono", monospace;
-  }
-
-  .eyebrow {
-    margin: 0 0 0.55rem;
-    color: var(--ws-teal);
-    font-size: 0.66rem;
-    letter-spacing: 0.08em;
   }
 
   .intro-grid {
@@ -903,35 +738,20 @@ const plural = (count: number, one: string, many = `${one}s`) =>
   .registry-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.42fr) minmax(320px, 1fr);
-    gap: 20px;
+    gap: 1.2rem;
     align-items: start;
-    margin-top: 14px;
   }
 
   .registry-pane,
-  .preview-panel {
-    border: 1px solid;
-    border-color: var(--ws-edge-light) var(--ws-rule-dark) var(--ws-rule-dark) var(--ws-edge-light);
-    outline: 1px solid var(--ws-rule-dark);
-    background: var(--ws-panel);
-  }
+  .preview-panel { margin-bottom: 0; padding: 0; }
 
   .registry-group + .registry-group {
     border-top: 1px solid var(--ws-rule-dark);
   }
 
   .group-heading {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
     margin: 0;
-    padding: 0.48rem 0.62rem;
-    border-bottom: 1px solid var(--ws-rule);
-    background: var(--ws-panel-alt);
-    color: var(--ws-teal);
-    font-size: 0.62rem;
-    font-weight: 500;
-    letter-spacing: 0.065em;
+    padding-inline: 0.9rem;
   }
 
   .group-heading span:last-child { color: var(--ws-muted); }
@@ -1060,36 +880,6 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 
   .record-tags { margin-top: 0.48rem; }
 
-  .technical-tag,
-  .tag-more {
-    --tag-background: #d5e8e4;
-    --tag-foreground: #1f5c57;
-    --tag-border: #77a49f;
-    border: 1px solid var(--tag-border);
-    border-radius: 3px;
-    background: var(--tag-background);
-    color: var(--tag-foreground);
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.54rem;
-    line-height: 1.25;
-    padding: 0.16rem 0.32rem;
-  }
-
-  .tag-tone-indigo { --tag-background: #dde1f1; --tag-foreground: #364477; --tag-border: #8b96bd; }
-  .tag-tone-cyan { --tag-background: #d8eaee; --tag-foreground: #245c6b; --tag-border: #7fa8b2; }
-  .tag-tone-amber { --tag-background: #eee5c9; --tag-foreground: #6f520d; --tag-border: #b99b54; }
-  .tag-tone-teal { --tag-background: #d5e8e4; --tag-foreground: #1f5c57; --tag-border: #77a49f; }
-  .tag-tone-rust { --tag-background: #eddcd4; --tag-foreground: #7a3e29; --tag-border: #bb8068; }
-  .tag-tone-blue { --tag-background: #dbe6ef; --tag-foreground: #285473; --tag-border: #829fb5; }
-  .tag-tone-neutral { --tag-background: #e8e2d9; --tag-foreground: #554c42; --tag-border: #a99b8c; }
-  .tag-more {
-    --tag-background: #e2e6e9;
-    --tag-foreground: #4f5961;
-    --tag-border: #a5adb3;
-    color: var(--ws-faint);
-  }
-  .tag-more-mobile { display: none; }
-
   .record-meta {
     display: flex;
     flex-wrap: wrap;
@@ -1110,21 +900,12 @@ const plural = (count: number, one: string, many = `${one}s`) =>
   .preview-panel { overflow: hidden; }
 
   .preview-bar {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 36px;
-    align-items: center;
-    padding: 0.45rem 0.62rem;
-    border-bottom: 1px solid var(--ws-rule-dark);
-    background: var(--ws-title);
-    color: var(--ws-title-text);
-    font-size: 0.61rem;
-    letter-spacing: 0.06em;
+    margin: 0;
+    padding-inline: 0.9rem;
   }
 
-  .preview-bar span:last-child { color: #d4c39b; }
-  .preview-bar span:nth-child(2) { color: #aeb4bb; }
+  .preview-bar span:last-child { color: var(--ws-rust); }
+  .preview-bar span:nth-child(2) { color: var(--ws-muted); }
 
   .preview-media {
     position: relative;
@@ -1152,7 +933,7 @@ const plural = (count: number, one: string, many = `${one}s`) =>
 
   .preview-slide.is-visible { opacity: 1; }
 
-  .preview-plate { position: absolute; inset: 12px; }
+  .preview-placeholder { position: absolute; inset: 12px; }
 
   .preview-caption { padding: 0.78rem 0.9rem 0.88rem; }
 
@@ -1171,11 +952,11 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     font-size: 0.78rem;
     line-height: 1.45;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
   }
 
   .preview-topics { margin-top: 0.55rem; }
-  .preview-topics .technical-tag { font-size: 0.55rem; padding: 0.16rem 0.32rem; }
+  .preview-topics .tag-project { font-size: 0.56rem; }
 
   .preview-actions {
     display: flex;
@@ -1224,14 +1005,6 @@ const plural = (count: number, one: string, many = `${one}s`) =>
   }
 
   @media (max-width: 760px) {
-    .registry-shell { padding: 10px; }
-
-    .title-bar {
-      grid-template-columns: auto auto 1fr;
-    }
-
-    .title-context { display: none; }
-
     .intro-grid { grid-template-columns: 1fr; gap: 0.8rem; }
     .registry-counts { justify-content: flex-start; }
 
@@ -1253,18 +1026,11 @@ const plural = (count: number, one: string, many = `${one}s`) =>
     .record-title-line { display: block; }
     .record-status { display: inline-block; margin-top: 0.28rem; }
     .record-description { font-size: 0.75rem; }
-    .record-tags .technical-tag:nth-of-type(n + 3) { display: none; }
-    .tag-more-desktop { display: none; }
-    .tag-more-mobile { display: inline-block; }
     .registry-footer { margin-top: 10px; }
   }
 
   @media (max-width: 420px) {
-    .title-bar { gap: 0.42rem; padding-inline: 0.62rem; }
-    .directory-nav ul { gap-inline: 0.82rem; }
-    .registry-intro { padding: 0.85rem; }
     .registry-counts { font-size: 0.59rem; }
-    .group-heading { font-size: 0.58rem; }
     .record-index { padding-inline: 0.42rem; }
     .project-row { grid-template-columns: 36px 104px minmax(0, 1fr); }
     .record-thumbnail { width: 96px; margin-left: 0.32rem; }

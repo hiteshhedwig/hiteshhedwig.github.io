@@ -1,0 +1,19 @@
+---
+type Tone = "indigo" | "cyan" | "amber" | "teal" | "rust" | "blue" | "neutral";
+
+interface Props {
+  tone: Tone;
+  variant?: "focus" | "project";
+  as?: "li" | "span";
+  class?: string;
+}
+
+const {
+  tone,
+  variant = "project",
+  as: Element = "span",
+  class: className,
+} = Astro.props;
+---
+
+<Element class:list={["tag", `tag-${tone}`, variant === "project" && "tag-project", className]}><slot /></Element>
