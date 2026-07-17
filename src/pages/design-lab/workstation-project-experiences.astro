@@ -1,0 +1,54 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import WorkstationHeader from "../../components/workstation/WorkstationHeader.astro";
+import WorkstationTag from "../../components/workstation/WorkstationTag.astro";
+import { getWorkstationProjectRecords } from "../../lib/workstation-projects";
+import "../../styles/workstation.css";
+
+const records = getWorkstationProjectRecords(await getCollection("projects"));
+---
+
+<Base title="Workstation Project Experiences" description="Private comparison index for project experience prototypes." noindex canonical={false}>
+  <div class="wsp experience-index">
+    <div class="shell">
+      <WorkstationHeader mode="record" active="work" recordId="projects" />
+      <main id="main">
+        <header>
+          <p>DESIGN LAB / PROJECT EXPERIENCE V2</p>
+          <h1>Workstation Project Experiences</h1>
+          <p>Retro Workstation frame with modern media inspection. These prototypes use the live project collection.</p>
+        </header>
+        <ol>
+          {records.map((record) => (
+            <li>
+              <span>{record.recordId}</span>
+              <div>
+                <a href={record.experienceHref}>{record.title}</a>
+                <p>{record.description}</p>
+                <div>{record.tagItems.slice(0, 3).map((tag) => <WorkstationTag tone={tag.tone}>{tag.label}</WorkstationTag>)}</div>
+              </div>
+              <span>{record.status} / {record.year}</span>
+            </li>
+          ))}
+        </ol>
+      </main>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .experience-index { min-height: 100vh; }
+  header { margin-bottom: 1.2rem; padding: 1rem; border: 1px solid var(--w-edge-dk); background: var(--w-panel); }
+  header > p:first-child { margin: 0; color: var(--w-teal); font-family: var(--font-mono); font-size: var(--fs-label); }
+  h1 { margin: 0.2rem 0; font-family: var(--font-serif); font-size: 2rem; }
+  header > p:last-child { margin: 0; color: var(--w-soft); }
+  ol { margin: 0; padding: 0; border: 1px solid var(--w-edge-dk); background: var(--w-panel); list-style: none; }
+  li { display: grid; grid-template-columns: 3.5rem minmax(0,1fr) auto; gap: 1rem; padding: 0.85rem; border-bottom: 1px solid var(--w-line); }
+  li:last-child { border-bottom: 0; }
+  li > span { color: var(--w-dim); font-family: var(--font-mono); font-size: 0.65rem; }
+  li a { font-size: 0.92rem; font-weight: 600; }
+  li p { margin: 0.25rem 0 0.45rem; color: var(--w-soft); font-size: 0.78rem; }
+  li div div { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  @media(max-width:650px){ li{grid-template-columns:2.8rem minmax(0,1fr)} li>span:last-child{grid-column:2} }
+</style>

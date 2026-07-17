@@ -1,0 +1,412 @@
+---
+import PixelNoVisual from "./PixelNoVisual.astro";
+
+interface ProjectImage {
+  src: string;
+  alt: string;
+}
+
+interface Props {
+  images: ProjectImage[];
+  title: string;
+  recordId: string;
+  demoVideo?: string;
+  demoHref?: string;
+}
+
+const { images, title, recordId, demoVideo, demoHref } = Astro.props;
+const hasGallery = images.length > 0;
+const hasVideo = Boolean(demoVideo);
+const hasDemoOnly = Boolean(demoHref && !demoVideo);
+const hasInteractiveMedia = hasVideo || hasDemoOnly;
+const galleryDialogId = `experience-gallery-${recordId.toLowerCase()}`;
+const videoDialogId = `experience-video-${recordId.toLowerCase()}`;
+const youtubeHref = demoVideo ? `https://www.youtube.com/watch?v=${demoVideo}` : undefined;
+const videoPoster = demoVideo ? `https://img.youtube.com/vi/${demoVideo}/maxresdefault.jpg` : images[0]?.src;
+const containImage = (src: string) => /da2metricdepth|occupancy-grid|projected-road|rgb-input|risk-map|segmentation|3d-pointcloud|basler-image|speed-vs-accuracy|attention-layer|coded-img/i.test(src);
+---
+
+<section
+  class:list={["experience-media", hasInteractiveMedia && hasGallery && "has-pair", !hasInteractiveMedia && hasGallery && "gallery-only", !hasGallery && !hasInteractiveMedia && "no-media"]}
+  aria-labelledby={`media-title-${recordId}`}
+  data-experience-media
+>
+  <div class="section-heading">
+    <h2 id={`media-title-${recordId}`}>project media</h2>
+    <span>{hasGallery ? `${String(images.length).padStart(2, "0")} ${images.length === 1 ? "image" : "images"}` : "visual unavailable"}</span>
+  </div>
+
+  <div class="media-grid">
+    {hasVideo && (
+      <a
+        class="media-card video-card"
+        href={youtubeHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-video-trigger
+        aria-label={`Watch video for ${title}`}
+      >
+        <img src={videoPoster} alt="" loading="eager" decoding="async" aria-hidden="true" />
+        <span class="media-shade" aria-hidden="true"></span>
+        <span class="media-affordance play-affordance" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+        </span>
+        <span class="media-caption"><strong>Watch video</strong><small>opens media viewer</small></span>
+      </a>
+    )}
+
+    {hasDemoOnly && (
+      <a class="media-card demo-card" href={demoHref} aria-label={`Open interactive demo for ${title}`}>
+        {videoPoster ? <img src={videoPoster} alt="" loading="eager" decoding="async" aria-hidden="true" /> : <PixelNoVisual />}
+        <span class="media-shade" aria-hidden="true"></span>
+        <span class="media-affordance" aria-hidden="true">↗</span>
+        <span class="media-caption"><strong>Open demo</strong><small>interactive project</small></span>
+      </a>
+    )}
+
+    {hasGallery && (
+      <a
+        class="media-card gallery-card"
+        href={images[0].src}
+        data-gallery-trigger
+        aria-label={`Open gallery with ${images.length} ${images.length === 1 ? "image" : "images"} for ${title}`}
+      >
+        <span class:list={["gallery-slides", images.length === 1 && "is-static"]} data-gallery-slides aria-hidden="true">
+          {images.map((image, index) => (
+            <img
+              src={index === 0 ? image.src : undefined}
+              data-src={index > 0 ? image.src : undefined}
+              alt=""
+              class:list={[index === 0 && "is-active", containImage(image.src) && "is-contain", image.src.includes("coded-img-") && "is-tiny"]}
+              loading={index === 0 ? "eager" : "lazy"}
+              decoding="async"
+              data-gallery-slide
+            />
+          ))}
+        </span>
+        <span class="media-shade" aria-hidden="true"></span>
+        <span class="gallery-dots" aria-hidden="true">
+          {images.slice(0, 6).map((_, index) => <span class:list={[index === 0 && "is-active"]} data-gallery-dot></span>)}
+        </span>
+        <span class="media-affordance gallery-affordance" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </span>
+        <span class="media-caption">
+          <strong>Gallery · {images.length} {images.length === 1 ? "image" : "images"}</strong>
+          <small>{images.length > 1 ? "automatic preview · open to inspect" : "open to inspect"}</small>
+        </span>
+      </a>
+    )}
+
+    {!hasGallery && !hasInteractiveMedia && (
+      <div class="no-media-frame"><PixelNoVisual /></div>
+    )}
+  </div>
+
+  {hasGallery && (
+    <noscript>
+      <ul class="static-media-list" aria-label="Project image links">
+        {images.map((image, index) => <li><a href={image.src}>Open image {index + 1}: {image.alt}</a></li>)}
+      </ul>
+    </noscript>
+  )}
+
+  {hasGallery && (
+    <dialog class="inspection-dialog gallery-dialog" data-gallery-dialog aria-labelledby={galleryDialogId}>
+      <div class="dialog-header">
+        <h2 id={galleryDialogId}>{title} · gallery</h2>
+        <button type="button" data-gallery-close aria-label="Close project gallery">close</button>
+      </div>
+      <div class="dialog-stage">
+        {images.length > 1 && <button type="button" class="dialog-step prev" data-gallery-prev aria-label="View previous project image">←</button>}
+        <img src={images[0].src} alt={images[0].alt} data-gallery-dialog-image />
+        {images.length > 1 && <button type="button" class="dialog-step next" data-gallery-next aria-label="View next project image">→</button>}
+      </div>
+      <div class="dialog-footer">
+        <p><span data-gallery-position>01</span> / {String(images.length).padStart(2, "0")}</p>
+        <a href={images[0].src} data-gallery-full target="_blank" rel="noopener">open full-size image</a>
+      </div>
+    </dialog>
+  )}
+
+  {hasVideo && (
+    <dialog class="inspection-dialog video-dialog" data-video-dialog aria-labelledby={videoDialogId}>
+      <div class="dialog-header">
+        <h2 id={videoDialogId}>{title} · video</h2>
+        <button type="button" data-video-close aria-label="Close project video">close</button>
+      </div>
+      <div class="video-frame">
+        <iframe
+          data-video-frame
+          src=""
+          tabindex="-1"
+          title={`${title} project video`}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <p class="video-fallback"><a href={youtubeHref} target="_blank" rel="noopener noreferrer">open video on YouTube</a></p>
+    </dialog>
+  )}
+</section>
+
+<script define:vars={{ projectImages: images, projectVideoId: demoVideo }}>
+  const root = document.querySelector("[data-experience-media]");
+  if (root) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const galleryTrigger = root.querySelector("[data-gallery-trigger]");
+    const gallerySlides = Array.from(root.querySelectorAll("[data-gallery-slide]"));
+    const galleryDots = Array.from(root.querySelectorAll("[data-gallery-dot]"));
+    const galleryDialog = root.querySelector("[data-gallery-dialog]");
+    const galleryDialogImage = root.querySelector("[data-gallery-dialog-image]");
+    const galleryPosition = root.querySelector("[data-gallery-position]");
+    const galleryFull = root.querySelector("[data-gallery-full]");
+    let galleryIndex = 0;
+    let slideshowTimer = 0;
+    let preloadTimer = 0;
+    let slideshowPaused = false;
+    let restoreTarget = null;
+
+    const activateSlide = (nextIndex) => {
+      if (!gallerySlides.length) return;
+      galleryIndex = (nextIndex + gallerySlides.length) % gallerySlides.length;
+      const nextSlide = gallerySlides[galleryIndex];
+      if (!nextSlide.src && nextSlide.dataset.src) nextSlide.src = nextSlide.dataset.src;
+      gallerySlides.forEach((slide, index) => slide.classList.toggle("is-active", index === galleryIndex));
+      galleryDots.forEach((dot, index) => dot.classList.toggle("is-active", index === galleryIndex));
+    };
+
+    const scheduleSlideshow = () => {
+      window.clearTimeout(slideshowTimer);
+      window.clearTimeout(preloadTimer);
+      if (gallerySlides.length < 2 || reducedMotion.matches || slideshowPaused || document.hidden) return;
+      const nextIndex = (galleryIndex + 1) % gallerySlides.length;
+      const nextSlide = gallerySlides[nextIndex];
+      preloadTimer = window.setTimeout(() => {
+        if (!nextSlide.src && nextSlide.dataset.src) nextSlide.src = nextSlide.dataset.src;
+      }, 3600);
+      slideshowTimer = window.setTimeout(() => {
+        if (!nextSlide.src && nextSlide.dataset.src) nextSlide.src = nextSlide.dataset.src;
+        activateSlide(nextIndex);
+        scheduleSlideshow();
+      }, 4200);
+    };
+
+    const setSlideshowPaused = (paused) => {
+      slideshowPaused = paused;
+      if (paused) {
+        window.clearTimeout(slideshowTimer);
+        window.clearTimeout(preloadTimer);
+      }
+      else scheduleSlideshow();
+    };
+
+    galleryTrigger?.addEventListener("pointerenter", () => setSlideshowPaused(true));
+    galleryTrigger?.addEventListener("pointerleave", () => setSlideshowPaused(false));
+    galleryTrigger?.addEventListener("focusin", () => setSlideshowPaused(true));
+    galleryTrigger?.addEventListener("focusout", () => setSlideshowPaused(false));
+    document.addEventListener("visibilitychange", scheduleSlideshow);
+    reducedMotion.addEventListener?.("change", scheduleSlideshow);
+    scheduleSlideshow();
+
+    const dialogIndex = (value) => (value + projectImages.length) % projectImages.length;
+    const showDialogImage = (index) => {
+      galleryIndex = dialogIndex(index);
+      const image = projectImages[galleryIndex];
+      galleryDialogImage.src = image.src;
+      galleryDialogImage.alt = image.alt;
+      galleryPosition.textContent = String(galleryIndex + 1).padStart(2, "0");
+      galleryFull.href = image.src;
+      activateSlide(galleryIndex);
+    };
+
+    galleryTrigger?.addEventListener("click", (event) => {
+      if (!galleryDialog?.showModal) return;
+      event.preventDefault();
+      restoreTarget = galleryTrigger;
+      showDialogImage(galleryIndex);
+      setSlideshowPaused(true);
+      galleryDialog.showModal();
+      galleryDialog.querySelector("[data-gallery-close]")?.focus();
+    });
+    root.querySelector("[data-gallery-close]")?.addEventListener("click", () => galleryDialog.close());
+    root.querySelector("[data-gallery-prev]")?.addEventListener("click", () => showDialogImage(galleryIndex - 1));
+    root.querySelector("[data-gallery-next]")?.addEventListener("click", () => showDialogImage(galleryIndex + 1));
+
+    const videoTrigger = root.querySelector("[data-video-trigger]");
+    const videoDialog = root.querySelector("[data-video-dialog]");
+    const videoFrame = root.querySelector("[data-video-frame]");
+    videoTrigger?.addEventListener("click", (event) => {
+      if (!videoDialog?.showModal) return;
+      event.preventDefault();
+      restoreTarget = videoTrigger;
+      videoFrame.src = `https://www.youtube-nocookie.com/embed/${projectVideoId}?autoplay=1`;
+      videoDialog.showModal();
+      videoDialog.querySelector("[data-video-close]")?.focus();
+    });
+    const closeVideoDialog = () => {
+      videoFrame.src = "";
+      videoDialog.close();
+    };
+    root.querySelector("[data-video-close]")?.addEventListener("click", closeVideoDialog);
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if (videoDialog?.open) {
+        event.preventDefault();
+        closeVideoDialog();
+      } else if (galleryDialog?.open) {
+        event.preventDefault();
+        galleryDialog.close();
+      }
+    }, true);
+
+    const closeByBackdrop = (dialog, event) => {
+      const rect = dialog.getBoundingClientRect();
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (!inside) dialog.close();
+    };
+
+    [galleryDialog, videoDialog].filter(Boolean).forEach((dialog) => {
+      dialog.addEventListener("click", (event) => closeByBackdrop(dialog, event));
+      dialog.addEventListener("close", () => {
+        if (dialog === videoDialog) videoFrame.src = "";
+        if (dialog === galleryDialog) setSlideshowPaused(false);
+        restoreTarget?.focus();
+      });
+      dialog.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          dialog.close();
+        } else if (dialog === galleryDialog && event.key === "ArrowLeft") {
+          event.preventDefault(); showDialogImage(galleryIndex - 1);
+        } else if (dialog === galleryDialog && event.key === "ArrowRight") {
+          event.preventDefault(); showDialogImage(galleryIndex + 1);
+        } else if (event.key === "Tab") {
+          const focusable = Array.from(dialog.querySelectorAll("button:not([disabled]), a[href], iframe"));
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+      });
+    });
+  }
+</script>
+
+<style>
+  .experience-media { margin: 0 0 2.2rem; }
+  .section-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--w-line);
+    color: var(--w-teal);
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .section-heading h2 { margin: 0; font: inherit; }
+  .section-heading span { color: var(--w-dim); font-size: 0.62rem; }
+  .media-grid { display: grid; grid-template-columns: 1fr; gap: 0.8rem; }
+  .has-pair .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .media-card,
+  .no-media-frame {
+    position: relative;
+    min-height: clamp(250px, 30vw, 390px);
+    overflow: hidden;
+    border: 1px solid #626973;
+    border-radius: 6px;
+    background: #24272c;
+    box-shadow: 0 7px 18px rgba(35, 38, 43, 0.1);
+  }
+  .has-pair .media-card { min-height: clamp(230px, 25vw, 330px); }
+  .no-media .media-grid { max-width: 34rem; }
+  .no-media-frame { min-height: 210px; }
+  .media-card { display: block; color: #f1f3f5; text-decoration: none; }
+  .media-card:hover,
+  .media-card:focus-visible { background: #24272c; color: #fff; border-color: var(--w-amber); }
+  .media-card:focus-visible { outline: 3px solid var(--w-amber); outline-offset: 2px; }
+  .media-card > img,
+  .gallery-slides,
+  .gallery-slides img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .media-card > img,
+  .gallery-slides img { object-fit: cover; transition: opacity 600ms ease, filter 200ms ease; }
+  .gallery-slides img { opacity: 0; }
+  .gallery-slides img.is-active { opacity: 1; }
+  .gallery-slides img.is-contain { padding: 0.55rem; background: #24272c; object-fit: contain; }
+  .gallery-slides img.is-tiny { inset: 50% auto auto 50%; width: 94px; height: 94px; transform: translate(-50%, -50%); object-fit: contain; image-rendering: auto; }
+  .media-card:hover img,
+  .media-card:focus-visible img { filter: contrast(1.04); }
+  .media-shade { position: absolute; inset: 34% 0 0; background: linear-gradient(to bottom, transparent, rgba(16, 18, 22, 0.84)); }
+  .media-affordance {
+    position: absolute;
+    top: 50%; left: 50%;
+    display: grid;
+    width: 3.25rem; height: 3.25rem;
+    place-items: center;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(255,255,255,.75);
+    border-radius: 50%;
+    background: rgba(238,240,242,.91);
+    color: #24304c;
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    transition: transform 200ms ease, background 200ms ease;
+  }
+  .media-card:hover .media-affordance,
+  .media-card:focus-visible .media-affordance { transform: translate(-50%, calc(-50% - 2px)); background: #fff; }
+  .media-affordance svg { width: 1.4rem; height: 1.4rem; fill: currentColor; stroke: currentColor; stroke-width: 1.3; }
+  .media-caption { position: absolute; inset: auto 0 0; display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding: 1.8rem 0.9rem 0.75rem; }
+  .media-caption strong { font-size: 0.82rem; font-weight: 600; }
+  .media-caption small { color: #c6cbd1; font-family: var(--font-mono); font-size: 0.57rem; }
+  .gallery-dots { position: absolute; top: 0.75rem; right: 0.75rem; display: flex; gap: 0.3rem; }
+  .gallery-dots span { width: 0.36rem; height: 0.36rem; border-radius: 50%; background: rgba(255,255,255,.42); }
+  .gallery-dots span.is-active { background: #fff; }
+  .static-media-list { margin: 0.7rem 0 0; font-size: 0.8rem; }
+
+  .inspection-dialog {
+    width: min(92vw, 1080px);
+    max-width: none;
+    max-height: 92vh;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #707780;
+    border-radius: 5px;
+    background: #202328;
+    color: #eef0f2;
+  }
+  .inspection-dialog::backdrop { background: rgba(18,20,24,.88); backdrop-filter: blur(3px); }
+  .dialog-header,
+  .dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.65rem 0.8rem; border-bottom: 1px solid #4b5159; font-family: var(--font-mono); font-size: 0.68rem; }
+  .dialog-header h2 { margin: 0; overflow: hidden; font: inherit; text-overflow: ellipsis; white-space: nowrap; }
+  .dialog-header button,
+  .dialog-step { min-width: 2.75rem; min-height: 2.75rem; border: 1px solid #777e87; background: #30343a; color: #eef0f2; font-family: var(--font-mono); }
+  .dialog-stage { position: relative; display: grid; height: min(72vh, 720px); place-items: center; padding: 1rem 4rem; }
+  .dialog-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .dialog-step { position: absolute; top: 50%; transform: translateY(-50%); }
+  .dialog-step.prev { left: 0.65rem; }
+  .dialog-step.next { right: 0.65rem; }
+  .dialog-footer { border-top: 1px solid #4b5159; border-bottom: 0; color: #b8bec5; }
+  .dialog-footer p { margin: 0; }
+  .dialog-footer a,
+  .video-fallback a { color: #bfcdf4; }
+  .video-frame { aspect-ratio: 16 / 9; }
+  .video-frame iframe { width: 100%; height: 100%; border: 0; }
+  .video-fallback { margin: 0; padding: 0.65rem 0.8rem; font-family: var(--font-mono); font-size: 0.68rem; }
+
+  @media (max-width: 720px) {
+    .has-pair .media-grid { grid-template-columns: 1fr; }
+    .media-card { min-height: min(62vw, 310px); }
+    .media-caption { align-items: start; flex-direction: column; gap: 0.1rem; }
+    .dialog-stage { height: 68vh; padding: 0.75rem 3.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-slides img,
+    .media-card img,
+    .media-affordance { transition: none; }
+  }
+</style>

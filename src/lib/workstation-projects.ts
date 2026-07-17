@@ -111,6 +111,7 @@ export function getWorkstationProjectRecords(projects: ProjectEntry[]) {
       demoPath: entry.data.demoPath,
       projectHref: `/projects/${entry.id}`,
       prototypeHref: `/design-lab/workstation-project/${entry.id}`,
+      experienceHref: `/design-lab/workstation-project-experience/${entry.id}`,
       demoHref: entry.data.demoPath ? `/demo/${entry.id}` : undefined,
     };
   });
