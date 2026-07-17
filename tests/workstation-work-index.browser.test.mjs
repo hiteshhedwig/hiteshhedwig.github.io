@@ -54,6 +54,14 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
         firstRecord: rows[0]?.dataset.recordId,
         countText: document.querySelector(".registry-counts")?.textContent.replace(/\s+/g, " ").trim(),
         demoLinks: document.querySelectorAll('.record-meta a[href^="/demo/"]').length,
+        rowFrames: document.querySelectorAll("[data-row-gallery]").length,
+        imageBackedRows: document.querySelectorAll('[data-row-gallery][data-gallery-count]:not([data-gallery-count="0"])').length,
+        emptyRowFrames: document.querySelectorAll(".record-thumbnail-empty").length,
+        rowSlides: document.querySelectorAll("[data-row-slide]").length,
+        eagerFirstFrames: document.querySelectorAll('[data-row-slide][data-slide-index="0"][loading="eager"]').length,
+        lazyFirstFrames: document.querySelectorAll('[data-row-slide][data-slide-index="0"][loading="lazy"]').length,
+        deferredFrames: document.querySelectorAll("[data-row-slide][data-src]:not([src])").length,
+        selectedCurrent: document.querySelector('[data-project-row][data-selected="true"]')?.getAttribute("aria-current"),
         repositoriesValid: [...document.querySelectorAll('.record-meta a[target="_blank"]')].every((link) =>
           link.rel.includes("noopener") && link.rel.includes("noreferrer"),
         ),
@@ -73,6 +81,14 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     assert.match(result.countText, /8 completed/);
     assert.match(result.countText, /3 interactive demos/);
     assert.equal(result.demoLinks, 3);
+    assert.equal(result.rowFrames, 10);
+    assert.equal(result.imageBackedRows, 7);
+    assert.equal(result.emptyRowFrames, 3);
+    assert.equal(result.rowSlides, 17);
+    assert.equal(result.eagerFirstFrames, 3);
+    assert.equal(result.lazyFirstFrames, 4);
+    assert.equal(result.deferredFrames, 10);
+    assert.equal(result.selectedCurrent, "true");
     assert.ok(result.repositoriesValid);
 
     await page.reload({ waitUntil: "networkidle" });
@@ -125,6 +141,51 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     await context.close();
   });
 
+  await t.test("tag tones are stable, restrained, compact, and contrast-safe", async () => {
+    const context = await browser.newContext({ colorScheme: "light", viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(ROUTE, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+    const result = await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d");
+      const rgba = (color) => {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        return [...context.getImageData(0, 0, 1, 1).data];
+      };
+      const luminance = ([r, g, b]) => [r, g, b]
+        .map((value) => value / 255)
+        .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+      const contrastRatios = () => [...document.querySelectorAll(".technical-tag")].map((tag) => {
+        const style = getComputedStyle(tag);
+        const values = [luminance(rgba(style.color)), luminance(rgba(style.backgroundColor))].sort((a, b) => b - a);
+        return (values[0] + 0.05) / (values[1] + 0.05);
+      });
+      const lightRatios = contrastRatios();
+      document.documentElement.setAttribute("data-theme", "dark");
+      const darkRatios = contrastRatios();
+      return {
+        classes: [...document.querySelectorAll(".technical-tag")].map((tag) => `${tag.textContent}:${[...tag.classList].find((name) => name.startsWith("tag-tone-"))}`),
+        rowTagMaximum: Math.max(...[...document.querySelectorAll(".record-tags")].map((tags) => tags.querySelectorAll(".technical-tag").length)),
+        overflowMarkers: document.querySelectorAll(".tag-more-desktop").length,
+        minimumContrast: Math.min(...lightRatios),
+        minimumDarkContrast: Math.min(...darkRatios),
+      };
+    });
+    assert.ok(result.rowTagMaximum <= 3);
+    assert.ok(result.overflowMarkers > 0);
+    assert.ok(result.minimumContrast >= 4.5, `tag contrast ${result.minimumContrast.toFixed(2)} is below 4.5:1`);
+    assert.ok(result.minimumDarkContrast >= 4.5, `dark tag contrast ${result.minimumDarkContrast.toFixed(2)} is below 4.5:1`);
+    await page.reload({ waitUntil: "networkidle" });
+    const reloadClasses = await page.locator(".technical-tag").evaluateAll((tags) => tags.map((tag) => `${tag.textContent}:${[...tag.classList].find((name) => name.startsWith("tag-tone-"))}`));
+    assert.deepEqual(reloadClasses, result.classes);
+    await context.close();
+  });
+
   await t.test("hover and keyboard focus update the selected preview without navigation", async () => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
@@ -173,14 +234,47 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     await context.close();
   });
 
+  await t.test("row thumbnails cover empty, single, lazy multi-image, stagger, and pause states", async () => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(ROUTE, { waitUntil: "domcontentloaded" });
+
+    const iptGallery = page.locator('[data-project-id="ipt-infrastructure-perception-tracking-and-event-analytics"] [data-row-gallery]');
+    const liftGallery = page.locator('[data-project-id="liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk"] [data-row-gallery]');
+    const activationGallery = page.locator('[data-project-id="activation-function-ablation-study-for-3d-point-cloud-classification"] [data-row-gallery]');
+    assert.equal(await activationGallery.locator("[data-row-slide]").count(), 1);
+    assert.equal(await page.locator(".record-thumbnail-empty").count(), 3);
+    assert.equal(await iptGallery.locator('[data-row-slide=""][data-slide-index="1"]').getAttribute("src"), null);
+
+    await page.waitForTimeout(4850);
+    assert.equal(await iptGallery.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "1");
+    assert.equal(await liftGallery.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "0");
+    assert.ok(await iptGallery.locator('[data-slide-index="1"]').getAttribute("src"));
+
+    await page.reload({ waitUntil: "networkidle" });
+    const iptRow = page.locator('[data-project-id="ipt-infrastructure-perception-tracking-and-event-analytics"]');
+    await iptRow.hover();
+    await page.waitForTimeout(5000);
+    assert.equal(await iptRow.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "0");
+
+    await page.reload({ waitUntil: "networkidle" });
+    const liftTitle = page.locator('[data-project-id="liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk"] .record-title');
+    await liftTitle.focus();
+    await page.waitForTimeout(5500);
+    assert.equal(await page.locator('[data-project-id="liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk"] .record-thumbnail-slide.is-visible').getAttribute("data-slide-index"), "0");
+    await context.close();
+  });
+
   await t.test("hover and hidden document states pause the selected slideshow", async () => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     await page.goto(ROUTE, { waitUntil: "networkidle" });
     const ipt = page.locator('[data-project-id="ipt-infrastructure-perception-tracking-and-event-analytics"]');
+    const liftRowGallery = page.locator('[data-project-id="liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk"] [data-row-gallery]');
     await ipt.hover();
     await page.waitForTimeout(4200);
     assert.equal(await page.locator(".preview-slide.is-visible").getAttribute("data-slide-index"), "0");
+    assert.equal(await liftRowGallery.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "0");
 
     await page.locator(".registry-intro").hover();
     await page.evaluate(() => {
@@ -195,6 +289,7 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     assert.equal(await page.locator(".preview-slide.is-visible").getAttribute("data-slide-index"), "0");
     await page.waitForTimeout(4300);
     assert.equal(await page.locator(".preview-slide.is-visible").getAttribute("data-slide-index"), "1");
+    assert.equal(await liftRowGallery.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "0");
     await context.close();
   });
 
@@ -207,6 +302,9 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     await page.waitForTimeout(4300);
     assert.equal(await page.locator(".preview-slide.is-visible").getAttribute("data-slide-index"), "0");
     assert.equal(await page.locator('.preview-slide[data-slide-index="1"]').getAttribute("src"), null);
+    const rowGallery = page.locator('[data-project-id="liftdepth-risk-road-aware-monocular-bev-occupancy-and-object-risk"] [data-row-gallery]');
+    assert.equal(await rowGallery.locator(".record-thumbnail-slide.is-visible").getAttribute("data-slide-index"), "0");
+    assert.equal(await rowGallery.locator('[data-slide-index="1"]').getAttribute("src"), null);
     await context.close();
   });
 
@@ -219,6 +317,10 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     assert.equal(await page.locator(".record-title").count(), 10);
     assert.equal(await page.locator("[data-preview-title]").textContent(), "Clean and Neat Implementation of Zhang's Checkerboard calibration");
     assert.equal(await page.locator("[data-no-preview]").count(), 1);
+    assert.equal(await page.locator("[data-row-gallery]").count(), 10);
+    assert.equal(await page.locator("[data-row-slide][src]").count(), 7);
+    assert.equal(await page.locator("[data-row-slide][data-src]").count(), 10);
+    assert.equal(await page.locator(".technical-tag").count() > 0, true);
     await context.close();
   });
 
@@ -235,11 +337,17 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
           return box.width > 0 && box.height > 0;
         }).length,
         previewDisplay: getComputedStyle(document.querySelector("[data-preview-pane]")).display,
+        visibleTagsPerRow: [...document.querySelectorAll(".record-tags")].map((tags) =>
+          [...tags.querySelectorAll(".technical-tag")].filter((tag) => getComputedStyle(tag).display !== "none").length,
+        ),
       }));
       assert.equal(result.overflow, 0, `overflow at ${viewport.width}px`);
       assert.equal(result.rows, 10);
       assert.equal(result.visibleDescriptions, 10);
-      if (viewport.width <= 760) assert.equal(result.previewDisplay, "none");
+      if (viewport.width <= 760) {
+        assert.equal(result.previewDisplay, "none");
+        assert.ok(result.visibleTagsPerRow.every((count) => count <= 2));
+      }
       await context.close();
     }
   });
