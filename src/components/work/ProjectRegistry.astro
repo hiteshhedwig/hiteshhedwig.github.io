@@ -20,7 +20,13 @@ const completedCount = projects.filter((project) => project.status === "Complete
 const demoCount = projects.filter((project) => project.demoHref).length;
 const initialProject = projects[0];
 const serializedProjects = JSON.stringify(
-  projects.map(({ entry: _entry, prototypeHref: _prototypeHref, demoVideo: _demoVideo, ...project }) => project),
+  projects.map(({
+    entry: _entry,
+    prototypeHref: _prototypeHref,
+    experienceHref: _experienceHref,
+    demoVideo: _demoVideo,
+    ...project
+  }) => project),
 ).replace(/</g, "\\u003c");
 
 const plural = (count: number, one: string, many = `${one}s`) =>

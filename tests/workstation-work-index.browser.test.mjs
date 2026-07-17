@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 
 const BASE = process.env.WORK_INDEX_TEST_BASE || "http://127.0.0.1:4333";
 const ROUTE = `${BASE}/design-lab/workstation-work-index/`;
+const LIVE_ROUTE = `${BASE}/projects/`;
 
 function loadPlaywright() {
   const candidates = [
@@ -110,6 +111,38 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     await page.reload({ waitUntil: "networkidle" });
     const reloadIds = await page.locator("[data-project-row]").evaluateAll((rows) => rows.map((row) => row.dataset.projectId));
     assert.deepEqual(reloadIds, result.ids);
+    await context.close();
+  });
+
+  await t.test("live Work route renders the same shared Registry with production metadata and links", async () => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    const response = await page.goto(LIVE_ROUTE, { waitUntil: "networkidle" });
+    assert.equal(response?.status(), 200);
+    const result = await page.evaluate(() => ({
+      robots: document.querySelector('meta[name="robots"]')?.content,
+      canonical: document.querySelector('link[rel="canonical"]')?.href,
+      rows: document.querySelectorAll("[data-project-row]").length,
+      active: document.querySelectorAll('[data-project-row][data-status="Active"]').length,
+      completed: document.querySelectorAll('[data-project-row][data-status="Completed"]').length,
+      designLabLinks: [...document.querySelectorAll("a")].filter((link) => link.href.includes("/design-lab/")).length,
+      projectLinks: [...document.querySelectorAll(".record-title")].map((link) => link.getAttribute("href")),
+      mainCount: document.querySelectorAll("main").length,
+      activeNav: document.querySelector('.dirnav a[aria-current="page"]')?.textContent?.trim(),
+    }));
+    assert.equal(result.robots, undefined);
+    assert.equal(result.canonical, "https://hitesh.one/projects/");
+    assert.equal(result.rows, 10);
+    assert.equal(result.active, 2);
+    assert.equal(result.completed, 8);
+    assert.equal(result.designLabLinks, 0);
+    assert.equal(result.mainCount, 1);
+    assert.equal(result.activeNav, "work");
+    assert.ok(result.projectLinks.every((href) => /^\/projects\/[^/]+$/.test(href)));
+
+    const sitemap = await fetch(`${BASE}/sitemap-0.xml`).then((sitemapResponse) => sitemapResponse.text());
+    assert.ok(sitemap.includes("https://hitesh.one/projects/"));
+    assert.equal(sitemap.includes("/design-lab/workstation-work-index"), false);
     await context.close();
   });
 

@@ -16,6 +16,30 @@ const slugs = [
   "hide-in-image",
   "yolov8-tracking-reid-demo",
 ];
+const expectedMediaModes = [
+  "none",
+  "gallery-plus-demo-video",
+  "gallery-plus-demo-video",
+  "gallery-plus-demo-video",
+  "gallery-plus-demo-video",
+  "single",
+  "single",
+  "none",
+  "single",
+  "none",
+];
+const expectedMedia = [
+  { images: 0, demo: false, video: false },
+  { images: 2, demo: true, video: true },
+  { images: 6, demo: true, video: true },
+  { images: 2, demo: true, video: true },
+  { images: 4, demo: false, video: true },
+  { images: 1, demo: false, video: false },
+  { images: 1, demo: false, video: false },
+  { images: 0, demo: false, video: false },
+  { images: 1, demo: false, video: false },
+  { images: 0, demo: false, video: false },
+];
 
 function loadPlaywright() {
   for (const from of [import.meta.url, "/home/hedwig/.npm/_npx/361ceb562f3b3235/node_modules/playwright/"]) {
@@ -54,6 +78,11 @@ test("live Workstation project pages", { skip }, async (t) => {
         ogImage: document.querySelector('meta[property="og:image"]')?.content,
         twitterCard: document.querySelector('meta[name="twitter:card"]')?.content,
         recordId: document.querySelector("[data-project-experience]")?.dataset.recordId,
+        mediaMode: document.querySelector("[data-project-experience]")?.dataset.mediaMode,
+        galleryCards: document.querySelectorAll(".gallery-card").length,
+        demoCards: document.querySelectorAll(".demo-card").length,
+        videoCards: document.querySelectorAll(".video-card").length,
+        placeholders: document.querySelectorAll(".no-media-frame .pixel-no-visual").length,
         mains: document.querySelectorAll("main").length,
         nestedAnchors: document.querySelectorAll("a a").length,
         designLabLinks: [...document.querySelectorAll("a")].filter((link) => link.href.includes("/design-lab/")).length,
@@ -67,6 +96,13 @@ test("live Workstation project pages", { skip }, async (t) => {
       assert.equal(Boolean(state.ogImage), records[index].images.length > 0, slug);
       assert.equal(state.twitterCard, records[index].images.length > 0 ? "summary_large_image" : "summary", slug);
       assert.equal(state.recordId, records[index].recordId, slug);
+      assert.equal(state.mediaMode, expectedMediaModes[index], slug);
+      assert.equal(records[index].images.length, expectedMedia[index].images, slug);
+      assert.equal(Boolean(records[index].demoHref), expectedMedia[index].demo, slug);
+      assert.equal(state.galleryCards, expectedMedia[index].images > 0 ? 1 : 0, slug);
+      assert.equal(state.demoCards, expectedMedia[index].demo && !expectedMedia[index].video ? 1 : 0, slug);
+      assert.equal(state.videoCards, expectedMedia[index].video ? 1 : 0, slug);
+      assert.equal(state.placeholders, expectedMedia[index].images === 0 && !expectedMedia[index].demo && !expectedMedia[index].video ? 1 : 0, slug);
       assert.equal(state.mains, 1, slug);
       assert.equal(state.nestedAnchors, 0, slug);
       assert.equal(state.designLabLinks, 0, slug);

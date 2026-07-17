@@ -26,9 +26,21 @@ const relatedWriting = (await getCollection("blog", ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const external = (href: string) => /^https?:\/\//i.test(href);
 const statusClass = `status-${record.status.toLowerCase().replace(/\s+/g, "-")}`;
+const mediaMode = record.images.length === 0
+  ? "none"
+  : record.images.length === 1
+    ? "single"
+    : record.demoHref || record.demoVideo
+      ? "gallery-plus-demo-video"
+      : "gallery";
 ---
 
-<div class="wsp project-experience-shell" data-project-experience data-record-id={record.recordId}>
+<div
+  class="wsp project-experience-shell"
+  data-project-experience
+  data-record-id={record.recordId}
+  data-media-mode={mediaMode}
+>
   <div class="shell">
     <WorkstationHeader mode="record" active="work" recordId={record.recordId} />
 
