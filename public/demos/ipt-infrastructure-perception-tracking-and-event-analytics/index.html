@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Infrastructure 3D Tracking Viewer</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap');
@@ -222,6 +223,29 @@
   ::-webkit-scrollbar-track { background: var(--cream); }
   ::-webkit-scrollbar-thumb { background: var(--border-dark); border-radius: 3px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  @media (max-width: 720px) {
+    .topbar {
+      height: auto;
+      min-height: 54px;
+      padding: 8px 10px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .topbar b { flex-basis: 100%; }
+    .topbar input[type=range] { width: min(100%, 330px) !important; }
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      height: auto;
+    }
+    .left {
+      min-height: 34rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .right { min-height: 34rem; }
+    .camGrid { height: 32rem; }
+  }
 </style>
 </head>
 <body>

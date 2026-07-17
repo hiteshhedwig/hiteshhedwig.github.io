@@ -1,0 +1,156 @@
+---
+import { getCollection } from "astro:content";
+import WorkstationHeader from "../workstation/WorkstationHeader.astro";
+import WorkstationTag from "../workstation/WorkstationTag.astro";
+import PixelNoVisual from "../work/PixelNoVisual.astro";
+import { getWorkstationProjectRecords } from "../../lib/workstation-projects";
+import "../../styles/workstation.css";
+
+const records = getWorkstationProjectRecords(await getCollection("projects"))
+  .filter((record) => record.demoPath);
+---
+
+<div class="wsp demo-lab">
+  <div class="shell">
+    <WorkstationHeader mode="demo" active="demo" />
+    <main id="main">
+      <header class="panel demo-intro">
+        <p class="panel-label"><span>Demo / Interactive systems</span><span>{String(records.length).padStart(2, "0")} systems</span></p>
+        <h1>Demos</h1>
+        <p>Interactive project surfaces for inspecting perception, geometry, visualization, and risk systems in the browser.</p>
+      </header>
+
+      <section class="demo-list" aria-label="Interactive systems">
+        {records.map((record, index) => {
+          const launchHref = record.demoHref!;
+          const images = record.images ?? [];
+          return (
+            <article class="demo-module" data-demo-module data-stagger={index * 900}>
+              <div class="demo-media" data-demo-media>
+                <a class="demo-launch-surface" href={launchHref} aria-label={`Launch ${record.title} demo`}>
+                  {images.length ? (
+                    <span class="slides" aria-hidden="true">
+                      {images.map((image, imageIndex) => (
+                        <img
+                          class:list={["demo-slide", imageIndex === 0 && "is-active"]}
+                          src={imageIndex === 0 ? image.src : undefined}
+                          data-src={imageIndex > 0 ? image.src : undefined}
+                          alt=""
+                          width="720"
+                          height="420"
+                          loading={index === 0 && imageIndex === 0 ? "eager" : "lazy"}
+                          decoding="async"
+                        />
+                      ))}
+                    </span>
+                  ) : (
+                    <PixelNoVisual />
+                  )}
+                  <span class="media-overlay"><span class="launch-mark">launch demo <span aria-hidden="true">↗</span></span></span>
+                  <span class="media-caption"><span>interactive system</span><span>{images.length > 1 ? `${String(images.length).padStart(2, "0")} visuals` : "open demo"}</span></span>
+                </a>
+              </div>
+
+              <div class="demo-copy">
+                <p class="demo-number">DEMO / {String(index + 1).padStart(2, "0")}</p>
+                <h2><a href={launchHref}>{record.title}</a></h2>
+                <p class="related">related project · <a href={record.projectHref}>{record.recordId}</a></p>
+                <p class="description">{record.description}</p>
+                <div class="tags" aria-label="Topics">
+                  {record.tagItems.map((tag) => <WorkstationTag tone={tag.tone}>{tag.label}</WorkstationTag>)}
+                </div>
+                <nav class="demo-actions" aria-label={`${record.title} actions`}>
+                  <a class="primary-action" href={launchHref}>launch demo</a>
+                  <a href={record.projectHref}>view project</a>
+                  {record.repository && <a href={record.repository.href} target="_blank" rel="noopener noreferrer">{record.repository.label}</a>}
+                </nav>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    </main>
+    <footer class="demo-footer"><span>hitesh.one / demo.lab</span><a href="/">return to index</a></footer>
+  </div>
+</div>
+
+<script>
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelectorAll<HTMLElement>("[data-demo-module]").forEach((module) => {
+    const slides = [...module.querySelectorAll<HTMLImageElement>(".demo-slide")];
+    if (slides.length < 2 || reduceMotion.matches) return;
+    let current = 0;
+    let timer = 0;
+    let paused = false;
+    const hold = 3600;
+    const stagger = Number(module.dataset.stagger ?? 0);
+    const loadNext = () => {
+      const next = slides[(current + 1) % slides.length];
+      if (!next.src && next.dataset.src) next.src = next.dataset.src;
+    };
+    const schedule = (delay = hold) => {
+      window.clearTimeout(timer);
+      if (!paused && !document.hidden) timer = window.setTimeout(advance, delay);
+    };
+    const advance = () => {
+      if (paused || document.hidden) return;
+      const nextIndex = (current + 1) % slides.length;
+      const next = slides[nextIndex];
+      if (!next.src && next.dataset.src) next.src = next.dataset.src;
+      slides[current].classList.remove("is-active");
+      next.classList.add("is-active");
+      current = nextIndex;
+      loadNext();
+      schedule();
+    };
+    const setPaused = (value: boolean) => { paused = value; value ? window.clearTimeout(timer) : schedule(); };
+    module.addEventListener("pointerenter", () => setPaused(true));
+    module.addEventListener("pointerleave", () => setPaused(false));
+    module.addEventListener("focusin", () => setPaused(true));
+    module.addEventListener("focusout", (event) => {
+      if (!module.contains((event as FocusEvent).relatedTarget as Node | null)) setPaused(false);
+    });
+    document.addEventListener("visibilitychange", () => document.hidden ? window.clearTimeout(timer) : schedule());
+    loadNext();
+    schedule(hold + stagger);
+  });
+</script>
+
+<style>
+  .demo-lab { min-height: 100vh; }
+  .demo-intro { padding-bottom: 1.05rem; }
+  .demo-intro h1 { margin: 0 0 0.35rem; font-family: var(--font-serif); font-size: clamp(2rem, 4vw, 3rem); line-height: 1; }
+  .demo-intro > p:last-child { max-width: 49rem; color: var(--w-soft); }
+  .demo-list { display: grid; gap: 1.2rem; }
+  .demo-module { display: grid; grid-template-columns: minmax(0, 48%) minmax(0, 1fr); min-height: 20rem; border: 1px solid var(--w-line); background: var(--w-panel); }
+  .demo-media { min-width: 0; padding: 0.72rem; border-right: 1px solid var(--w-line); background: var(--w-panel-soft); }
+  .demo-launch-surface { position: relative; display: block; height: 100%; min-height: 18rem; overflow: hidden; border: 1px solid #6e747c; border-radius: 8px; background: #25292e; color: #f5f6f7 !important; text-decoration: none !important; box-shadow: 0 5px 15px rgba(30, 35, 42, 0.12); }
+  .demo-launch-surface:hover { background: #25292e !important; border-color: #3a5b7b; }
+  .slides, .demo-slide { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .demo-slide { object-fit: cover; opacity: 0; transition: opacity 550ms ease; }
+  .demo-slide.is-active { opacity: 1; }
+  .media-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(to top, rgba(10, 13, 17, .58), rgba(10, 13, 17, .04) 60%); }
+  .launch-mark { padding: .55rem .8rem; border: 1px solid rgba(255,255,255,.58); border-radius: 5px; background: rgba(22,25,29,.78); font-weight: 600; transition: transform 180ms ease, background 180ms ease; }
+  .demo-launch-surface:hover .launch-mark, .demo-launch-surface:focus-visible .launch-mark { transform: translateY(-2px); background: rgba(28,35,42,.92); }
+  .media-caption { position: absolute; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-between; gap: 1rem; padding: .55rem .7rem; background: rgba(18,21,25,.82); font-family: var(--font-mono); font-size: .67rem; color: #d9dde1; }
+  .demo-copy { align-self: center; padding: clamp(1.2rem, 3vw, 2.2rem); }
+  .demo-number, .related { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--w-teal); }
+  .demo-copy h2 { margin: .5rem 0 .3rem; font-family: var(--font-serif); font-size: clamp(1.45rem, 2.3vw, 2rem); line-height: 1.08; }
+  .demo-copy h2 a { color: var(--w-ink); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .demo-copy h2 a:hover { background: transparent; color: var(--w-link); }
+  .related { color: var(--w-dim); }
+  .description { margin: 1rem 0; color: var(--w-soft); }
+  .demo-actions { display: flex; flex-wrap: wrap; gap: .55rem 1rem; margin-top: 1.1rem; font-family: var(--font-mono); font-size: .75rem; }
+  .primary-action { padding: .38rem .65rem; border: 1px solid var(--w-link); background: var(--w-link); color: #fff !important; text-decoration: none !important; }
+  .primary-action:hover { background: #142f70 !important; }
+  .demo-footer { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.6rem; padding-top: .8rem; border-top: 1px solid var(--w-edge-dk); font-family: var(--font-mono); font-size: var(--fs-label); color: var(--w-dim); }
+  @media (max-width: 760px) {
+    .demo-module { grid-template-columns: 1fr; }
+    .demo-media { border-right: 0; border-bottom: 1px solid var(--w-line); }
+    .demo-launch-surface { min-height: min(54vw, 14rem); }
+    .demo-copy { padding: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .demo-slide, .launch-mark { transition: none; }
+  }
+</style>

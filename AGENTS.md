@@ -48,10 +48,8 @@ Before substantial work, read in this order (all exist):
 
 ## 4. Current branch intent (verified 2026-07-17)
 
-- Checked-out branch: `revamp/workstation-project-pages-live-v1`; accepted
-  lightbox checkpoint: `e1ff51d`; live project-page promotion implementation:
-  `ef428ba`; live Project Registry promotion: `d7a4645`. It branches directly
-  from the approved Project Experience v2 branch.
+- Checked-out branch: `revamp/workstation-demos-live-v1`, created from the
+  accepted live Work and project-page checkpoint `dbba13c`.
 - **Research Workstation Index Plus** now renders at `/` through
   `src/components/home/WorkstationHome.astro` and establishes the visual
   direction for the forthcoming sitewide redesign.
@@ -141,9 +139,7 @@ separately from automated validation.
 
 ## 10. Current pending task
 
-The approved Project Registry and Project Experience are now the local
-production implementations for `/projects` and all `/projects/[slug]` routes.
-All ten project pages have desktop and mobile validation captures. Stop for
-user review; do not redesign another page, edit project content, or repair demo
-packages without a specific request. Demo sanitization and privacy remediation
-must be completed before deployment.
+The live Demo Lab and three standardized demo viewers are implemented locally
+on the current branch, including public-bundle privacy sanitization. The next
+task is undecided pending user review. Do not redesign another page, rewrite
+demo applications, push, or deploy without a specific request.

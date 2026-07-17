@@ -3,8 +3,8 @@
   "target_frame": "1688626046_047552884_s110_lidar_ouster_south_and_vehicle_lidar_robosense_registered",
   "train_index": 153,
   "point_cloud": {
-    "path": "/home/cpu-57/heetez/tum_v2x_bev_calibration_lab/external_coopdet3d/data/tumtraf_v2x_cooperative_perception_dataset_processed/train/point_clouds/s110_lidar_ouster_south_and_vehicle_lidar_robosense_registered/1688626046_047552884_s110_lidar_ouster_south_and_vehicle_lidar_robosense_registered.bin",
-    "label_path": "/home/cpu-57/heetez/tum_v2x_bev_calibration_lab/external_coopdet3d/data/tumtraf_v2x_cooperative_perception_dataset/train/labels_point_clouds/s110_lidar_ouster_south_and_vehicle_lidar_robosense_registered/1688626046_047552884_s110_lidar_ouster_south_and_vehicle_lidar_robosense_registered.json",
+    "path": "1688626046_047552884_s110_lidar_ouster_south_and_vehicle_lidar_robosense_registered.bin",
+    "label_path": "1688626046_047552884_s110_lidar_ouster_south_and_vehicle_lidar_robosense_registered.json",
     "inferred_point_dim": 5,
     "total_points_after_filter": 93859,
     "background_points_shown": 7000,
@@ -127877,7 +127877,7 @@
     {
       "name": "s110_camera_basler_south1_8mm",
       "group": "infrastructure_cams",
-      "image_path": "/home/cpu-57/heetez/tum_v2x_bev_calibration_lab/external_coopdet3d/data/tumtraf_v2x_cooperative_perception_dataset/train/images/s110_camera_basler_south1_8mm/1688626046_069968598_s110_camera_basler_south1_8mm.jpg",
+      "image_path": "1688626046_069968598_s110_camera_basler_south1_8mm.jpg",
       "image_width": 1920,
       "image_height": 1200,
       "center_lidar": [
@@ -128050,7 +128050,7 @@
     {
       "name": "s110_camera_basler_south2_8mm",
       "group": "infrastructure_cams",
-      "image_path": "/home/cpu-57/heetez/tum_v2x_bev_calibration_lab/external_coopdet3d/data/tumtraf_v2x_cooperative_perception_dataset/train/images/s110_camera_basler_south2_8mm/1688626046_069091617_s110_camera_basler_south2_8mm.jpg",
+      "image_path": "1688626046_069091617_s110_camera_basler_south2_8mm.jpg",
       "image_width": 1920,
       "image_height": 1200,
       "center_lidar": [
@@ -128223,7 +128223,7 @@
     {
       "name": "s110_camera_basler_north_8mm",
       "group": "infrastructure_cams",
-      "image_path": "/home/cpu-57/heetez/tum_v2x_bev_calibration_lab/external_coopdet3d/data/tumtraf_v2x_cooperative_perception_dataset/train/images/s110_camera_basler_north_8mm/1688626046_052572023_s110_camera_basler_north_8mm.jpg",
+      "image_path": "1688626046_052572023_s110_camera_basler_north_8mm.jpg",
       "image_width": 1920,
       "image_height": 1200,
       "center_lidar": [

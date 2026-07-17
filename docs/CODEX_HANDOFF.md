@@ -1071,3 +1071,44 @@ git checkout revamp/retro-workstation-site-v1
   Journal, Research OS, and `~/.research-os` were not changed. Existing demo
   sanitization and privacy remediation remain deployment blockers. Nothing was
   pushed, deployed, merged, rebased, reset, stashed, or cleaned.
+
+## 29. Workstation Demo Lab and live viewers (2026-07-17)
+
+- Branch: `revamp/workstation-demos-live-v1`, created from accepted live-site
+  checkpoint `dbba13c` on `revamp/workstation-project-pages-live-v1`. This is a
+  local implementation only. Nothing has been pushed or deployed.
+- Live `/demos` now renders a content-derived Demo Lab through
+  `src/components/demos/DemoLab.astro`. It uses the shared Workstation header,
+  navigation, tokens, and colored tags, with three substantial horizontal
+  modules sourced from the real project collection. Real previews use a
+  3.6-second hold, 550ms opacity crossfade, deterministic stagger, deferred
+  later sources, hover/focus/hidden-tab pause, reduced-motion first frame, and
+  a useful no-JavaScript first frame.
+- All three existing `/demo/<slug>` routes render the shared
+  `src/components/demos/DemoViewer.astro`: a compact Workstation page frame
+  around an isolated modern viewer stage. The stage provides reload, a real
+  Fullscreen API control with new-tab fallback, direct new-tab access, loading
+  timeout/error recovery, related-project context, descriptive iframe titles,
+  and no-JavaScript direct access.
+- Responsive strategy is wrapper-first and does not scale pointer coordinates.
+  LiftDepth and TUMTraf use their existing responsive bundles. IPT received a
+  minimal viewport and narrow-layout containment correction because its
+  original fixed two-column surface exceeded the mobile iframe. All three
+  iframe documents now fit a 390px viewport without horizontal overflow.
+- Public demo sanitization removed two served local-settings files. Ten
+  duplicated source-machine path values in the TUMTraf bundle were reduced to
+  safe filenames; they were development metadata, not runtime lookup paths.
+  Final scans of public demo bundles and `dist` find no source-machine,
+  local-settings, localhost, Research OS, or user-research paths.
+- All three demos were exercised at desktop and mobile sizes with reload,
+  direct new-tab access, related-project navigation, responsive iframe
+  containment, reduced motion, no JavaScript, and console monitoring. Headless
+  Chromium does not grant fullscreen, so the standards-based API path is
+  present and its required new-tab fallback is the automated acceptance path.
+- Production build remains static at 76 pages; `/demos` and all three demo
+  routes are indexed, canonical, and sitemap-included. `dist/CNAME` remains and
+  admin remains absent. Captures are intentionally untracked under
+  `artifacts/workstation-demos-live/`.
+- Homepage, Work, project pages, Journal, Research, About, admin, project and
+  article content, project assets, Research OS, and `~/.research-os` were not
+  changed. The next task is intentionally undecided pending user review.
