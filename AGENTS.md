@@ -49,7 +49,7 @@ Before substantial work, read in this order (all exist):
 ## 4. Current branch intent (verified 2026-07-17)
 
 - Checked-out branch: `revamp/workstation-work-index-v1`; latest Work-index
-  prototype implementation commit: `622cd6e`. It branches from the approved
+  prototype implementation commit: `2269bb1`. It branches from the approved
   site branch at `fc29264`.
 - **Research Workstation Index Plus** now renders at `/` through
   `src/components/home/WorkstationHome.astro` and establishes the visual

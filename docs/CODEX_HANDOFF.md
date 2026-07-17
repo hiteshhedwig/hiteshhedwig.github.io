@@ -2,7 +2,7 @@
 
 Authoritative context for a fresh coding session. Everything below was
 verified against the repository on **2026-07-17** through Work-index
-visual-refinement commit `622cd6e` on branch
+light-correction commit `2269bb1` on branch
 `revamp/workstation-work-index-v1`. Where something could not
 be verified it is marked as such.
 
@@ -22,8 +22,8 @@ be verified it is marked as such.
   production root homepage on the current local revamp branch and sets the
   visual direction for later page redesigns. Other pages retain their
   previous visual systems.
-- **Current branch**: `revamp/workstation-work-index-v1`; Work-index
-  prototype implementation commits `5213dcd`, `592986e`, and `622cd6e`
+- **Current branch**: `revamp/workstation-work-index-v1`; latest Work-index
+  prototype implementation commit `2269bb1`
   (created from approved site branch `revamp/retro-workstation-site-v1` at
   `fc29264`).
 - **Production-ready**: everything on `revamp/editorial-portfolio-v1`
@@ -49,7 +49,7 @@ be verified it is marked as such.
 | Path | `/home/hedwig/heetez/cool_stuff/portfolio/hitesh.one` |
 | Remote | `pages` → `git@github.com:hiteshhedwig/hiteshhedwig.github.io.git` (only `pages/main` exists remotely) |
 | Branch | `revamp/workstation-work-index-v1` |
-| Commit | `622cd6e` "refine project registry visuals and media" (latest implementation) |
+| Commit | `2269bb1` "correct project registry light visual treatment" (latest implementation) |
 | Working tree | intentionally untracked `docs/WORK_PAGE_AUDIT.md`, `res.txt`, and `artifacts/*`; never commit artifact directories |
 | Package manager | npm (`package-lock.json`) |
 | Framework | Astro 6.1.7, Tailwind 4 (`@tailwindcss/vite` 4.2.2), `@tailwindcss/typography`, KaTeX 0.17 (`remark-math` + `rehype-katex`), Express (admin, dev-only) |
@@ -703,7 +703,7 @@ git checkout revamp/retro-workstation-site-v1
 ## 22. Final handoff summary
 
 - Branch: `revamp/workstation-work-index-v1`; latest prototype implementation
-  commit `622cd6e`, based on approved site commit `fc29264`.
+  commit `2269bb1`, based on approved site commit `fc29264`.
 - **Research Workstation Index Plus** renders at `/` through
   `src/components/home/WorkstationHome.astro`. Its noindexed design-lab
   wrapper and all older variants remain available.
@@ -731,38 +731,55 @@ git checkout revamp/retro-workstation-site-v1
 - Data: `getCollection("projects")`; status grouping uses only real enum
   values. W-IDs are derived from deterministic status/order/year/title sort.
   No featured/archive inference or duplicate catalogue exists.
-- Media: real `images` arrays only; no-image records use a factual neutral
-  state and every image-backed registry row now has a compact contained
-  thumbnail. Single-image rows stay static. Multi-image row thumbnails use
-  independent 4200ms holds, 500ms opacity fades, deterministic 550ms record
-  staggers, deferred later-slide sources, and pause on hover, focus, selected
-  state, hidden documents, and reduced motion. The sticky preview retains its
-  approved independent 3600ms hold / 550ms fade lifecycle.
-- Visual refinement: the prototype now reuses the homepage's exact light
-  Workstation color family (`#c9ced4` canvas, `#eef0f2` panels, graphite,
-  navy, teal, amber, rust, indigo, and cyan), with a derived warm-neutral dark
-  theme. Rows retain one-pixel technical-record separators and square panel
-  geometry. Hover/focus uses only a 1px lift, quiet contrast, and persistent
-  selected indicator. Deterministic category rules plus a stable fallback
-  hash give tags restrained repeatable tones; rows show three (two on mobile)
-  plus `+N`, while the preview shows all tags.
+- Corrective visual pass: the previous refinement was rejected because its
+  component-local `data-theme="dark"` and dark color-scheme media overrides
+  could make the prototype a graphite application even while the approved
+  homepage stayed light. Those overrides are gone. The prototype now stays
+  in the homepage's exact light Workstation family even with a persisted dark
+  preference: `#c9ced4` canvas, `#eef0f2` panels/navigation, `#2b2e33`
+  title bar, `#23262b` ink, `#4c5158` muted text, `#969ca6` borders,
+  `#1c3f8f` links, and `#2b6f6a` structural teal. This override is scoped to
+  the prototype and does not change the site's global theme behavior.
+- Media: real `images` arrays only. Every image-backed row has a 128×85px
+  contained desktop thumbnail. Single-image rows stay static. Multi-image row
+  thumbnails use independent 3600ms holds, 500ms opacity fades, deterministic
+  450ms record staggers, deferred later-slide sources, and pause only during
+  active hover/focus, hidden documents, or reduced motion. Selection itself
+  no longer freezes the row slideshow. The inspection pane retains its
+  independent 3600ms hold / 550ms fade lifecycle.
+- No-image records now render deterministic, project-aware HTML/CSS/SVG
+  **illustrative project plates** in both row and inspection pane. Calibration,
+  vision, spatial, and general visual vocabularies are derived from real title,
+  tags, and record ID; they contain no results, metrics, random data, or fake
+  project evidence and are explicitly labelled as not project output.
+- The sticky right side is now a compact visual inspection pane: one status
+  strip, one media/plate canvas, and one concise caption strip with title,
+  clamped description, compact tags, and factual actions. The former repeated
+  year/image-count metadata block and error-like empty canvas are removed.
+- Tags use visibly filled, deterministic indigo, cyan, amber, teal, rust, blue,
+  and warm-neutral tints with coordinated foregrounds and borders. Rows retain
+  one-pixel technical-record separators and square panel geometry. Hover/focus
+  uses only a 1px lift and quiet surface shift; the resting selected state has
+  a deeper light-grey surface and amber left rule.
 - Progressive enhancement: all ten records and real actions are server
   rendered. Without JavaScript, the first record preview remains complete and
   static. At 760px and below, the preview is intentionally removed from layout
   while every record retains its title, description, metadata, and links.
-- Measured document heights: live `/projects` 2041px desktop / 3014px mobile;
-  initial prototype 1552px desktop / 2042px mobile; refined prototype 1792px
-  desktop / 2542px mobile (1440x900 and 390x844 contexts). The added evidence
-  increases prototype height but remains shorter than the live mobile index.
+- Measured corrected document heights: 1836px desktop and 2619px mobile
+  (1440×900 and 390×844 contexts), with zero page-level horizontal overflow.
+  The live `/projects` route was not changed.
 - Validation: production build (54 static pages), Journal tests, existing
   browser tests, and focused prototype browser tests all pass. The latter
-  covers ordering/counts, local links, semantics, hover/focus selection,
-  row and preview media states, lazy 4200/500 row timing, deterministic
-  staggering, hover/focus/visibility pause, reduced motion, no-JS, responsive
-  overflow, stable tag mapping and computed WCAG AA contrast in both themes,
-  homepage smoke, and live project-route smoke.
-- Captures: `artifacts/workstation-work-index/refined/` (intentionally
-  untracked), including side-by-side pre-refinement comparison.
+  covers ordering/counts, local links, semantics, homepage/prototype computed
+  palette parity under a persisted dark preference, hover/focus selection,
+  project plates, lazy 3600/500 row timing, deterministic staggering,
+  hover/focus/visibility pause, reduced motion, no-JS, responsive overflow,
+  visibly distinct and contrast-safe tag fills, homepage smoke, and live
+  project-route smoke. Initial loading requested seven real first frames, kept
+  ten later frames source-deferred, and fetched one later frame after 4s.
+- Captures: `artifacts/workstation-work-index/light-visual-refinement/`
+  (intentionally untracked), including same-context homepage parity and
+  rejected-before versus corrected-after comparisons.
 - Stop point: user approval or revision of this design-lab prototype. Do not
   promote it to `/projects` or begin project-detail redesign yet.
 - **Deployment blocker**: Demo sanitization and privacy remediation must be
