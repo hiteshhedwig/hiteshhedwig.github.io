@@ -14,8 +14,8 @@ const items = tocItems(headings);
 
 {items.length >= 2 && variant === "desktop" && (
   <nav class="journal-toc sticky top-24 text-sm" aria-label="Table of contents" data-journal-toc>
-    <p class="font-mono text-xs text-ink-lighter uppercase tracking-wider mb-3">On this page</p>
-    <ol class="space-y-0.5 border-l border-border">
+    <p class="toc-label">On this page</p>
+    <ol class="toc-list">
       {items.map((h) => (
         <li>
           <a href={`#${h.slug}`} class={h.depth === 3 ? "toc-h3" : ""}>{h.text}</a>
@@ -60,3 +60,35 @@ const items = tocItems(headings);
     targets.forEach((t) => spy.observe(t));
   }
 </script>
+
+<style>
+  .journal-toc.sticky { padding-top: 0.1rem; }
+  .toc-label {
+    margin: 0 0 0.7rem;
+    color: var(--w-teal);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  .toc-list { margin: 0; padding: 0; list-style: none; }
+  .toc-list li + li { margin-top: 0.18rem; }
+  .toc-list a {
+    display: block;
+    padding: 0.25rem 0.45rem;
+    border-left: 2px solid transparent;
+    background: transparent;
+    color: var(--color-ink-light);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    line-height: 1.38;
+    text-decoration: none;
+  }
+  .toc-list a.toc-h3 { padding-left: 1rem; color: var(--color-ink-lighter); }
+  .toc-list a:hover { background: transparent; color: var(--w-link); }
+  .toc-list a[aria-current="true"] {
+    border-left-color: var(--w-teal);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+</style>

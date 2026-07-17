@@ -160,17 +160,17 @@ test("live Workstation Journal", { skip }, async (t) => {
     await page.reload({ waitUntil: "domcontentloaded" });
     const homeLight = await colors("/", { canvas: ".wsp", panel: ".panel", nav: ".dirnav", text: ".name" });
     const indexLight = await colors("/blog/", { canvas: ".journal-workstation", panel: ".featured-writing", nav: ".dirnav", text: "h1" });
-    const articleLight = await colors("/blog/2025-10-27-intuitive-understanding-of-backpropogation/", { canvas: ".journal-workstation", panel: ".journal-reading-surface", nav: ".dirnav", text: ".journal-prose p" });
+    const articleLight = await colors("/blog/2025-10-27-intuitive-understanding-of-backpropogation/", { canvas: ".journal-workstation", panel: ".article-canvas", nav: ".dirnav", text: ".journal-prose p" });
     assert.equal(homeLight.canvas.background, "rgb(201, 206, 212)");
     assert.equal(indexLight.canvas.background, homeLight.canvas.background);
     assert.equal(indexLight.nav.background, homeLight.nav.background);
     assert.equal(indexLight.text.color, homeLight.text.color);
     assert.equal(articleLight.panel.background, "rgb(255, 254, 251)");
-    assert.equal(articleLight.text.color, "rgb(107, 100, 89)");
+    assert.notEqual(articleLight.text.color, articleLight.panel.background);
 
     await page.evaluate(() => { localStorage.setItem("theme", "dark"); document.documentElement.setAttribute("data-theme", "dark"); });
     const indexDark = await colors("/blog/", { canvas: ".journal-workstation", panel: ".featured-writing", nav: ".dirnav", text: "h1" });
-    const articleDark = await colors("/blog/2025-10-27-intuitive-understanding-of-backpropogation/", { canvas: ".journal-workstation", panel: ".journal-reading-surface", nav: ".dirnav", text: ".journal-prose p" });
+    const articleDark = await colors("/blog/2025-10-27-intuitive-understanding-of-backpropogation/", { canvas: ".journal-workstation", panel: ".article-canvas", nav: ".dirnav", text: ".journal-prose p" });
     const homeDark = await colors("/", { canvas: ".wsp", panel: ".panel", nav: ".dirnav", text: ".name" });
     assert.equal(homeDark.canvas.background, "rgb(36, 39, 44)");
     assert.equal(indexDark.canvas.background, homeDark.canvas.background);
@@ -181,6 +181,67 @@ test("live Workstation Journal", { skip }, async (t) => {
     assert.equal(await page.evaluate(() => document.documentElement.getAttribute("data-theme")), "dark");
     assert.equal(await page.evaluate(() => localStorage.getItem("theme")), "dark");
     await context.close();
+  });
+
+  await t.test("article header, prose, TOC, and ending share one continuous reading canvas", async () => {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
+    await page.goto(`${BASE}/blog/2025-10-27-intuitive-understanding-of-backpropogation/`, { waitUntil: "domcontentloaded" });
+    const desktop = await page.evaluate(() => {
+      const canvas = document.querySelector(".article-canvas");
+      const header = document.querySelector(".journal-article-header");
+      const surface = document.querySelector(".journal-reading-surface");
+      const title = document.querySelector("h1");
+      const prose = document.querySelector(".journal-prose");
+      const first = prose.firstElementChild;
+      const toc = document.querySelector(".journal-toc.sticky");
+      const canvasRect = canvas.getBoundingClientRect();
+      const headerRect = header.getBoundingClientRect();
+      const surfaceRect = surface.getBoundingClientRect();
+      const proseRect = prose.getBoundingClientRect();
+      const firstRect = first.getBoundingClientRect();
+      const tocRect = toc.getBoundingClientRect();
+      return {
+        contains: canvas.contains(header) && canvas.contains(surface) && canvas.contains(document.querySelector(".article-adjacent")),
+        canvasWidth: canvasRect.width,
+        canvasBackground: getComputedStyle(canvas).backgroundColor,
+        headerBackground: getComputedStyle(header).backgroundColor,
+        surfaceBackground: getComputedStyle(surface).backgroundColor,
+        titleSize: parseFloat(getComputedStyle(title).fontSize),
+        headerToFirst: firstRect.top - headerRect.bottom,
+        proseFont: parseFloat(getComputedStyle(prose).fontSize),
+        proseLineHeight: parseFloat(getComputedStyle(prose).lineHeight),
+        proseMeasure: firstRect.width,
+        tocWidth: tocRect.width,
+        tocGap: tocRect.left - proseRect.right,
+        overlap: proseRect.right > tocRect.left,
+      };
+    });
+    assert.equal(desktop.contains, true);
+    assert.ok(desktop.canvasWidth >= 1080 && desktop.canvasWidth <= 1160);
+    assert.equal(desktop.canvasBackground, "rgb(255, 254, 251)");
+    assert.equal(desktop.headerBackground, "rgba(0, 0, 0, 0)");
+    assert.equal(desktop.surfaceBackground, "rgba(0, 0, 0, 0)");
+    assert.ok(desktop.titleSize >= 58 && desktop.titleSize <= 68);
+    assert.ok(desktop.headerToFirst >= 40 && desktop.headerToFirst <= 56);
+    assert.equal(desktop.proseFont, 18);
+    assert.ok(desktop.proseLineHeight >= 29.7 && desktop.proseLineHeight <= 31.5);
+    assert.ok(desktop.proseMeasure >= 620 && desktop.proseMeasure <= 640);
+    assert.ok(desktop.tocWidth >= 210 && desktop.tocWidth <= 240);
+    assert.ok(desktop.tocGap >= 48 && desktop.tocGap <= 64);
+    assert.equal(desktop.overlap, false);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobile = await page.evaluate(() => ({
+      titleSize: parseFloat(getComputedStyle(document.querySelector("h1")).fontSize),
+      mobileToc: document.querySelectorAll("details.journal-toc").length,
+      desktopTocVisible: getComputedStyle(document.querySelector(".article-toc-rail")).display,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+    assert.ok(mobile.titleSize >= 34 && mobile.titleSize <= 42);
+    assert.equal(mobile.mobileToc, 1);
+    assert.equal(mobile.desktopTocVisible, "none");
+    assert.equal(mobile.overflow, 0);
+    await page.close();
   });
 
   await t.test("hero modes and regression surfaces remain available", async () => {

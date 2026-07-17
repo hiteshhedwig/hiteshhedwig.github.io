@@ -45,69 +45,69 @@ const articleSlug = header?.slug ?? page.title.replace(/ — Hitesh$/, "").toLow
     <div class="shell">
       <WorkstationHeader mode="article" active="journal" recordId={articleSlug} />
       <main id="main">
-        <article>
+        <article class="article-canvas">
           <JournalHeader {...header} />
 
           <div class="journal-reading-surface">
-      <div class="article-layout">
-        <div class="min-w-0">
-          <JournalToc headings={headings} variant="mobile" />
+            <div class="article-layout">
+              <div class="article-main min-w-0">
+                <JournalToc headings={headings} variant="mobile" />
 
-          <div class="prose journal-prose journal-flow max-w-none">
-            <slot />
-          </div>
+                <div class="prose journal-prose journal-flow max-w-none">
+                  <slot />
+                </div>
 
-          <slot name="after-prose" />
+                <slot name="after-prose" />
 
-          {relatedProject && (
-            <a
-              href={relatedProject.href}
-              class="related-project-link group block mt-14 border border-border rounded-lg p-5 hover:border-border-dark hover:shadow-sm transition-all max-w-[35em]"
-            >
-              <p class="font-mono text-xs text-ink-lighter uppercase tracking-wider mb-1.5">Related project</p>
-              <h2 class="font-medium font-sans text-base group-hover:text-accent transition-colors">{relatedProject.title}</h2>
-              <p class="text-sm text-ink-light mt-1 font-sans">{relatedProject.description}</p>
-            </a>
-          )}
-
-          {related.length > 0 && (
-            <aside class="mt-14 pt-8 border-t border-border max-w-[35em]" aria-label="Related writing">
-              <h2 class="font-serif text-lg font-semibold mb-4">Related writing</h2>
-              <div class="space-y-4">
-                {related.map((p) => (
-                  <a href={p.href} class="group block">
-                    <h3 class="font-sans font-medium text-[0.9375rem] group-hover:text-accent transition-colors">{p.title}</h3>
-                    <p class="text-sm text-ink-light mt-0.5 font-sans">{p.summary}</p>
+                {relatedProject && (
+                  <a
+                    href={relatedProject.href}
+                    class="related-project-link group block mt-14 border border-border rounded-lg p-5 hover:border-border-dark hover:shadow-sm transition-all max-w-[35em]"
+                  >
+                    <p class="font-mono text-xs text-ink-lighter uppercase tracking-wider mb-1.5">Related project</p>
+                    <h2 class="font-medium font-sans text-base group-hover:text-accent transition-colors">{relatedProject.title}</h2>
+                    <p class="text-sm text-ink-light mt-1 font-sans">{relatedProject.description}</p>
                   </a>
-                ))}
+                )}
+
+                {related.length > 0 && (
+                  <aside class="mt-14 pt-8 border-t border-border max-w-[35em]" aria-label="Related writing">
+                    <h2 class="font-serif text-lg font-semibold mb-4">Related writing</h2>
+                    <div class="space-y-4">
+                      {related.map((p) => (
+                        <a href={p.href} class="group block">
+                          <h3 class="font-sans font-medium text-[0.9375rem] group-hover:text-accent transition-colors">{p.title}</h3>
+                          <p class="text-sm text-ink-light mt-0.5 font-sans">{p.summary}</p>
+                        </a>
+                      ))}
+                    </div>
+                  </aside>
+                )}
+
+                <nav class="article-adjacent mt-14 pt-8 border-t border-border flex flex-col sm:flex-row justify-between gap-6 text-sm max-w-[35em] font-sans" aria-label="Adjacent articles">
+                  {prev ? (
+                    <a href={prev.href} class="group max-w-xs">
+                      <span class="font-mono text-xs text-ink-lighter block mb-1">&larr; Previous</span>
+                      <span class="text-ink group-hover:text-accent transition-colors">{prev.title}</span>
+                    </a>
+                  ) : <span />}
+                  {next && (
+                    <a href={next.href} class="group max-w-xs sm:text-right">
+                      <span class="font-mono text-xs text-ink-lighter block mb-1">Next &rarr;</span>
+                      <span class="text-ink group-hover:text-accent transition-colors">{next.title}</span>
+                    </a>
+                  )}
+                </nav>
+
+                <p class="mt-10 max-w-[35em] font-sans text-sm">
+                  <a href={backHref} class="article-back-link text-ink-light hover:text-accent transition-colors">&larr; All writing</a>
+                </p>
               </div>
-            </aside>
-          )}
 
-          <nav class="article-adjacent mt-14 pt-8 border-t border-border flex flex-col sm:flex-row justify-between gap-6 text-sm max-w-[35em] font-sans" aria-label="Adjacent articles">
-            {prev ? (
-              <a href={prev.href} class="group max-w-xs">
-                <span class="font-mono text-xs text-ink-lighter block mb-1">&larr; Previous</span>
-                <span class="text-ink group-hover:text-accent transition-colors">{prev.title}</span>
-              </a>
-            ) : <span />}
-            {next && (
-              <a href={next.href} class="group max-w-xs sm:text-right">
-                <span class="font-mono text-xs text-ink-lighter block mb-1">Next &rarr;</span>
-                <span class="text-ink group-hover:text-accent transition-colors">{next.title}</span>
-              </a>
-            )}
-          </nav>
-
-          <p class="mt-10 max-w-[35em] font-sans text-sm">
-            <a href={backHref} class="article-back-link text-ink-light hover:text-accent transition-colors">&larr; All writing</a>
-          </p>
-        </div>
-
-        <aside class="hidden xl:block" aria-label="Article contents">
-          <JournalToc headings={headings} variant="desktop" />
-        </aside>
-      </div>
+              <aside class="article-toc-rail hidden xl:block" aria-label="Article contents">
+                <JournalToc headings={headings} variant="desktop" />
+              </aside>
+            </div>
           </div>
         </article>
       </main>
@@ -118,26 +118,37 @@ const articleSlug = header?.slug ?? page.title.replace(/ — Hitesh$/, "").toLow
 
 <style>
   .journal-article-page { min-height: 100vh; }
-  .journal-reading-surface {
-    margin-inline: calc(-1 * clamp(0.8rem, 3vw, 2rem));
-    padding: 0 clamp(0.8rem, 3vw, 2rem);
-    border-block: 1px solid var(--w-line);
+  .article-canvas {
+    max-width: 70rem;
+    margin-inline: auto;
+    border-radius: 6px;
     background: var(--color-warm-white);
     color: var(--color-ink);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--w-line) 70%, transparent);
+  }
+  .journal-reading-surface {
+    background: transparent;
   }
   .article-layout {
-    max-width: 67rem;
-    margin-inline: auto;
-    padding: 3rem 0;
+    padding: 3rem clamp(1.25rem, 4.3vw, 3rem) 3.5rem;
   }
-  .article-layout > :global(.min-w-0) { min-width: 0; }
+  .article-main { min-width: 0; }
+  .journal-article-page :global(.journal-prose) {
+    --tw-prose-body: var(--w-soft);
+    font-size: 1.125rem;
+    line-height: 1.7;
+  }
   .journal-reading-surface :global(a:hover) { background: transparent; color: var(--color-accent-hover); }
   .related-project-link:hover { background: var(--color-cream) !important; }
   .article-adjacent a:hover, .article-back-link:hover { background: transparent !important; }
+  @media (min-width: 720px) {
+    .article-canvas { margin-inline: calc(-1 * clamp(0.8rem, 3vw, 2rem)); }
+  }
   @media (min-width: 1280px) {
-    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 4rem; }
+    .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; gap: 3.5rem; }
   }
   @media (max-width: 700px) {
-    .article-layout { padding-block: 2rem; }
+    .article-canvas { border-radius: 5px; }
+    .article-layout { padding: 2rem 1.25rem 2.75rem; }
   }
 </style>
