@@ -1,9 +1,9 @@
 # Codex handoff — hitesh.one portfolio
 
 Authoritative context for a fresh coding session. Everything below was
-verified against the repository on **2026-07-17** through live Project Registry
-promotion implementation commit `d7a4645` on branch
-`revamp/workstation-project-pages-live-v1`. Where something could not
+verified against the repository on **2026-07-17** through live Journal
+implementation commit `d545bcf` on branch
+`revamp/workstation-journal-live-v1`. Where something could not
 be verified it is marked as such.
 
 ## 1. Executive summary
@@ -20,11 +20,10 @@ be verified it is marked as such.
   and can open the real Astro route as preview.
 - **Design direction**: **Research Workstation Index Plus** is now the
   production root homepage on the current local revamp branch and sets the
-  visual direction for later page redesigns. Other pages retain their
-  previous visual systems.
-- **Current branch**: `revamp/workstation-project-pages-live-v1`; accepted
-  centered-lightbox checkpoint `e1ff51d`, live project-page promotion
-  implementation `ef428ba`, and live Project Registry promotion `d7a4645`.
+  visual direction for the shared site frame. Work, project, Demo, and Journal
+  routes now use that identity with page-appropriate modern content surfaces.
+- **Current branch**: `revamp/workstation-journal-live-v1`; accepted Demo-card
+  checkpoint `7b37632` and live Journal implementation `d545bcf`.
 - **Production-ready**: everything on `revamp/editorial-portfolio-v1`
   (Journal system live on /blog, editorial homepage live on /, robustness
   and admin fixes). None of it has been pushed or deployed yet.
@@ -41,6 +40,10 @@ be verified it is marked as such.
   shared Project Registry, while every live `/projects/[slug]` route renders
   the accepted shared Project Experience. All design-lab comparison routes
   remain available and noindexed.
+- **Journal promotion**: live `/blog` now renders the Workstation Writing
+  index, and all twelve live article routes use the shared modern editorial
+  reading experience without changing article content or the rendering
+  pipeline.
 
 ## 2. Repository identity
 
@@ -48,8 +51,8 @@ be verified it is marked as such.
 | --- | --- |
 | Path | `/home/hedwig/heetez/cool_stuff/portfolio/hitesh.one` |
 | Remote | `pages` → `git@github.com:hiteshhedwig/hiteshhedwig.github.io.git` (only `pages/main` exists remotely) |
-| Branch | `revamp/workstation-project-pages-live-v1` |
-| Commit | `d7a4645` "feat(projects): promote workstation project registry" |
+| Branch | `revamp/workstation-journal-live-v1` |
+| Commit | `d545bcf` "feat(journal): standardize live workstation writing experience" |
 | Working tree | intentionally untracked `docs/WORK_PAGE_AUDIT.md`, `res.txt`, and `artifacts/*`; never commit artifact directories |
 | Package manager | npm (`package-lock.json`) |
 | Framework | Astro 6.1.7, Tailwind 4 (`@tailwindcss/vite` 4.2.2), `@tailwindcss/typography`, KaTeX 0.17 (`remark-math` + `rehype-katex`), Express (admin, dev-only) |
@@ -1140,3 +1143,48 @@ git checkout revamp/retro-workstation-site-v1
 - Validation captures are intentionally untracked under
   `artifacts/workstation-demos-live/card-gallery-refinement/`. Nothing was
   pushed or deployed.
+
+## 31. Workstation Journal live locally (2026-07-17)
+
+- Branch: `revamp/workstation-journal-live-v1`, created from accepted Demo-card
+  checkpoint `7b37632`. Journal implementation commit: `d545bcf`. This work is
+  local only. Nothing has been pushed or deployed.
+- Live `/blog` now renders `JournalIndex.astro` inside the shared Workstation
+  header, navigation, tokens, tags, and compact footer. It derives one feature
+  from `featured: true` or the newest non-draft entry, then renders four recent
+  rows and the complete remaining archive. All twelve production article URLs
+  remain unchanged.
+- All live `/blog/[slug]` routes continue through the existing shared
+  `JournalArticle.astro` and Markdown processing pipeline. The new composition
+  uses the Workstation site frame around a warm, unboxed editorial reading
+  surface with the existing sticky desktop TOC and server-rendered mobile TOC.
+- Existing hero modes, figures, missing-figure states, galleries, KaTeX,
+  citations and References, locators, footnotes and backreferences, semantic
+  blocks, Shiki code and copy controls, table containment, heading IDs,
+  related material, adjacent navigation, SEO, RSS, and sitemap behavior remain
+  supported. No article body, frontmatter, image, schema, bibliography, or
+  Journal-library code was changed.
+- All twelve live articles were opened at 1440 by 900 and 390 by 844. The
+  validation set includes the 38-code-block Backpropagation article, the
+  camera-calibration review with KaTeX and eleven honest missing-figure states,
+  the fifteen-entry LiDAR TOC, the CRC mobile overflow case, short articles
+  whose TOC self-removes, and every remaining route. Both twelve-article
+  contact sheets are under `artifacts/workstation-journal-live/`.
+- Real articles currently use `heroMode: none`; contained and diffused hero
+  modes, citations, footnotes, tables, and semantic blocks were checked through
+  existing design-lab fixtures without modifying content. No real article
+  currently contains authored citations, footnotes, or tables.
+- Journal pipeline tests, live Journal browser tests, existing browser/math
+  tests, Homepage, Work, Project Experience, and Demo regressions pass. The
+  production build emits 76 static pages. RSS contains all twelve non-draft
+  items, all twelve articles and `/blog/` are indexed and sitemap-included,
+  CNAME is preserved, and admin/private/local paths are absent from `dist`.
+- The admin schema and unknown-frontmatter round trip remain covered by the
+  unchanged test suite. `docs/JOURNAL_CONTENT_CONTRACT.md` remains unchanged,
+  so future Research OS exports retain the existing Markdown, assets, math,
+  citation, bibliography, footnote, and semantic-block contract.
+- Deferred content issues remain exactly as documented in
+  `docs/JOURNAL_CONTENT_CLEANUP.md`: filename/date mismatches, unavailable or
+  external figures, weak alt text, default type assignments, missing authored
+  hero choices, and legacy equation-image dependencies. They were not changed
+  as part of presentation work.

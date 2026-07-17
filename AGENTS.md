@@ -48,8 +48,8 @@ Before substantial work, read in this order (all exist):
 
 ## 4. Current branch intent (verified 2026-07-17)
 
-- Checked-out branch: `revamp/workstation-demos-live-v1`, created from the
-  accepted live Work and project-page checkpoint `dbba13c`.
+- Checked-out branch: `revamp/workstation-journal-live-v1`, created from the
+  accepted Demo-card checkpoint `7b37632`.
 - **Research Workstation Index Plus** now renders at `/` through
   `src/components/home/WorkstationHome.astro` and establishes the visual
   direction for the forthcoming sitewide redesign.
@@ -59,6 +59,10 @@ Before substantial work, read in this order (all exist):
   noindexed `/design-lab/workstation-work-index` comparison route remains.
   All ten live `/projects/[slug]` routes render the accepted shared Workstation
   Project Experience.
+- Live `/demos` uses the accepted compact Demo gallery and all three live demo
+  routes use the standardized viewer. Live `/blog` now uses the Workstation
+  Writing index and shared modern editorial article experience while retaining
+  the existing Journal rendering and authoring pipeline.
 - Ten noindexed project-record prototypes render at
   `/design-lab/workstation-project/[slug]`, with a comparison index at
   `/design-lab/workstation-projects`. The accepted v2 design-lab routes also
@@ -139,8 +143,10 @@ separately from automated validation.
 
 ## 10. Current pending task
 
-The live Demo Lab now uses the compact three-card gallery, and the three
-standardized demo viewers remain unchanged from accepted commit `9f9167d`.
-Public-bundle privacy sanitization remains clean. The next task is undecided
-pending user review. Do not redesign another page, rewrite demo applications,
-push, or deploy without a specific request.
+The live Workstation Writing index and shared article experience are complete
+locally on `revamp/workstation-journal-live-v1`. All twelve articles have been
+validated at desktop and mobile sizes; the Journal pipeline, admin round trip,
+and Research OS authoring contract remain intact. Content cleanup remains
+deferred to `docs/JOURNAL_CONTENT_CLEANUP.md`. The next task is undecided
+pending user review. Do not rewrite Journal content, push, or deploy without a
+specific request.
