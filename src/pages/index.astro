@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import { getCollection, getEntry } from "astro:content";
 import portrait from "../assets/profile/hitesh-kumar.jpg";
+import Experience from "../components/home/Experience.astro";
 import RobotVisitors from "../components/home/RobotVisitors.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import Base from "../layouts/Base.astro";
@@ -60,8 +61,8 @@ const links = ["Email", "GitHub", "Twitter"].flatMap(label => socials.filter(s =
       </p>
     </div>
 
-    <section aria-labelledby="experience">
-      <div class="heading"><h2 id="experience">Work and research</h2></div>
+    <section aria-labelledby="work-research">
+      <div class="heading"><h2 id="work-research">Work and research</h2></div>
       <div class="bio">
         <p>
           Currently, I am an Member of Technical Staff II at Euler Motors, where i
@@ -96,6 +97,8 @@ const links = ["Email", "GitHub", "Twitter"].flatMap(label => socials.filter(s =
         </p>
       </div>
     </section>
+
+    <Experience />
 
     <section aria-labelledby="projects">
       <div class="heading">

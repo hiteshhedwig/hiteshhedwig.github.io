@@ -1,0 +1,64 @@
+---
+const experience = [
+  {
+    name: "Euler Motors",
+    url: "https://www.eulermotors.com/",
+    roles: [
+      ["Member of Technical Staff II", "2025 – present"],
+      ["Member of Technical Staff I", "Aug 2022 – 2025"],
+    ],
+    summary: "I work on perception and sensor fusion for driver assistance systems and industrial robots.",
+  },
+  {
+    name: "KAIST, School of Mobility",
+    url: "https://mo.kaist.ac.kr/en/",
+    location: "Daejeon, South Korea (remote)",
+    roles: [["Research Collaborator with Prof. Dongsoo Har", "Feb 2025 – Dec 2025"]],
+    summary: "I studied how knowledge distillation can improve the accuracy of low-cost IMUs.",
+  },
+  {
+    name: "SynergyLabs",
+    url: "https://www.synlabs.io/",
+    roles: [
+      ["Deep Learning Engineer, R&D", "Jul 2021 – Aug 2022"],
+      ["Deep Learning Intern, R&D", "Feb 2021 – Jul 2021"],
+    ],
+    summary: "I worked on computer vision for traffic monitoring and automatic number plate recognition.",
+  },
+  {
+    name: "Inferno, Delhi Technological University",
+    url: "https://www.infernodtu.in/",
+    roles: [["Autonomy & Robotics Head", "2018 – 2020"]],
+    summary: "I led work on autonomous navigation and robotic arm control for our Mars rover.",
+  },
+];
+---
+
+<section class="block-section" aria-labelledby="experience">
+  <div class="heading"><h2 id="experience">Experience</h2></div>
+  {experience.map(({ name, url, location, roles, summary }) => (
+    <article>
+      <h3><a href={url}>{name}</a>{location && <span>, {location}</span>}</h3>
+      {roles.map(([title, dates]) => (
+        <p class="position"><em>{title}</em><span>{dates}</span></p>
+      ))}
+      <p class="summary">{summary}</p>
+    </article>
+  ))}
+</section>
+
+<style>
+  article + article { margin-top: 1.6rem; }
+  h3 { margin-bottom: .35rem; line-height: 1.45; }
+  span, .summary { color: var(--muted); }
+  h3 span { font-size: .925rem; font-weight: 400; letter-spacing: normal; }
+  .position, .summary { font-size: .925rem; }
+  .position { display: flex; justify-content: space-between; gap: 0 1rem; flex-wrap: wrap; }
+  .position span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .summary { margin-top: .45rem; }
+  @media (max-width: 540px) {
+    .position { flex-direction: column; }
+    .position + .position { margin-top: .45rem; }
+    .position span { font-size: .85rem; }
+  }
+</style>

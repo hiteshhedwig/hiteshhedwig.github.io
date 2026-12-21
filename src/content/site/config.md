@@ -10,7 +10,7 @@ socials:
   - label: GitHub
     href: 'https://github.com/hiteshhedwig'
   - label: Twitter
-    href: 'https://twitter.com/tofufolabs'
+    href: 'https://x.com/heetezition'
   - label: Email
     href: 'mailto:hitesh.kumar61@yahoo.com'
   - label: LinkedIn
@@ -19,7 +19,7 @@ quickLinks:
   - label: GitHub
     href: 'https://github.com/hiteshhedwig'
   - label: Twitter
-    href: 'https://twitter.com/tofufolabs'
+    href: 'https://x.com/heetezition'
   - label: Email me
     href: 'mailto:hitesh.kumar61@yahoo.com'
   - label: Bookmarks
