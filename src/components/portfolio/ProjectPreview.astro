@@ -1,0 +1,53 @@
+---
+import type { WorkstationProjectRecord } from "../../lib/workstation-projects";
+
+interface Props {
+  project: WorkstationProjectRecord;
+  href: string;
+  title: string;
+  start: number;
+  browse: boolean;
+}
+const { project: { images }, title, href, start, browse } = Astro.props;
+const ordered = [...images.slice(start), ...images.slice(0, start)];
+---
+
+<div class="project-preview">
+  <a href={href} tabindex="-1" aria-hidden="true">
+    <img src={ordered[0].src} alt="" width="320" height="200" loading="lazy" decoding="async" />
+  </a>
+  {browse && images.length > 1 && (
+    <div class="preview-controls" role="group" aria-label={`${title} previews`}
+      data-images={JSON.stringify(ordered.map(image => image.src))} hidden>
+      <button type="button" data-step="-1" aria-label={`Previous image for ${title}`}>‹</button>
+      <span aria-live="polite" aria-atomic="true">1/{ordered.length}</span>
+      <button type="button" data-step="1" aria-label={`Next image for ${title}`}>›</button>
+    </div>
+  )}
+</div>
+
+<script>
+  for (const group of document.querySelectorAll<HTMLElement>(".preview-controls")) {
+    const image = group.parentElement!.querySelector("img")!;
+    const count = group.querySelector("span")!;
+    const sources: string[] = JSON.parse(group.dataset.images!);
+    let index = 0;
+    for (const button of group.querySelectorAll("button")) {
+      button.addEventListener("click", () => {
+        index = (index + Number(button.dataset.step) + sources.length) % sources.length;
+        image.src = sources[index];
+        count.textContent = `${index + 1}/${sources.length}`;
+      });
+    }
+    group.hidden = false;
+  }
+</script>
+
+<style>
+  a { display: block; }
+  img { width: 100%; aspect-ratio: 1.56; object-fit: cover; border-radius: 3px; }
+  .preview-controls:not([hidden]) { display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  span { font: .7rem var(--font-mono); white-space: nowrap; }
+  button { flex: 0 0 1.75rem; height: 1.85rem; cursor: pointer; font-size: 1.2rem; line-height: 1; }
+  button:hover, button:focus-visible { background: var(--highlight); color: var(--text); }
+</style>

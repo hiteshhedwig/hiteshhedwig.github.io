@@ -1,0 +1,57 @@
+---
+import { selectedProjects } from "../../lib/selected-projects";
+import type { WorkstationProjectRecord } from "../../lib/workstation-projects";
+import ProjectPreview from "./ProjectPreview.astro";
+
+interface Props {
+  project: WorkstationProjectRecord;
+  mode: "selected" | "project" | "demo" | "video";
+}
+
+const { project, mode } = Astro.props;
+const selected = selectedProjects.find(item => item.id === project.id);
+const title = selected?.title ?? project.title;
+const summary = selected?.summary ?? project.description;
+const preview = project.images[selected?.image ?? 0] ?? project.images[0];
+const videoHref = project.demoVideo && `https://www.youtube.com/watch?v=${project.demoVideo}`;
+const href = (mode === "demo" && project.demoHref) || (mode === "video" && videoHref) || project.projectHref;
+const Heading = mode === "demo" ? "h2" : "h3";
+---
+
+<article>
+  {preview && (mode === "selected"
+    ? <img src={preview.src} alt="" width="320" height="200" loading="lazy" />
+    : <ProjectPreview project={project} href={href} title={title} start={selected?.image ?? 0} browse={mode !== "video"} />
+  )}
+  <div>
+    <Heading><a href={href}>{title}</a></Heading>
+    {title.toLowerCase() !== summary.toLowerCase() && <p>{summary}</p>}
+    <div class="resources">
+      {mode === "project" && <span class="meta">{project.year}</span>}
+      {project.demoHref && mode !== "video" && (
+        <a href={project.demoHref} aria-label={`Try the ${title} demo`}>{mode === "demo" ? "Open demo →" : "Demo"}</a>
+      )}
+      {videoHref && (mode === "project" || mode === "video") && (
+        <a href={videoHref} aria-label={`Watch the ${title} video`}>{mode === "video" ? "Watch on YouTube ↗" : "Video"}</a>
+      )}
+      {(mode === "demo" || mode === "video") && <a href={project.projectHref} aria-label={`About ${title}`}>Project</a>}
+      {project.repository && (mode === "project" || mode === "selected") && (
+        <a href={project.repository.href} aria-label={`Code for ${title}`}>Code</a>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  article { display: flex; align-items: start; gap: 1.4rem; margin-top: 1.6rem; }
+  article > img, article :global(.project-preview) { width: 22%; }
+  article > img { aspect-ratio: 1.56; object-fit: cover; border-radius: 3px; }
+  article > div { flex: 1; min-width: 0; }
+  article :is(h2, h3) { font-size: 1.06rem; letter-spacing: -.015em; }
+  article p { font-size: .95rem; line-height: 1.55; margin: .45rem 0; }
+  .resources { margin-top: .45rem; }
+  @media (max-width: 600px) {
+    article { display: flow-root; }
+    article > img, article :global(.project-preview) { float: right; width: 28%; margin: 0 0 .5rem .8rem; }
+  }
+</style>

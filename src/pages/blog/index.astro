@@ -1,12 +1,52 @@
 ---
-import Base from "../../layouts/Base.astro";
-import JournalIndex from "../../components/journal/JournalIndex.astro";
+import { getCollection } from "astro:content";
+import Portfolio from "../../layouts/Portfolio.astro";
+import { formatDate, readingTime } from "../../lib/format";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => +b.data.date - +a.data.date);
+const featured = posts.find(post => post.data.featured);
+const years = Map.groupBy(posts.filter(post => post !== featured), post => post.data.date.getUTCFullYear());
 ---
 
-<Base
-  title="Writing — Hitesh"
+<Portfolio
+  title="Writing | Hitesh Kumar"
   description="Research notes, technical explainers, and tutorials on robotics, perception, and computer vision."
   canonical="/blog/"
+  visitors
 >
-  <JournalIndex />
-</Base>
+  <div class="dated">
+    <h1>Writing</h1>
+    <a class="subscribe" href="/rss.xml">Subscribe via RSS</a>
+  </div>
+  {featured && (
+    <section class="block-section">
+      <h2 class="heading">Featured</h2>
+      {featured.data.heroImage && featured.data.heroMode !== "none" && (
+        <img src={featured.data.heroImage} alt={featured.data.heroAlt ?? ""} />
+      )}
+      <h3><a href={`/blog/${featured.id}/`}>{featured.data.title}</a></h3>
+      <p>{featured.data.summary}</p>
+      <p class="meta">{formatDate(featured.data.date)} · {readingTime(featured.body)} min read</p>
+    </section>
+  )}
+  {[...years].map(([year, entries]) => (
+    <section class="block-section">
+      <h2 class="heading">{year}</h2>
+      <ol class="link-list">
+        {entries.map(({ id, data }) => (
+          <li class="dated">
+            <a href={`/blog/${id}/`}>{data.title}</a>
+            <time datetime={data.date.toISOString()}>{formatDate(data.date, { day: "numeric", month: "short", timeZone: "UTC" })}</time>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</Portfolio>
+
+<style>
+  .subscribe { font-size: .875rem; }
+  img { max-height: 20rem; object-fit: contain; margin-bottom: 1rem; }
+  p { margin-top: .45rem; }
+</style>

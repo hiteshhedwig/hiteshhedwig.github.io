@@ -1188,3 +1188,85 @@ git checkout revamp/retro-workstation-site-v1
   external figures, weak alt text, default type assignments, missing authored
   hero choices, and legacy equation-image dependencies. They were not changed
   as part of presentation work.
+
+## 32. Simple homepage review (2026-12-21)
+
+The separate mywebsite checkout is based on revamp/workstation-journal-live-v1
+at 8337cff. Its local / route now presents a short biography, contact links,
+three selected projects with demos and source links, and recent writing.
+The prior homepage remains at /design-lab/retro-workstation-plus/. Other routes
+retain their existing interfaces. The local clone's origin is the original
+checkout. Nothing has been pushed or deployed.
+
+The static build, 32 pipeline tests and 7 math browser tests passed. Checked
+homepage rendering at 320, 390 and 1200 pixels without JavaScript and verified
+local link responses. Personal copy and project selection await owner review.
+
+## 33. Homepage robot visitors (2026-12-21)
+
+Local work on revamp/workstation-journal-live-v1, based on 8337cff.
+The / route includes RobotVisitors.astro and the canvas drawing and motion
+modules under src/components/home/robots/. The scout follows a firefly on
+the left. On the right a gardener scans a wilted flower and its watering
+can, thinks of a water drop, then picks up the can and waters the plant.
+The flower blooms and the robot walks to the next pot. Both themes use
+cream faceplates with dark eyes. On narrow or short screens the garden
+alone appears in a strip below the contact links. Keep the desktop stages outside the shared --reading-width.
+No project media or public routes changed.
+
+The pause button remembers a pause in local storage. Reduced motion starts
+with a still frame. The animation stops when hidden or offscreen, and the
+decoration is omitted without JavaScript. Check the production preview using
+`node --test tests/home-robots.browser.test.mjs` with Playwright available
+to Node. HOME_TEST_BASE overrides http://127.0.0.1:4321. The build, existing
+pipeline and math tests, and visitor checks passed locally. The homepage
+remains unpublished and awaits owner review.
+
+## 34. Public portfolio pages (2026-12-21)
+
+Local work on `revamp/workstation-journal-live-v1` at base `8337cff`.
+The owner approved the homepage and asked to extend its design to the rest
+of the public site. The changes below are in the local working tree for review.
+Nothing was committed, pushed, or deployed.
+
+- `src/layouts/Portfolio.astro` wraps the public pages other than the homepage.
+  Both use `src/styles/portfolio.css`, the binary theme control, the same Inter
+  type, and a 43rem reading column. Dark is the initial theme. The explicit
+  light or dark choice is remembered across pages. Browsing pages include
+  the robot visitors, with pause and reduced motion. Individual articles,
+  projects and viewers keep their margins free for reading and interaction.
+- Projects and demos share the homepage's project summaries and artwork.
+  Preview changes are deliberate. Project galleries use thumbnails, the
+  existing keyboard-operated dialog and direct image links without JavaScript.
+  The demo frame uses a wider stage. Its controls inherit the palette from
+  the viewer. The standalone demo bundles in `public/` are unchanged.
+- Writing groups published posts by year. The existing Markdown, math,
+  citation, figure and code pipeline remains in use. The article contents
+  list sits in the desktop margin and folds into the page on smaller screens.
+  Matched research topics now handle capitalization differences between
+  projects and posts. `Papers.astro` shares the two confirmed publication
+  statuses with the homepage.
+- About, Bookmarks, Videos and the 404 page use the same layout. The 16
+  bookmark entries now have URL fields. The general Docker entry links to
+  the official ROS image. The project collection supplies four published
+  video links and the page also accepts future standalone video entries.
+  Astro still reports the absent standalone videos collection on build.
+- The design lab retains its comparison layouts. `npm run test:browser`
+  now includes home, math and the three public page suites. The historical
+  `workstation-*-live` filenames are kept for existing test commands.
+
+The static build produced 34 public HTML pages including the error page
+and 42 noindexed lab pages. RSS and sitemap output matched the prior build.
+Verified that the built site retains CNAME and excludes the admin. Git
+showed no changes to article or project source files, the site biography,
+or public demo assets. The known legacy article content issues remain
+tracked separately in JOURNAL_CONTENT_CLEANUP.md.
+
+Local checks passed for 32 pipeline tests, 30 browser tests, Astro type
+checking and the three lab suites. Also checked all public pages in
+Chromium and Firefox, with a JavaScript-disabled Chromium pass and an
+automated axe scan of the page layouts in both themes. Reviewed local
+screenshots, gallery controls, keyboard navigation, code copying and the
+three live demo interactions including fullscreen. The homepage matched
+the earlier reduced-motion screenshots at 390px and 1280px in both themes.
+Owner review of the new pages is pending.

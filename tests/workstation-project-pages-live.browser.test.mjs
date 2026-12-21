@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
-const BASE = process.env.PROJECT_LIVE_TEST_BASE || "http://127.0.0.1:4347";
+const BASE = process.env.PROJECT_LIVE_TEST_BASE || "http://127.0.0.1:4321";
 const REGISTRY = `${BASE}/design-lab/workstation-work-index/`;
 const slugs = [
   "clean-and-neat-implementation-of-zhangs-checkerboard-calibration",
@@ -15,18 +15,6 @@ const slugs = [
   "sfm-an-attempt-to-write-clean-and-readable-code-for-sfm-pipeline",
   "hide-in-image",
   "yolov8-tracking-reid-demo",
-];
-const expectedMediaModes = [
-  "none",
-  "gallery-plus-demo-video",
-  "gallery-plus-demo-video",
-  "gallery-plus-demo-video",
-  "gallery-plus-demo-video",
-  "single",
-  "single",
-  "none",
-  "single",
-  "none",
 ];
 const expectedMedia = [
   { images: 0, demo: false, video: false },
@@ -54,7 +42,7 @@ const prototypeUrl = (slug) => `${BASE}/design-lab/workstation-project-experienc
 const serverUp = await fetch(liveUrl(slugs[1]), { signal: AbortSignal.timeout(10000) }).then((response) => response.ok).catch(() => false);
 const skip = !playwright ? "playwright not installed" : !serverUp ? `site not reachable at ${BASE}` : false;
 
-test("live Workstation project pages", { skip }, async (t) => {
+test("portfolio project pages", { skip }, async (t) => {
   const browser = await playwright.chromium.launch();
   t.after(() => browser.close());
 
@@ -77,12 +65,13 @@ test("live Workstation project pages", { skip }, async (t) => {
         ogDescription: document.querySelector('meta[property="og:description"]')?.content,
         ogImage: document.querySelector('meta[property="og:image"]')?.content,
         twitterCard: document.querySelector('meta[name="twitter:card"]')?.content,
-        recordId: document.querySelector("[data-project-experience]")?.dataset.recordId,
-        mediaMode: document.querySelector("[data-project-experience]")?.dataset.mediaMode,
-        galleryCards: document.querySelectorAll(".gallery-card").length,
-        demoCards: document.querySelectorAll(".demo-card").length,
-        videoCards: document.querySelectorAll(".video-card").length,
-        placeholders: document.querySelectorAll(".no-media-frame .pixel-no-visual").length,
+        gallery: document.querySelectorAll("[data-gallery-trigger]").length,
+        picks: [...document.querySelectorAll("[data-gallery-pick]")].map(link => link.getAttribute("href")),
+        demo: document.querySelector('main a[href^="/demo/"]')?.getAttribute("href"),
+        video: document.querySelectorAll("[data-video-trigger]").length,
+        placeholders: document.querySelectorAll(".pixel-no-visual").length,
+        previous: document.querySelector('main a[rel="prev"]')?.getAttribute("href"),
+        next: document.querySelector('main a[rel="next"]')?.getAttribute("href"),
         mains: document.querySelectorAll("main").length,
         nestedAnchors: document.querySelectorAll("a a").length,
         designLabLinks: [...document.querySelectorAll("a")].filter((link) => link.href.includes("/design-lab/")).length,
@@ -95,19 +84,20 @@ test("live Workstation project pages", { skip }, async (t) => {
       assert.equal(state.ogDescription, records[index].description, slug);
       assert.equal(Boolean(state.ogImage), records[index].images.length > 0, slug);
       assert.equal(state.twitterCard, records[index].images.length > 0 ? "summary_large_image" : "summary", slug);
-      assert.equal(state.recordId, records[index].recordId, slug);
-      assert.equal(state.mediaMode, expectedMediaModes[index], slug);
-      assert.equal(records[index].images.length, expectedMedia[index].images, slug);
-      assert.equal(Boolean(records[index].demoHref), expectedMedia[index].demo, slug);
-      assert.equal(state.galleryCards, expectedMedia[index].images > 0 ? 1 : 0, slug);
-      assert.equal(state.demoCards, expectedMedia[index].demo && !expectedMedia[index].video ? 1 : 0, slug);
-      assert.equal(state.videoCards, expectedMedia[index].video ? 1 : 0, slug);
-      assert.equal(state.placeholders, expectedMedia[index].images === 0 && !expectedMedia[index].demo && !expectedMedia[index].video ? 1 : 0, slug);
+      const media = expectedMedia[index];
+      assert.equal(records[index].images.length, media.images, slug);
+      assert.equal(state.gallery, Number(media.images > 0), slug);
+      assert.deepEqual(state.picks, media.images > 1 ? records[index].images.map(i => i.src) : [], slug);
+      assert.equal(state.demo, media.demo ? `/demo/${slug}` : undefined, slug);
+      assert.equal(state.video, Number(media.video), slug);
+      assert.equal(state.placeholders, 0, slug);
+      assert.equal(state.previous, records[index - 1]?.projectHref);
+      assert.equal(state.next, records[index + 1]?.projectHref);
       assert.equal(state.mains, 1, slug);
       assert.equal(state.nestedAnchors, 0, slug);
       assert.equal(state.designLabLinks, 0, slug);
-      assert.equal(await page.locator('.dirnav a[aria-current="page"]').textContent(), "work", slug);
-      assert.equal(await page.locator(".back-link").getAttribute("href"), "/projects", slug);
+      assert.equal(await page.locator('.site-header a[aria-current="location"]').textContent(), "Projects", slug);
+      assert.equal(await page.locator(".back-link").getAttribute("href"), "/projects/", slug);
     }
 
     const sitemap = await fetch(`${BASE}/sitemap-0.xml`).then((response) => response.text());
@@ -118,63 +108,51 @@ test("live Workstation project pages", { skip }, async (t) => {
     await context.close();
   });
 
-  await t.test("live and design-lab wrappers render the same accepted component geometry", async () => {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    const page = await context.newPage();
-    const snapshot = async () => page.evaluate(() => {
-      const root = document.querySelector("[data-project-experience]");
-      const rect = (selector) => {
-        const bounds = document.querySelector(selector).getBoundingClientRect();
-        return [bounds.x, bounds.y, bounds.width, bounds.height].map((value) => Math.round(value * 10) / 10);
-      };
-      const style = (selector) => {
-        const computed = getComputedStyle(document.querySelector(selector));
-        return [computed.backgroundColor, computed.color, computed.fontFamily, computed.fontSize, computed.borderRadius];
-      };
-      return {
-        text: root.innerText,
-        structure: [...root.querySelectorAll("*")].map((element) => `${element.tagName}.${element.className}`),
-        shell: rect(".shell"),
-        header: rect(".project-header"),
-        media: rect(".experience-media"),
-        titleStyle: style(".project-header h1"),
-        cardStyle: style(".media-card"),
-      };
-    });
-
-    await page.goto(liveUrl(slugs[1]), { waitUntil: "networkidle" });
+  await t.test("portfolio and lab show the same notes and images in separate layouts", async () => {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const snapshot = () => page.evaluate(() => ({
+      title: document.querySelector("h1").textContent,
+      notes: document.querySelector(".notes-prose").textContent,
+      image: document.querySelector("[data-gallery-dialog-image]").getAttribute("src"),
+    }));
+    await page.goto(liveUrl(slugs[1]), { waitUntil: "domcontentloaded" });
     const live = await snapshot();
-    await page.goto(prototypeUrl(slugs[1]), { waitUntil: "networkidle" });
-    const prototype = await snapshot();
-    assert.deepEqual(live, prototype);
+    assert.equal(await page.locator("main").evaluate(el => el.getBoundingClientRect().width), 688);
+    assert.equal(await page.locator("[data-visitors], .wsp").count(), 0);
+    await page.goto(prototypeUrl(slugs[1]), { waitUntil: "domcontentloaded" });
+    assert.deepEqual(await snapshot(), live);
     assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
-    await context.close();
+    assert.equal(await page.locator(".wsp").count(), 1);
+    await page.close();
   });
 
   await t.test("live gallery and video retain the accepted interaction and modal family", async () => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
+    await page.route("https://www.youtube-nocookie.com/**", route => route.abort());
     await page.goto(liveUrl(slugs[1]), { waitUntil: "networkidle" });
     const galleryTrigger = page.locator("[data-gallery-trigger]");
-    const activeSlide = () => page.locator("[data-gallery-slide].is-active").evaluate((element) => [...element.parentElement.children].indexOf(element));
-    assert.equal(await activeSlide(), 0);
-    await page.waitForTimeout(4350);
-    assert.equal(await activeSlide(), 1);
-    await galleryTrigger.hover();
-    await page.waitForTimeout(4350);
-    assert.equal(await activeSlide(), 1);
+    const selected = page.locator("[data-gallery-pick]").nth(1);
+    const initialHeight = (await galleryTrigger.boundingBox()).height;
+    await selected.press("Enter");
+    assert.equal(await selected.getAttribute("aria-current"), "true");
+    assert.equal(await page.locator("[data-preview-image]").getAttribute("src"), await selected.getAttribute("href"));
+    assert.equal(await galleryTrigger.getAttribute("href"), await selected.getAttribute("href"));
 
+    await page.locator("[data-preview-image]").evaluate(image => image.decode());
+    assert.equal((await galleryTrigger.boundingBox()).height, initialHeight);
     await galleryTrigger.focus();
     await galleryTrigger.click();
     const gallery = page.locator("[data-gallery-dialog]");
     assert.equal(await gallery.evaluate((element) => element.open), true);
+    assert.equal(await page.locator("[data-gallery-position]").textContent(), "02");
     const centered = await gallery.evaluate((element) => {
       const bounds = element.getBoundingClientRect();
-      return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height, radius: getComputedStyle(element).borderRadius };
+      return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height, matchesTheme: getComputedStyle(element).backgroundColor === getComputedStyle(document.body).backgroundColor };
     });
     assert.ok(Math.abs(centered.x + centered.width / 2 - 720) <= 1, JSON.stringify(centered));
     assert.ok(Math.abs(centered.y + centered.height / 2 - 450) <= 1, JSON.stringify(centered));
-    assert.equal(centered.radius, "12px");
+    assert.equal(centered.matchesTheme, true);
     await page.keyboard.press("ArrowLeft");
     assert.equal((await page.locator("[data-gallery-position]").textContent())?.trim(), "01");
     await page.keyboard.press("End");
@@ -203,25 +181,25 @@ test("live Workstation project pages", { skip }, async (t) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     await page.goto(liveUrl(slugs[0]), { waitUntil: "networkidle" });
-    assert.equal(await page.locator(".pixel-no-visual").count(), 1);
-    assert.equal(await page.locator(".media-card").count(), 0);
+    assert.equal(await page.locator(".pixel-no-visual, [data-gallery-trigger]").count(), 0);
+    assert.equal(await page.locator('main a[href*="github.com"]').count(), 1);
 
     await page.goto(liveUrl(slugs[7]), { waitUntil: "networkidle" });
-    assert.equal(await page.locator(".project-notes").count(), 0);
+    assert.equal(await page.locator(".notes-prose").count(), 0);
     await page.goto(liveUrl(slugs[9]), { waitUntil: "networkidle" });
-    assert.equal(await page.locator(".project-notes").count(), 0);
+    assert.equal(await page.locator(".notes-prose").count(), 0);
 
     await page.goto(liveUrl(slugs[4]), { waitUntil: "networkidle" });
-    assert.equal(await page.locator(".project-notes").count(), 1);
+    assert.equal(await page.locator(".notes-prose").count(), 1);
     assert.ok((await page.locator(".notes-prose").innerText()).length > 1000);
 
     await page.goto(liveUrl(slugs[2]), { waitUntil: "networkidle" });
-    assert.equal(await page.locator("[data-gallery-slide]").count(), 6);
+    assert.equal(await page.locator("[data-gallery-pick]").count(), 6);
     await page.locator("[data-gallery-trigger]").click();
     assert.equal(await page.locator("[data-gallery-thumb]").count(), 6);
 
     await page.goto(liveUrl(slugs[8]), { waitUntil: "networkidle" });
-    const tiny = await page.locator("[data-gallery-slide]").evaluate((image) => ({ natural: image.naturalWidth, rendered: image.getBoundingClientRect().width }));
+    const tiny = await page.locator("[data-preview-image]").evaluate((image) => ({ natural: image.naturalWidth, rendered: image.getBoundingClientRect().width }));
     assert.equal(tiny.natural, 94);
     assert.ok(tiny.rendered <= 94.5, JSON.stringify(tiny));
     await context.close();
@@ -231,8 +209,7 @@ test("live Workstation project pages", { skip }, async (t) => {
     const reduced = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
     const reducedPage = await reduced.newPage();
     await reducedPage.goto(liveUrl(slugs[2]), { waitUntil: "networkidle" });
-    await reducedPage.waitForTimeout(4350);
-    assert.equal(await reducedPage.locator("[data-gallery-slide].is-active").getAttribute("src"), await reducedPage.locator("[data-gallery-slide]").first().getAttribute("src"));
+    assert.equal(await reducedPage.locator("[data-preview-image]").getAttribute("src"), await reducedPage.locator("[data-gallery-pick]").first().getAttribute("href"));
     await reducedPage.locator("[data-gallery-trigger]").click();
     assert.match(await reducedPage.locator("[data-gallery-dialog]").evaluate((element) => getComputedStyle(element).transitionDuration), /^(0s|0ms)(, (0s|0ms))*$/);
     await reduced.close();
@@ -241,9 +218,10 @@ test("live Workstation project pages", { skip }, async (t) => {
     const noJsPage = await noJs.newPage();
     await noJsPage.goto(liveUrl(slugs[2]), { waitUntil: "load" });
     assert.equal(await noJsPage.locator("h1").count(), 1);
-    assert.ok(await noJsPage.locator(".project-tags .tag-project").count() > 0);
-    assert.equal(await noJsPage.locator(".static-media-list a").count(), 6);
+    assert.ok(await noJsPage.locator(".byline").count() > 0);
+    assert.equal(await noJsPage.locator("[data-gallery-pick][href]").count(), 6);
     assert.ok(await noJsPage.locator("[data-gallery-trigger]").getAttribute("href"));
+    assert.match(await noJsPage.locator("[data-video-trigger]").getAttribute("href"), /^https:\/\/www.youtube.com\/watch/);
     assert.equal(await noJsPage.locator("[data-gallery-dialog]:visible, [data-video-dialog]:visible").count(), 0);
     await noJs.close();
 

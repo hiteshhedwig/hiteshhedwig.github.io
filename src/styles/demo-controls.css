@@ -1,0 +1,102 @@
+/* Applied only to the control surfaces of the three embedded viewers. */
+:root {
+  color-scheme: light;
+  --cream: var(--surface);
+  --cream-dark: var(--highlight);
+  --warm-white: var(--surface);
+  --paper: var(--inset);
+  --ink: var(--text);
+  --ink-light: var(--muted);
+  --ink-lighter: var(--muted);
+  --accent: var(--link);
+  --accent-light: var(--highlight);
+  --border: var(--rule);
+  --border-dark: var(--line);
+  --sage: #476850;
+  --sky: #3d607e;
+  --risk-low: #335d40;
+  --risk-med: #715311;
+  --risk-high: #923922;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sage: #a1bfa8;
+  --sky: #a9c1d4;
+  --risk-low: #a9c9b0;
+  --risk-med: #e1c78c;
+  --risk-high: #e6ae9c;
+}
+body, h1, .metric .v, .topbar b { font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+h1, .topbar b { letter-spacing: -.025em; font-weight: 650; }
+.topbar, #hint { background: var(--surface); backdrop-filter: none; }
+.topbar::after { display: none; }
+#hint, #image-wrap, button, select, .controls, .card, .object-card, .side-panel, .metric, .camWrap {
+  border-radius: 4px;
+  box-shadow: none;
+}
+button:hover, .card:hover, .object-card:hover { transform: none; box-shadow: none; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.badge-row .badge { background: var(--inset) !important; color: var(--muted) !important; border-color: var(--rule) !important; border-radius: 3px; }
+.status-warn { color: var(--risk-med); }
+#hint { max-width: 50%; }
+@media (max-width: 760px) {
+  /* Keep the 3D scene and its camera selector usable on narrow screens. */
+  #viewer { width: 100%; height: 42%; }
+  #panel { width: 100%; height: 58%; top: 42%; border-left: 0; border-top: 1px solid var(--rule); overflow-y: auto; }
+  #panel .panel-body { flex: none; overflow: visible; }
+  .panel-header { padding: 12px 18px; }
+  .panel-header h1 { font-size: 1rem; }
+  #hint { max-width: calc(100% - 28px); font-size: 10px; padding: 5px 8px; pointer-events: none; }
+  .topbar { position: static; }
+  select, input { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+
+/* The host already supplies a title, description and links for each demo. */
+body > header:has(.header-inner), .topbar b { display: none; }
+.topbar { flex-wrap: wrap; height: auto; padding: .7rem; gap: .55rem; }
+.topbar select { min-width: 0; }
+.topbar #trackSelect { max-width: min(100%, 13rem); }
+.topbar #frameSlider { flex: 1 1 8rem; min-width: 6rem; }
+.topbar .status { white-space: nowrap; }
+@media (min-width: 721px) {
+  body:has(.topbar) { display: flex; flex-direction: column; height: 100vh; }
+  .layout {
+    flex: 1;
+    min-height: 25rem;
+    height: auto;
+    grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .camGrid { height: 100%; }
+}
+@media (max-width: 760px) {
+  body > main { padding: .75rem; }
+  .controls { padding: .75rem; }
+  .control-top { display: flex; flex-wrap: wrap; }
+  .control-top #frameSlider { min-width: 7rem; width: auto; flex: 1; }
+  .control-top .frame-readout { font-size: .7rem; }
+  .toggles { gap: .6rem; }
+}
+
+/* The tracking tool adds this fixed-width panel after its data loads. Keep it
+   in the document flow so it cannot cover the camera feeds or leave the frame. */
+#groupCrossingPanel {
+  position: static !important;
+  width: auto !important;
+  margin: 0 10px 10px;
+  flex: none;
+  max-height: 9rem !important;
+  background: var(--inset) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--rule) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  overflow-wrap: anywhere;
+}
+#groupCrossingPanel > div:first-child { gap: .5rem; flex-wrap: wrap; }
+#groupCrossingPanel > div:first-child div { font-family: inherit !important; font-size: .9rem !important; }
+#groupCrossingPanel > div[style*="color:"] { color: var(--muted) !important; }
+#groupCrossingPanel button { color: var(--surface) !important; background: var(--text) !important; }

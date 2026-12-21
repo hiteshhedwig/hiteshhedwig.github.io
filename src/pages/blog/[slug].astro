@@ -1,5 +1,8 @@
 ---
-import JournalArticle from "../../components/journal/JournalArticle.astro";
+import Portfolio from "../../layouts/Portfolio.astro";
+import JournalHeader from "../../components/journal/JournalHeader.astro";
+import JournalToc from "../../components/journal/JournalToc.astro";
+import Adjacent from "../../components/portfolio/Adjacent.astro";
 import { getCollection, getEntry, render } from "astro:content";
 import { readingTime } from "../../lib/format";
 import { relatedPosts } from "../../lib/journal/related.mjs";
@@ -23,7 +26,7 @@ const currentIndex = allPosts.findIndex((p) => p.id === post.id);
 const prevPost = currentIndex === -1 ? undefined : allPosts[currentIndex + 1]; // older
 const nextPost = currentIndex <= 0 ? undefined : allPosts[currentIndex - 1]; // newer
 
-const related = relatedPosts(post, allPosts);
+const related: typeof allPosts = relatedPosts(post, allPosts);
 
 let relatedProject = null;
 if (post.data.relatedProject) {
@@ -52,42 +55,89 @@ const hero = post.data.heroImage
   : undefined;
 ---
 
-<JournalArticle
-  page={{
-    title: `${post.data.title} — Hitesh`,
-    description: post.data.summary,
-    noindex: false,
-    ogType: "article",
-    ogImage: post.data.heroImage,
-    publishedTime: post.data.date,
-    updatedTime: post.data.updated,
-  }}
-  header={{
-    slug: post.id,
-    type,
-    title: post.data.title,
-    subtitle: post.data.subtitle,
-    date: post.data.date,
-    updated: post.data.updated,
-    minutes: readingTime(post.body),
-    tags: post.data.tags,
-    hero,
-  }}
-  headings={headings}
-  related={related.map((p) => ({
-    href: `/blog/${p.id}`,
-    title: p.data.title,
-    summary: p.data.summary,
-  }))}
-  prev={prevPost && { href: `/blog/${prevPost.id}`, title: prevPost.data.title }}
-  next={nextPost && { href: `/blog/${nextPost.id}`, title: nextPost.data.title }}
-  relatedProject={
-    relatedProject && {
-      href: `/projects/${relatedProject.id}`,
-      title: relatedProject.data.title,
-      description: relatedProject.data.description,
-    }
-  }
+<Portfolio
+  title={`${post.data.title} | Hitesh Kumar`}
+  description={post.data.summary}
+  noindex={post.data.draft}
+  ogType="article"
+  ogImage={post.data.heroImage}
+  publishedTime={post.data.date}
+  updatedTime={post.data.updated}
 >
-  <Content />
-</JournalArticle>
+  <article>
+    <JournalHeader
+      plain
+      type={type}
+      title={post.data.title}
+      subtitle={post.data.subtitle}
+      date={post.data.date}
+      updated={post.data.updated}
+      minutes={readingTime(post.body)}
+      tags={post.data.tags}
+      hero={hero}
+    />
+    <div class="reading">
+      <JournalToc headings={headings} variant="mobile" />
+      <div class="contents">
+        <JournalToc headings={headings} variant="desktop" />
+      </div>
+      <div class="prose journal-prose">
+        <Content />
+      </div>
+    </div>
+    {relatedProject && (
+      <aside class="block-section">
+        <h2 class="heading">Related project</h2>
+        <a href={`/projects/${relatedProject.id}/`}>{relatedProject.data.title}</a>
+        <p class="byline">{relatedProject.data.description}</p>
+      </aside>
+    )}
+    {related.length > 0 && (
+      <aside class="block-section">
+        <h2 class="heading">Related writing</h2>
+        <ul class="link-list">
+          {related.map(entry => (
+            <li>
+              <a href={`/blog/${entry.id}/`}>{entry.data.title}</a>
+              <p class="byline">{entry.data.summary}</p>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+    <Adjacent
+      section="writing"
+      previous={prevPost && { href: `/blog/${prevPost.id}/`, title: prevPost.data.title }}
+      next={nextPost && { href: `/blog/${nextPost.id}/`, title: nextPost.data.title }}
+    />
+  </article>
+</Portfolio>
+
+<style>
+  .reading { position: relative; margin-top: 1.6rem; }
+  .contents { display: none; }
+  .reading :global(details.journal-toc) {
+    margin-block: -.6rem 1.5rem;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    background: transparent;
+  }
+  .reading :global(summary) { padding: .4rem 0 1rem; color: var(--link); }
+  .reading :global(details a) { margin-bottom: .4rem; border: none; color: var(--link); }
+  @media (min-width: 80rem) {
+    .contents {
+      display: block;
+      position: absolute;
+      inset: 0 auto 0 calc(100% + 3rem);
+      width: min(14rem, (100vw - var(--reading-width)) / 2 - 5rem);
+      --w-link: var(--link);
+      --w-teal: var(--muted);
+    }
+    .contents :global(.journal-toc) { top: 2.5rem; overflow-y: auto; max-height: calc(100dvh - 5rem); padding: .3rem; }
+    .contents :global(.toc-label) { font: 600 .875rem var(--font-sans); letter-spacing: -.01em; text-transform: none; }
+  }
+  @media print {
+    .contents, .reading :global(.journal-toc) { display: none; }
+  }
+</style>

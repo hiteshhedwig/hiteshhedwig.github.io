@@ -16,6 +16,7 @@ interface Props {
 
 const { images, title, recordId, demoVideo, demoHref } = Astro.props;
 const hasGallery = images.length > 0;
+const customPreview = Astro.slots.has("preview");
 const hasVideo = Boolean(demoVideo);
 const hasDemoOnly = Boolean(demoHref && !demoVideo);
 const hasInteractiveMedia = hasVideo || hasDemoOnly;
@@ -28,9 +29,11 @@ const containImage = (src: string) => /da2metricdepth|occupancy-grid|projected-r
 
 <section
   class:list={["experience-media", hasInteractiveMedia && hasGallery && "has-pair", !hasInteractiveMedia && hasGallery && "gallery-only", !hasGallery && !hasInteractiveMedia && "no-media"]}
-  aria-labelledby={`media-title-${recordId}`}
+  aria-labelledby={customPreview ? undefined : `media-title-${recordId}`}
+  aria-label={customPreview ? "Project links and images" : undefined}
   data-experience-media
 >
+  <slot name="preview">
   <div class="section-heading">
     <h2 id={`media-title-${recordId}`}>project media</h2>
     <span>{hasGallery ? `${String(images.length).padStart(2, "0")} ${images.length === 1 ? "image" : "images"}` : "visual unavailable"}</span>
@@ -111,6 +114,8 @@ const containImage = (src: string) => /da2metricdepth|occupancy-grid|projected-r
     </noscript>
   )}
 
+  </slot>
+
   {hasGallery && (
     <dialog class="inspection-dialog gallery-dialog" data-gallery-dialog aria-labelledby={galleryDialogId} aria-modal="true">
       <h2 id={galleryDialogId} class="sr-only">Gallery: {title}</h2>
@@ -172,7 +177,6 @@ const containImage = (src: string) => /da2metricdepth|occupancy-grid|projected-r
           <iframe
             data-video-frame
             src=""
-            tabindex="-1"
             title={`${title} project video`}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowfullscreen
@@ -199,6 +203,8 @@ const containImage = (src: string) => /da2metricdepth|occupancy-grid|projected-r
     const galleryPosition = root.querySelector("[data-gallery-position]");
     const galleryFull = root.querySelector("[data-gallery-full]");
     const galleryThumbs = Array.from(root.querySelectorAll("[data-gallery-thumb]"));
+    const still = root.querySelector("[data-preview-image]");
+    const picks = Array.from(root.querySelectorAll("[data-gallery-pick]"));
     let galleryIndex = 0;
     let slideshowTimer = 0;
     let preloadTimer = 0;
@@ -206,13 +212,27 @@ const containImage = (src: string) => /da2metricdepth|occupancy-grid|projected-r
     let restoreTarget = null;
 
     const activateSlide = (nextIndex) => {
+      galleryIndex = (nextIndex + projectImages.length) % projectImages.length;
+      if (still) {
+        const image = projectImages[galleryIndex];
+        if (still.getAttribute("src") !== image.src) still.src = image.src;
+        still.alt = image.alt;
+        galleryTrigger.href = image.src;
+        picks.forEach((pick, index) => pick.setAttribute("aria-current", String(index === galleryIndex)));
+        return;
+      }
       if (!gallerySlides.length) return;
-      galleryIndex = (nextIndex + gallerySlides.length) % gallerySlides.length;
       const nextSlide = gallerySlides[galleryIndex];
       if (!nextSlide.src && nextSlide.dataset.src) nextSlide.src = nextSlide.dataset.src;
       gallerySlides.forEach((slide, index) => slide.classList.toggle("is-active", index === galleryIndex));
       galleryDots.forEach((dot, index) => dot.classList.toggle("is-active", index === galleryIndex));
     };
+
+    picks.forEach((pick, index) => pick.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      activateSlide(index);
+    }));
 
     const scheduleSlideshow = () => {
       window.clearTimeout(slideshowTimer);
@@ -251,7 +271,7 @@ const containImage = (src: string) => /da2metricdepth|occupancy-grid|projected-r
     const showDialogImage = (index) => {
       galleryIndex = dialogIndex(index);
       const image = projectImages[galleryIndex];
-      galleryDialogImage.src = image.src;
+      if (galleryDialogImage.getAttribute("src") !== image.src) galleryDialogImage.src = image.src;
       galleryDialogImage.alt = image.alt;
       galleryDialogImage.classList.toggle("is-tiny", image.src.includes("coded-img-"));
       galleryPosition.textContent = String(galleryIndex + 1).padStart(2, "0");
@@ -276,7 +296,7 @@ const containImage = (src: string) => /da2metricdepth|occupancy-grid|projected-r
     };
 
     galleryTrigger?.addEventListener("click", (event) => {
-      if (!galleryDialog?.showModal) return;
+      if (!galleryDialog?.showModal || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
       restoreTarget = galleryTrigger;
       showDialogImage(galleryIndex);
@@ -294,7 +314,7 @@ const containImage = (src: string) => /da2metricdepth|occupancy-grid|projected-r
     const videoDialog = root.querySelector("[data-video-dialog]");
     const videoFrame = root.querySelector("[data-video-frame]");
     videoTrigger?.addEventListener("click", (event) => {
-      if (!videoDialog?.showModal) return;
+      if (!videoDialog?.showModal || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
       restoreTarget = videoTrigger;
       videoFrame.src = `https://www.youtube-nocookie.com/embed/${projectVideoId}?autoplay=1`;

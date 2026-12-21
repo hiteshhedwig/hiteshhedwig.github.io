@@ -2,7 +2,7 @@ export function formatDate(date: Date, opts: Intl.DateTimeFormatOptions = { mont
   return date.toLocaleDateString("en-US", opts);
 }
 
-export function readingTime(body: string): number {
+export function readingTime(body = ""): number {
   const words = body.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }

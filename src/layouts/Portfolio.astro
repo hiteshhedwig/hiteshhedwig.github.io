@@ -1,0 +1,76 @@
+---
+import type { ComponentProps } from "astro/types";
+import Base from "./Base.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import RobotVisitors from "../components/home/RobotVisitors.astro";
+import "../styles/portfolio.css";
+
+type Props = Omit<ComponentProps<typeof Base>, "defaultTheme"> & {
+  visitors?: boolean;
+};
+
+const { visitors, ...page } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "");
+const primary = [
+  { label: "Projects", href: "/projects" },
+  { label: "Writing", href: "/blog" },
+  { label: "Demos", href: "/demos" },
+  { label: "Research", href: "/research" },
+];
+const secondary = [
+  { label: "About", href: "/about" },
+  { label: "Bookmarks", href: "/bookmarks" },
+  { label: "Videos", href: "/videos" },
+];
+function current(href: string) {
+  if (path === href) return "page";
+  if (path.startsWith(href + "/") || (href === "/demos" && path.startsWith("/demo/"))) return "location";
+}
+---
+
+<Base {...page} defaultTheme="dark">
+  <div class="portfolio" id="top">
+    <header class="site-header">
+      <a class="home-link" href="/"><span aria-hidden="true">←</span> Hitesh Kumar</a>
+      <nav aria-label="Main">
+        {primary.map(({ href, label }) => (
+          <a href={`${href}/`} aria-current={current(href)}>{label}</a>
+        ))}
+      </nav>
+      <ThemeToggle binary />
+    </header>
+    {visitors && <RobotVisitors />}
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      {secondary.map(({ href, label }) => (
+        <a href={`${href}/`} aria-current={current(href)}>{label}</a>
+      ))}
+      <a href="/rss.xml">RSS</a>
+      <a href="#top" class="top-link">↑ Top</a>
+    </footer>
+  </div>
+</Base>
+
+<style>
+  .site-header, nav { display: flex; align-items: center; gap: 1.2rem; }
+  .site-header { margin-bottom: 2.5rem; }
+  .home-link { margin-right: auto; font-weight: 650; letter-spacing: -.025em; }
+  .home-link span { font-weight: 400; color: var(--muted); }
+  nav { font-size: .925rem; }
+  a[aria-current], .home-link { color: var(--text); text-decoration: none; }
+  a[aria-current] { font-weight: 600; }
+  .home-link:hover, a[aria-current]:hover { text-decoration: underline 1px var(--line); }
+  .top-link { margin-left: auto; }
+  @media (max-width: 36rem) {
+    .site-header { flex-wrap: wrap; gap: .75rem; margin-bottom: 2rem; }
+    nav { order: 1; width: 100%; gap: .4rem 1rem; flex-wrap: wrap; font-size: .875rem; }
+  }
+  @media (max-width: 360px) {
+    nav, .site-footer { column-gap: .7rem; }
+  }
+  @media print {
+    .site-header, .site-footer { display: none; }
+  }
+</style>

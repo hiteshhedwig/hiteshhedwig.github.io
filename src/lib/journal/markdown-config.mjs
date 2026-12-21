@@ -24,6 +24,7 @@ const codeMetaTransformer = {
   },
 };
 
+/** @satisfies {import("astro").AstroUserConfig["markdown"]} */
 export const journalMarkdown = {
   remarkPlugins: [remarkMath, remarkCallouts, remarkCitations],
   rehypePlugins: [

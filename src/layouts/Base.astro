@@ -8,6 +8,7 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 
 interface Props {
+  defaultTheme?: "dark" | "light";
   title?: string;
   description?: string;
   ogImage?: string;
@@ -39,7 +40,7 @@ const twitterCard = resolvedOgImage ? "summary_large_image" : "summary";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme={Astro.props.defaultTheme}>
   <head>
     <script is:inline>
       // Applies a saved theme choice before first paint to avoid a flash of

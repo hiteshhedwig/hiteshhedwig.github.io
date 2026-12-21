@@ -114,7 +114,7 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     await context.close();
   });
 
-  await t.test("live Work route renders the same shared Registry with production metadata and links", async () => {
+  await t.test("the public project list has production metadata, grouped entries and direct links", async () => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     const response = await page.goto(LIVE_ROUTE, { waitUntil: "networkidle" });
@@ -122,13 +122,13 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     const result = await page.evaluate(() => ({
       robots: document.querySelector('meta[name="robots"]')?.content,
       canonical: document.querySelector('link[rel="canonical"]')?.href,
-      rows: document.querySelectorAll("[data-project-row]").length,
-      active: document.querySelectorAll('[data-project-row][data-status="Active"]').length,
-      completed: document.querySelectorAll('[data-project-row][data-status="Completed"]').length,
+      rows: document.querySelectorAll("main article").length,
+      active: document.querySelectorAll('main section:first-of-type article').length,
+      completed: document.querySelectorAll('main section:nth-of-type(2) article').length,
       designLabLinks: [...document.querySelectorAll("a")].filter((link) => link.href.includes("/design-lab/")).length,
-      projectLinks: [...document.querySelectorAll(".record-title")].map((link) => link.getAttribute("href")),
+      projectLinks: [...document.querySelectorAll("main h3 a")].map((link) => link.getAttribute("href")),
       mainCount: document.querySelectorAll("main").length,
-      activeNav: document.querySelector('.dirnav a[aria-current="page"]')?.textContent?.trim(),
+      activeNav: document.querySelector('.site-header a[aria-current="page"]')?.textContent?.trim(),
     }));
     assert.equal(result.robots, undefined);
     assert.equal(result.canonical, "https://hitesh.one/projects/");
@@ -137,7 +137,7 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     assert.equal(result.completed, 8);
     assert.equal(result.designLabLinks, 0);
     assert.equal(result.mainCount, 1);
-    assert.equal(result.activeNav, "work");
+    assert.equal(result.activeNav, "Projects");
     assert.ok(result.projectLinks.every((href) => /^\/projects\/[^/]+$/.test(href)));
 
     const sitemap = await fetch(`${BASE}/sitemap-0.xml`).then((sitemapResponse) => sitemapResponse.text());
@@ -161,11 +161,11 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     await context.close();
   });
 
-  await t.test("persisted dark preference still renders the same light Workstation palette as the homepage", async () => {
+  await t.test("the prototype uses the same saved dark palette as the Workstation design lab homepage", async () => {
     const context = await browser.newContext({ colorScheme: "dark", viewport: { width: 1440, height: 900 } });
     await context.addInitScript(() => localStorage.setItem("theme", "dark"));
     const page = await context.newPage();
-    await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/design-lab/retro-workstation-plus/`, { waitUntil: "networkidle" });
     const home = await page.evaluate(() => {
       const color = (selector, property) => getComputedStyle(document.querySelector(selector))[property];
       return {
@@ -197,8 +197,8 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     });
     assert.deepEqual(work, home);
     assert.notEqual(work.canvas, "rgb(37, 42, 46)");
-    assert.equal(work.canvas, "rgb(201, 206, 212)");
-    assert.equal(work.panel, "rgb(238, 240, 242)");
+    assert.equal(work.canvas, "rgb(36, 39, 44)");
+    assert.equal(work.panel, "rgb(48, 52, 58)");
 
     const sharedRhythm = await page.evaluate(() => {
       const dimensions = (selector) => {
@@ -324,7 +324,8 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
         minimumContrast: Math.min(...lightRatios),
         minimumDarkContrast: Math.min(...darkRatios),
         uniqueLightBackgrounds: new Set(lightBackgrounds).size,
-        themeStableBackgrounds: lightBackgrounds.every((background, index) => background === darkBackgrounds[index]),
+        themeAdjustedBackgrounds: lightBackgrounds.every((background, index) => background !== darkBackgrounds[index]),
+        uniqueDarkBackgrounds: new Set(darkBackgrounds).size,
         everyTagFilled: lightBackgrounds.every((background) => background !== "rgba(0, 0, 0, 0)"),
       };
     });
@@ -333,7 +334,8 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     assert.ok(result.minimumContrast >= 4.5, `tag contrast ${result.minimumContrast.toFixed(2)} is below 4.5:1`);
     assert.ok(result.minimumDarkContrast >= 4.5, `dark tag contrast ${result.minimumDarkContrast.toFixed(2)} is below 4.5:1`);
     assert.ok(result.uniqueLightBackgrounds >= 5, `only ${result.uniqueLightBackgrounds} tag background colors rendered`);
-    assert.equal(result.themeStableBackgrounds, true);
+    assert.equal(result.themeAdjustedBackgrounds, true);
+    assert.ok(result.uniqueDarkBackgrounds >= 5);
     assert.equal(result.everyTagFilled, true);
     await page.reload({ waitUntil: "networkidle" });
     const reloadClasses = await page.locator(".tag-project").evaluateAll((tags) => tags.map((tag) => `${tag.textContent.trim()}:${[...tag.classList].find((name) => /^tag-(indigo|cyan|amber|teal|rust|blue|neutral)$/.test(name))}`));
@@ -663,13 +665,13 @@ test("Workstation Project Registry prototype", { skip }, async (t) => {
     }
   });
 
-  await t.test("approved homepage and live project routes still respond unchanged", async () => {
+  await t.test("public routes still respond without exposing the prototype registry", async () => {
     for (const path of ["/", "/projects", "/projects/ipt-infrastructure-perception-tracking-and-event-analytics/"]) {
       const response = await fetch(`${BASE}${path}`);
       assert.ok(response.ok, `${path} returned ${response.status}`);
     }
     const homepage = await (await fetch(`${BASE}/`)).text();
-    assert.match(homepage, /class="wsp\s/);
+    assert.match(homepage, /class="portfolio"/);
     assert.doesNotMatch(homepage, /PROJECT REGISTRY/);
   });
 });

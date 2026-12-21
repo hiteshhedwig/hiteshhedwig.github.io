@@ -1,0 +1,158 @@
+<div class="visitors" data-visitors>
+  <canvas class="scout" aria-hidden="true"></canvas>
+  <canvas class="garden" aria-hidden="true"></canvas>
+  <button type="button" hidden aria-label="Pause robots">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path class="pause" d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z"/>
+      <path class="play" d="M4 2.5 13 8l-9 5.5z"/>
+    </svg>
+  </button>
+</div>
+
+<script>
+  import { gardenScene } from "./robots/garden";
+  import { scoutScene } from "./robots/walk";
+
+  const host = document.querySelector<HTMLElement>("[data-visitors]")!;
+  const toggle = host.querySelector("button")!;
+  const scout = host.querySelector<HTMLCanvasElement>(".scout")!;
+  const garden = host.querySelector<HTMLCanvasElement>(".garden")!;
+  const root = document.documentElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const key = "portfolio-robots-paused";
+  let paused = reduced.matches;
+  try { paused ||= localStorage.getItem(key) === "yes"; } catch {}
+  let inView = true;
+  let frame = 0;
+  let last = 0;
+  let elapsed = 0;
+  let pointer: { x: number; y: number; moved: number } | undefined;
+  let draws: Array<() => void> = [];
+
+  function layout() {
+    draws = [];
+    const compact = !scout.clientWidth;
+    for (const canvas of [scout, garden]) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const ctx = canvas.getContext("2d");
+      if (!ctx || !w || !h) continue;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * ratio);
+      canvas.height = Math.round(h * ratio);
+      const unit = canvas === scout
+        ? Math.min(3.4, w / 56, h / 65)
+        : Math.min(3.4, w / 70, h / 44);
+      ctx.scale(unit * ratio, unit * ratio);
+      const scene = canvas === scout ? scoutScene(w / unit, h / unit) : gardenScene(w / unit, h / unit, compact);
+      draws.push(() => {
+        let local;
+        if (pointer && elapsed - pointer.moved < 2) {
+          const rect = canvas.getBoundingClientRect();
+          const x = pointer.x - rect.left;
+          const y = pointer.y - rect.top;
+          if (x >= 0 && y >= 0 && x <= w && y <= h) {
+            // Let the robots return to their tasks when the mouse rests.
+            const attention = Math.min(1, (2 - (elapsed - pointer.moved)) * 2);
+            local = { x: x / unit, y: y / unit, attention };
+          }
+        }
+        ctx.clearRect(0, 0, w / unit, h / unit);
+        scene(ctx, elapsed, root.dataset.theme === "light", local);
+      });
+    }
+    paint();
+  }
+
+  function paint() {
+    draws.forEach(draw => draw());
+  }
+
+  function tick(now: number) {
+    if (now - last >= 1000 / 30 - 1) {
+      if (last) elapsed += Math.min(.08, (now - last) / 1000);
+      last = now;
+      paint();
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function sync() {
+    cancelAnimationFrame(frame);
+    last = 0;
+    if (!paused && !document.hidden && inView) frame = requestAnimationFrame(tick);
+    toggle.dataset.paused = String(paused);
+    toggle.title = paused ? "Play robots" : "Pause robots";
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.hidden = false;
+  }
+
+  toggle.addEventListener("click", () => {
+    paused = !paused;
+    try { localStorage.setItem(key, paused ? "yes" : "no"); } catch {}
+    sync();
+  });
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) {
+      paused = true;
+      sync();
+    }
+  });
+  document.addEventListener("visibilitychange", sync);
+  document.addEventListener("pointermove", event => {
+    if (!paused && inView && event.pointerType === "mouse") {
+      pointer = { x: event.clientX, y: event.clientY, moved: elapsed };
+    }
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => { pointer = undefined; });
+  new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  const resize = new ResizeObserver(layout);
+  resize.observe(scout);
+  resize.observe(garden);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    sync();
+  }).observe(garden);
+  layout();
+  sync();
+</script>
+
+<style>
+  .visitors { display: none; }
+  :global(html[data-js]) .visitors { display: block; }
+  canvas {
+    position: fixed;
+    top: 0;
+    width: min(31rem, (100% - var(--reading-width)) / 2 - 1rem);
+    height: 100%;
+    pointer-events: none;
+    opacity: .84;
+  }
+  .scout { right: calc(50% + var(--reading-width) / 2 + 1rem); }
+  .garden { left: calc(50% + var(--reading-width) / 2 + 1rem); }
+  button {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 50%;
+  }
+  button:hover, button:focus-visible { background: var(--highlight); }
+  svg { margin: auto; }
+  [data-paused="true"] .pause, [data-paused="false"] .play { display: none; }
+  @media (max-width: 57rem), (max-height: 19rem) {
+    .visitors {
+      position: relative;
+      clear: both;
+      height: 6rem;
+      margin: -1rem 0 1rem;
+    }
+    .scout { display: none; }
+    .garden { position: absolute; left: 0; width: calc(100% - 2.5rem); }
+    button { position: absolute; right: 0; bottom: 0; }
+  }
+  @media print { :global(html[data-js]) .visitors { display: none; } }
+</style>

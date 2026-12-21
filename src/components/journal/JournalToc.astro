@@ -9,7 +9,7 @@ interface Props {
   variant: "desktop" | "mobile";
 }
 const { headings, variant } = Astro.props;
-const items = tocItems(headings);
+const items: Props["headings"] = tocItems(headings);
 ---
 
 {items.length >= 2 && variant === "desktop" && (

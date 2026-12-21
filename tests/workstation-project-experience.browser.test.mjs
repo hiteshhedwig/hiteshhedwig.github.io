@@ -309,17 +309,17 @@ test("Workstation Project Experience v2", { skip }, async (t) => {
     await mobile.close();
   });
 
-  await t.test("live routes now share the accepted experience while comparison prototypes remain available", async () => {
+  await t.test("the public portfolio and both project prototypes remain separate", async () => {
     const context = await browser.newContext();
     const page = await context.newPage();
     await page.goto(`${BASE}/projects/${slugs[1]}/`, { waitUntil: "domcontentloaded" });
-    assert.equal(await page.locator("[data-project-experience]").count(), 1);
-    assert.equal(await page.locator(".back-link").getAttribute("href"), "/projects");
+    assert.equal(await page.locator(".portfolio [data-experience-media]").count(), 1);
+    assert.equal(await page.locator(".back-link").getAttribute("href"), "/projects/");
     await page.goto(`${BASE}/design-lab/workstation-project/${slugs[1]}/`, { waitUntil: "domcontentloaded" });
     assert.equal(await page.locator("[data-project-record]").count(), 1);
     assert.equal(await page.locator("[data-project-experience]").count(), 0);
     await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-    assert.equal(await page.locator(".scope-rail").count(), 1);
+    assert.equal(await page.locator(".portfolio [data-visitors]").count(), 1);
     await page.goto(REGISTRY, { waitUntil: "domcontentloaded" });
     assert.equal(await page.locator("[data-project-row]").count(), 10);
     await context.close();

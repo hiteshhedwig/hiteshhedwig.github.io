@@ -1,65 +1,34 @@
 ---
-import PageShell from "../components/PageShell.astro";
 import { getCollection } from "astro:content";
+import Portfolio from "../layouts/Portfolio.astro";
 
-const categories = (await getCollection("bookmarks")).sort(
-  (a, b) => a.data.order - b.data.order
-);
+const categories = (await getCollection("bookmarks")).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<PageShell title="Bookmarks — Hitesh" description="Resources, tools, and websites I keep coming back to.">
-  <main>
-    <section class="bg-cream">
-      <div class="max-w-6xl mx-auto px-6 pt-16 pb-6">
-        <div class="mb-2 fade-up">
-          <h1 class="font-serif text-3xl font-semibold">Bookmarks</h1>
-        </div>
-        <p class="text-ink-light fade-up fade-up-delay-1">
-          Resources, tools, and websites I keep coming back to. Sharing in case they're useful to you too.
-        </p>
-      </div>
+<Portfolio
+  title="Bookmarks | Hitesh Kumar"
+  description="Resources, tools, and websites I keep coming back to."
+  visitors
+>
+  <h1>Bookmarks</h1>
+  <p class="intro">Resources, tools, and websites I keep coming back to.</p>
+  {categories.map(({ data }) => (
+    <section class="block-section">
+      <h2 class="heading">{data.name}</h2>
+      <dl>
+        {data.items.map(item => (
+          <div>
+            <dt>{item.url ? <a href={item.url}>{item.title}</a> : item.title}</dt>
+            <dd>{item.note}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
+  ))}
+</Portfolio>
 
-    <section class="bg-warm-white">
-      <div class="max-w-6xl mx-auto px-6 py-10">
-        <div class="space-y-10">
-          {categories.map((cat) => (
-            <div class="fade-up">
-              <h2 class="font-serif text-xl font-semibold mb-4 flex items-center gap-2">
-                <span class="font-mono text-accent text-sm">{cat.data.icon}</span>
-                {cat.data.name}
-              </h2>
-              <div class="space-y-2">
-                {cat.data.items.map((item) => (
-                  <div class="flex items-start gap-3 py-2 px-4 rounded-lg hover:bg-cream-dark/50 hover:pl-5 transition-all">
-                    <span class="text-border-dark mt-0.5 shrink-0">&bull;</span>
-                    <div>
-                      {item.url ? (
-                        <a href={item.url} class="font-medium text-sm text-accent hover:underline">{item.title}</a>
-                      ) : (
-                        <span class="font-medium text-sm">{item.title}</span>
-                      )}
-                      <span class="text-sm text-ink-lighter ml-2">— {item.note}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  </main>
-</PageShell>
-
-<script>
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) entry.target.classList.add("visible");
-      });
-    },
-    { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
-  );
-  document.querySelectorAll(".fade-up").forEach((el) => observer.observe(el));
-</script>
+<style>
+  dl div + div { margin-top: 1.1rem; }
+  dt { font-weight: 600; }
+  dd { font-size: .925rem; color: var(--muted); }
+</style>

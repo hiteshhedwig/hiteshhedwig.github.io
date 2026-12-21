@@ -1,0 +1,33 @@
+---
+interface Props {
+  previous?: { title: string; href: string };
+  next?: { title: string; href: string };
+  section: "projects" | "writing";
+}
+const { previous, next, section } = Astro.props;
+---
+
+<nav aria-label={`More ${section}`}>
+  <a class="back-link" href={section === "writing" ? "/blog/" : "/projects/"}>← All {section}</a>
+  {(previous || next) && (
+    <div>
+      {previous && (
+        <a href={previous.href} rel="prev"><span>← Previous</span>{previous.title}</a>
+      )}
+      {next && (
+        <a href={next.href} rel="next"><span>Next →</span>{next.title}</a>
+      )}
+    </div>
+  )}
+</nav>
+
+<style>
+  nav { margin-top: 2.5rem; border-top: 1px solid var(--rule); padding-top: 1rem; font-size: .9rem; }
+  div { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2rem; margin-top: 1.25rem; }
+  a[rel="next"] { grid-column: 2; text-align: right; }
+  span { display: block; color: var(--muted); font-size: .8rem; margin-bottom: .2rem; }
+  @media (max-width: 30rem) {
+    div { display: flex; flex-direction: column; }
+    a[rel="next"] { text-align: left; }
+  }
+</style>

@@ -1,6 +1,6 @@
 ---
 import { getCollection } from "astro:content";
-import Base from "../../layouts/Base.astro";
+import Portfolio from "../../layouts/Portfolio.astro";
 import DemoViewer from "../../components/demos/DemoViewer.astro";
 import { getWorkstationProjectRecords } from "../../lib/workstation-projects";
 
@@ -15,11 +15,11 @@ export async function getStaticPaths() {
 const { record } = Astro.props;
 ---
 
-<Base
-  title={`${record.title} Demo — Hitesh`}
+<Portfolio
+  title={`${record.title} Demo | Hitesh Kumar`}
   description={record.description}
   canonical={`/demo/${record.id}/`}
   ogImage={record.images[0]?.src}
 >
   <DemoViewer record={record} />
-</Base>
+</Portfolio>

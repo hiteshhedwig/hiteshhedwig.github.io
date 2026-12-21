@@ -29,7 +29,7 @@ const playwright = loadPlaywright();
 const serverUp = await fetch(`${BASE}/blog/`, { signal: AbortSignal.timeout(10000) }).then((r) => r.ok).catch(() => false);
 const skip = !playwright ? "playwright not installed" : !serverUp ? "preview server unavailable" : false;
 
-test("live Workstation Journal", { skip }, async (t) => {
+test("portfolio writing and articles", { skip }, async (t) => {
   const browser = await playwright.chromium.launch();
   t.after(() => browser.close());
 
@@ -39,23 +39,24 @@ test("live Workstation Journal", { skip }, async (t) => {
     const state = await page.evaluate(() => ({
       mains: document.querySelectorAll("main").length,
       h1s: document.querySelectorAll("h1").length,
-      active: document.querySelector('.dirnav a[aria-current="page"]')?.textContent?.trim(),
+      active: document.querySelector('.site-header nav a[aria-current]')?.textContent?.trim(),
       canonical: document.querySelector('link[rel="canonical"]')?.href,
       robots: document.querySelector('meta[name="robots"]')?.content,
-      articleLinks: new Set([...document.querySelectorAll('a[href^="/blog/"]')].map((a) => a.getAttribute("href"))).size,
-      featured: document.querySelectorAll(".featured-writing").length,
-      recent: document.querySelectorAll(".recent-list > li").length,
-      archive: document.querySelectorAll(".archive-list > li").length,
+      articleLinks: new Set([...document.querySelectorAll('main a[href^="/blog/"]')].map((a) => a.getAttribute("href"))).size,
+      years: [...document.querySelectorAll("main h2")].map(h => h.textContent),
+      entries: document.querySelectorAll("main li time").length,
+      feed: document.querySelector("main a[href='/rss.xml']")?.textContent,
       cards: document.querySelectorAll(".grid-cols-3, .rounded-xl").length,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     }));
     assert.deepEqual(state, {
-      mains: 1, h1s: 1, active: "journal", canonical: "https://hitesh.one/blog/", robots: undefined,
-      articleLinks: 12, featured: 1, recent: 4, archive: 7, cards: 0, overflow: 0,
+      mains: 1, h1s: 1, active: "Writing", canonical: "https://hitesh.one/blog/", robots: undefined,
+      articleLinks: 12, years: ["2025", "2024", "2023", "2021", "2020"], entries: 12,
+      feed: "Subscribe via RSS", cards: 0, overflow: 0,
     });
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth), true);
-    assert.equal(await page.locator('.dirnav a[aria-current="page"]').textContent(), "journal");
+    assert.equal(await page.locator('.site-header nav a[aria-current]').textContent(), "Writing");
     await page.close();
   });
 
@@ -68,17 +69,17 @@ test("live Workstation Journal", { skip }, async (t) => {
         mains: document.querySelectorAll("main").length,
         h1s: document.querySelectorAll("h1").length,
         prose: document.querySelector(".journal-prose")?.textContent?.trim().length ?? 0,
-        active: document.querySelector('.dirnav a[aria-current="page"]')?.textContent?.trim(),
+        active: document.querySelector('.site-header nav a[aria-current]')?.textContent?.trim(),
         canonical: document.querySelector('link[rel="canonical"]')?.href,
         noindex: document.querySelector('meta[name="robots"]')?.content,
-        tagsPlain: document.querySelectorAll(".journal-tags .tag-project").length,
+        tagsPlain: document.querySelector(".journal-tags")?.textContent.trim().length,
         nestedLinks: document.querySelectorAll("a a").length,
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       }));
       assert.equal(desktop.mains, 1, slug);
       assert.equal(desktop.h1s, 1, slug);
       assert.ok(desktop.prose > 40, slug);
-      assert.equal(desktop.active, "journal", slug);
+      assert.equal(desktop.active, "Writing", slug);
       assert.equal(desktop.canonical, `https://hitesh.one/blog/${slug}/`, slug);
       assert.equal(desktop.noindex, undefined, slug);
       assert.ok(desktop.tagsPlain > 0, slug);
@@ -116,7 +117,7 @@ test("live Workstation Journal", { skip }, async (t) => {
     const noJsContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const noJs = await noJsContext.newPage();
     await noJs.goto(`${BASE}/blog/`, { waitUntil: "domcontentloaded" });
-    assert.equal(new Set(await noJs.locator('a[href^="/blog/"]').evaluateAll((links) => links.map((a) => a.getAttribute("href")))).size, 12);
+    assert.equal(new Set(await noJs.locator('main a[href^="/blog/"]').evaluateAll((links) => links.map((a) => a.getAttribute("href")))).size, 12);
     await noJs.goto(`${BASE}/blog/2025-10-27-intuitive-understanding-of-backpropogation/`, { waitUntil: "domcontentloaded" });
     assert.ok((await noJs.locator(".journal-prose").textContent()).trim().length > 100);
     assert.equal(await noJs.locator(".code-copy:visible").count(), 0);
@@ -132,7 +133,7 @@ test("live Workstation Journal", { skip }, async (t) => {
     const themed = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
     await themed.goto(`${BASE}/blog/2025-10-27-intuitive-understanding-of-backpropogation/`, { waitUntil: "domcontentloaded" });
     const colors = await themed.evaluate(() => {
-      const shell = document.querySelector(".journal-workstation");
+      const shell = document.body;
       const prose = document.querySelector(".journal-prose p");
       document.documentElement.setAttribute("data-theme", "light");
       const light = [getComputedStyle(shell).backgroundColor, getComputedStyle(prose).color];
@@ -144,103 +145,67 @@ test("live Workstation Journal", { skip }, async (t) => {
     await themed.close();
   });
 
-  await t.test("Workstation pages share a light default and the persisted explicit dark theme", async () => {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
-    const page = await context.newPage();
-    const colors = async (route, selectors) => {
-      await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded" });
-      return page.evaluate((entries) => Object.fromEntries(entries.map(([key, selector]) => {
-        const style = getComputedStyle(document.querySelector(selector));
-        return [key, { background: style.backgroundColor, color: style.color, border: style.borderTopColor }];
-      })), Object.entries(selectors));
-    };
-
-    await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-    await page.evaluate(() => { localStorage.removeItem("theme"); document.documentElement.removeAttribute("data-theme"); });
+  await t.test("theme switches persist between all of the public sections", async () => {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
+    await page.goto(BASE);
+    const colors = () => page.evaluate(() => ({
+      theme: document.documentElement.dataset.theme,
+      canvas: getComputedStyle(document.body).backgroundColor,
+      text: getComputedStyle(document.body).color,
+      font: getComputedStyle(document.querySelector("h1")).fontFamily,
+      width: document.querySelector(".portfolio").getBoundingClientRect().width,
+    }));
+    const dark = await colors();
+    assert.equal(dark.theme, "dark");
+    assert.equal(dark.canvas, "rgb(20, 23, 27)");
+    assert.equal(dark.width, 688);
+    assert.match(dark.font, /Inter/);
+    await page.getByRole("button", { name: "Switch to light mode" }).press("Enter");
+    const light = await colors();
+    assert.equal(light.theme, "light");
+    assert.equal(light.canvas, "rgb(252, 252, 250)");
+    for (const path of ["/projects/", "/blog/", "/demos/", "/research/", "/about/", "/bookmarks/", "/videos/", "/404.html", `/blog/${slugs[0]}/`]) {
+      await page.goto(BASE + path, { waitUntil: "domcontentloaded" });
+      assert.deepEqual(await colors(), light, path);
+      assert.equal(await page.locator("main#main").count(), 1, path);
+      assert.equal(await page.locator("h1").count(), 1, path);
+    }
+    await page.getByRole("button", { name: "Switch to dark mode" }).press("Space");
     await page.reload({ waitUntil: "domcontentloaded" });
-    const homeLight = await colors("/", { canvas: ".wsp", panel: ".panel", nav: ".dirnav", text: ".name" });
-    const indexLight = await colors("/blog/", { canvas: ".journal-workstation", panel: ".featured-writing", nav: ".dirnav", text: "h1" });
-    const articleLight = await colors("/blog/2025-10-27-intuitive-understanding-of-backpropogation/", { canvas: ".journal-workstation", panel: ".article-canvas", nav: ".dirnav", text: ".journal-prose p" });
-    assert.equal(homeLight.canvas.background, "rgb(201, 206, 212)");
-    assert.equal(indexLight.canvas.background, homeLight.canvas.background);
-    assert.equal(indexLight.nav.background, homeLight.nav.background);
-    assert.equal(indexLight.text.color, homeLight.text.color);
-    assert.equal(articleLight.panel.background, "rgb(255, 254, 251)");
-    assert.notEqual(articleLight.text.color, articleLight.panel.background);
-
-    await page.evaluate(() => { localStorage.setItem("theme", "dark"); document.documentElement.setAttribute("data-theme", "dark"); });
-    const indexDark = await colors("/blog/", { canvas: ".journal-workstation", panel: ".featured-writing", nav: ".dirnav", text: "h1" });
-    const articleDark = await colors("/blog/2025-10-27-intuitive-understanding-of-backpropogation/", { canvas: ".journal-workstation", panel: ".article-canvas", nav: ".dirnav", text: ".journal-prose p" });
-    const homeDark = await colors("/", { canvas: ".wsp", panel: ".panel", nav: ".dirnav", text: ".name" });
-    assert.equal(homeDark.canvas.background, "rgb(36, 39, 44)");
-    assert.equal(indexDark.canvas.background, homeDark.canvas.background);
-    assert.equal(indexDark.nav.background, homeDark.nav.background);
-    assert.equal(articleDark.panel.background, "rgb(30, 29, 36)");
-    assert.notEqual(articleDark.text.color, articleDark.panel.background);
-    await page.reload({ waitUntil: "domcontentloaded" });
-    assert.equal(await page.evaluate(() => document.documentElement.getAttribute("data-theme")), "dark");
-    assert.equal(await page.evaluate(() => localStorage.getItem("theme")), "dark");
-    await context.close();
+    assert.deepEqual(await colors(), dark);
+    await page.close();
   });
 
-  await t.test("article header, prose, TOC, and ending share one continuous reading canvas", async () => {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
-    await page.goto(`${BASE}/blog/2025-10-27-intuitive-understanding-of-backpropogation/`, { waitUntil: "domcontentloaded" });
+  await t.test("the article has one reading column with a sidebar or inline contents", async () => {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(`${BASE}/blog/${slugs[5]}/`, { waitUntil: "domcontentloaded" });
     const desktop = await page.evaluate(() => {
-      const canvas = document.querySelector(".article-canvas");
-      const header = document.querySelector(".journal-article-header");
-      const surface = document.querySelector(".journal-reading-surface");
-      const title = document.querySelector("h1");
       const prose = document.querySelector(".journal-prose");
-      const first = prose.firstElementChild;
-      const toc = document.querySelector(".journal-toc.sticky");
-      const canvasRect = canvas.getBoundingClientRect();
-      const headerRect = header.getBoundingClientRect();
-      const surfaceRect = surface.getBoundingClientRect();
-      const proseRect = prose.getBoundingClientRect();
-      const firstRect = first.getBoundingClientRect();
-      const tocRect = toc.getBoundingClientRect();
+      const rect = prose.getBoundingClientRect();
+      const toc = document.querySelector(".journal-toc.sticky").getBoundingClientRect();
       return {
-        contains: canvas.contains(header) && canvas.contains(surface) && canvas.contains(document.querySelector(".article-adjacent")),
-        canvasWidth: canvasRect.width,
-        canvasBackground: getComputedStyle(canvas).backgroundColor,
-        headerBackground: getComputedStyle(header).backgroundColor,
-        surfaceBackground: getComputedStyle(surface).backgroundColor,
-        titleSize: parseFloat(getComputedStyle(title).fontSize),
-        headerToFirst: firstRect.top - headerRect.bottom,
-        proseFont: parseFloat(getComputedStyle(prose).fontSize),
-        proseLineHeight: parseFloat(getComputedStyle(prose).lineHeight),
-        proseMeasure: firstRect.width,
-        tocWidth: tocRect.width,
-        tocGap: tocRect.left - proseRect.right,
-        overlap: proseRect.right > tocRect.left,
+        font: getComputedStyle(prose).fontFamily,
+        size: getComputedStyle(prose).fontSize,
+        width: rect.width,
+        aligned: rect.left === document.querySelector("h1").getBoundingClientRect().left,
+        gap: toc.left - rect.right,
+        right: toc.right,
       };
     });
-    assert.equal(desktop.contains, true);
-    assert.ok(desktop.canvasWidth >= 1080 && desktop.canvasWidth <= 1160);
-    assert.equal(desktop.canvasBackground, "rgb(255, 254, 251)");
-    assert.equal(desktop.headerBackground, "rgba(0, 0, 0, 0)");
-    assert.equal(desktop.surfaceBackground, "rgba(0, 0, 0, 0)");
-    assert.ok(desktop.titleSize >= 58 && desktop.titleSize <= 68);
-    assert.ok(desktop.headerToFirst >= 40 && desktop.headerToFirst <= 56);
-    assert.equal(desktop.proseFont, 18);
-    assert.ok(desktop.proseLineHeight >= 29.7 && desktop.proseLineHeight <= 31.5);
-    assert.ok(desktop.proseMeasure >= 620 && desktop.proseMeasure <= 640);
-    assert.ok(desktop.tocWidth >= 210 && desktop.tocWidth <= 240);
-    assert.ok(desktop.tocGap >= 48 && desktop.tocGap <= 64);
-    assert.equal(desktop.overlap, false);
-
+    assert.match(desktop.font, /Inter/);
+    assert.equal(desktop.size, "16px");
+    assert.equal(desktop.width, 688);
+    assert.ok(desktop.aligned && desktop.gap >= 40 && desktop.right <= 1440);
+    assert.equal(await page.locator("[data-visitors]").count(), 0);
     await page.setViewportSize({ width: 390, height: 844 });
-    const mobile = await page.evaluate(() => ({
-      titleSize: parseFloat(getComputedStyle(document.querySelector("h1")).fontSize),
-      mobileToc: document.querySelectorAll("details.journal-toc").length,
-      desktopTocVisible: getComputedStyle(document.querySelector(".article-toc-rail")).display,
-      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    }));
-    assert.ok(mobile.titleSize >= 34 && mobile.titleSize <= 42);
-    assert.equal(mobile.mobileToc, 1);
-    assert.equal(mobile.desktopTocVisible, "none");
-    assert.equal(mobile.overflow, 0);
+    assert.equal(await page.locator(".journal-toc.sticky").isVisible(), false);
+    await page.locator("details.journal-toc summary").click();
+    const link = page.locator("details.journal-toc a").first();
+    const hash = await link.getAttribute("href");
+    await link.click();
+    assert.equal(new URL(page.url()).hash, hash);
+    assert.ok(await page.evaluate(() => !!document.getElementById(decodeURIComponent(location.hash.slice(1)))));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     await page.close();
   });
 

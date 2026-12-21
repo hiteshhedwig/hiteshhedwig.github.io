@@ -1,12 +1,29 @@
 ---
-import ProjectRegistry from "../../components/work/ProjectRegistry.astro";
-import Base from "../../layouts/Base.astro";
+import { getCollection } from "astro:content";
+import Portfolio from "../../layouts/Portfolio.astro";
+import ProjectRow from "../../components/portfolio/ProjectRow.astro";
+import { getWorkstationProjectRecords, WORKSTATION_STATUS_ORDER } from "../../lib/workstation-projects";
+
+const projects = getWorkstationProjectRecords(await getCollection("projects"));
+const groups = WORKSTATION_STATUS_ORDER.map(status => ({
+  status,
+  entries: projects.filter(project => project.status === status),
+})).filter(group => group.entries.length);
 ---
 
-<Base
-  title="Work — Hitesh"
+<Portfolio
+  title="Projects | Hitesh Kumar"
   description="Robotics and computer vision projects across perception, geometry, calibration, and 3D understanding."
   canonical="/projects/"
+  visitors
 >
-  <ProjectRegistry />
-</Base>
+  <h1>Projects</h1>
+  <p class="intro">Some of these projects have <a href="/demos/">interactive demos</a> you can try in your browser.</p>
+
+  {groups.map(({ status, entries }) => (
+    <section class="block-section">
+      <h2 class="heading">{status}</h2>
+      {entries.map(project => <ProjectRow project={project} mode="project" />)}
+    </section>
+  ))}
+</Portfolio>

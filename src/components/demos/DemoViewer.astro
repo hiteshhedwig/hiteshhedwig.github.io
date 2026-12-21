@@ -1,158 +1,162 @@
 ---
-import WorkstationHeader from "../workstation/WorkstationHeader.astro";
-import WorkstationTag from "../workstation/WorkstationTag.astro";
 import type { WorkstationProjectRecord } from "../../lib/workstation-projects";
-import "../../styles/workstation.css";
+import { selectedProjects } from "../../lib/selected-projects";
 
 interface Props { record: WorkstationProjectRecord; }
 const { record } = Astro.props;
 const demoUrl = `/${record.demoPath}/index.html`;
+const preview = selectedProjects.find(item => item.id === record.id);
 ---
 
-<div class="wsp demo-viewer-page">
-  <div class="shell">
-    <WorkstationHeader mode="demo-viewer" active="demo" recordId={record.recordId} />
-    <main id="main">
-      <header class="demo-heading">
-        <a class="back-link" href="/demos">← Back to Demos</a>
-        <p class="eyebrow">DEMO / INTERACTIVE SYSTEM</p>
-        <h1>{record.title}</h1>
-        <p class="related">related project · <a href={record.projectHref}>{record.recordId}</a></p>
-        <p class="description">{record.description}</p>
-        <div class="tags" aria-label="Topics">
-          {record.tagItems.map((tag) => <WorkstationTag tone={tag.tone}>{tag.label}</WorkstationTag>)}
-        </div>
-        <nav class="heading-actions" aria-label="Demo context">
-          <a href={record.projectHref}>view project</a>
-          {record.repository && <a href={record.repository.href} target="_blank" rel="noopener noreferrer">{record.repository.label}</a>}
-        </nav>
-      </header>
+<header class="detail-header">
+  <h1>{preview?.title ?? record.title}</h1>
+  <p class="intro">{preview?.summary ?? record.description}</p>
+  <nav class="resources" aria-label="Demo resources">
+    <a href={record.projectHref}>About this project</a>
+    {record.repository && <a href={record.repository.href}>Code</a>}
+    {record.demoVideo && <a href={`https://www.youtube.com/watch?v=${record.demoVideo}`}>Watch video</a>}
+  </nav>
+</header>
 
-      <section class="viewer-stage" data-viewer-stage aria-labelledby="viewer-label">
-        <div class="viewer-toolbar">
-          <p id="viewer-label"><span class="state-dot" aria-hidden="true"></span><span data-viewer-status>loading demo</span></p>
-          <div class="viewer-controls">
-            <button class="js-control" type="button" data-reload aria-label="Reload demo" title="Reload demo">↻ <span>reload</span></button>
-            <button class="js-control" type="button" data-fullscreen aria-label="View demo fullscreen" title="View fullscreen">⛶ <span>fullscreen</span></button>
-            <a href={demoUrl} target="_blank" rel="noopener noreferrer">open in new tab ↗</a>
-          </div>
-        </div>
-        <div class="viewer-frame">
-          <div class="loading-state" data-loading aria-hidden="true">
-            <span class="loader" aria-hidden="true"></span>
-            <span>{record.title}</span>
-          </div>
-          <div class="error-state" data-error hidden>
-            <p>The interactive system could not be loaded.</p>
-            <div><button class="js-control" type="button" data-error-reload>reload</button><a href={demoUrl} target="_blank" rel="noopener noreferrer">open in new tab</a><a href={record.projectHref}>view project</a></div>
-          </div>
-          <iframe
-            data-demo-frame
-            src={demoUrl}
-            title={`${record.title} interactive demo`}
-            allow="fullscreen"
-            loading="eager"
-          ></iframe>
-        </div>
-        <div class="viewer-context">
-          <span>fit to viewer · responsive surface</span>
-          <a href={record.projectHref}>related project: {record.title}</a>
-        </div>
-      </section>
-    </main>
-    <footer class="viewer-footer"><a href="/demos">← demo.lab</a><span>hitesh.one / interactive systems</span></footer>
+<section class="viewer-stage" data-viewer-stage aria-label="Interactive demo">
+  <div class="viewer-toolbar">
+    <span class="meta" data-viewer-status role="status">Loading demo…</span>
+    <div class="resources">
+      <button type="button" data-reload aria-label="Reload demo">Reload</button>
+      <button type="button" data-fullscreen aria-label="View demo fullscreen">Full screen</button>
+      <a href={demoUrl} target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
+    </div>
   </div>
-</div>
+  <div class="viewer-frame">
+    <div class="loading-state" data-loading aria-hidden="true">Loading demo…</div>
+    <div class="error-state" data-error hidden>
+      <p>The demo is taking longer than expected.</p>
+      <div class="resources">
+        <button type="button" data-error-reload>Try again</button>
+        <a href={demoUrl} target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
+      </div>
+    </div>
+    <iframe
+      data-demo-frame
+      src={demoUrl}
+      title={`${record.title} interactive demo`}
+      allow="fullscreen"
+      loading="eager"
+    ></iframe>
+  </div>
+</section>
+<p class="back"><a href="/demos/">← All demos</a></p>
 
 <script>
-  document.querySelectorAll<HTMLElement>("[data-viewer-stage]").forEach((stage) => {
-    const frame = stage.querySelector<HTMLIFrameElement>("[data-demo-frame]");
-    const loading = stage.querySelector<HTMLElement>("[data-loading]");
-    const error = stage.querySelector<HTMLElement>("[data-error]");
-    const status = stage.querySelector<HTMLElement>("[data-viewer-status]");
-    const reloadButtons = stage.querySelectorAll<HTMLButtonElement>("[data-reload], [data-error-reload]");
-    const fullscreen = stage.querySelector<HTMLButtonElement>("[data-fullscreen]");
-    if (!frame || !loading || !error || !status) return;
-    let timeout = 0;
-    const setLoading = () => {
-      loading.hidden = false;
-      error.hidden = true;
-      status.textContent = "loading demo";
-      window.clearTimeout(timeout);
-      timeout = window.setTimeout(() => {
-        loading.hidden = true;
-        error.hidden = false;
-        status.textContent = "load delayed";
-      }, 12000);
-    };
-    const reload = () => { setLoading(); frame.src = frame.src; };
-    frame.addEventListener("load", () => {
-      window.clearTimeout(timeout);
-      loading.hidden = true;
-      error.hidden = true;
-      status.textContent = "interactive";
-    });
-    frame.addEventListener("error", () => {
-      window.clearTimeout(timeout);
-      loading.hidden = true;
-      error.hidden = false;
-      status.textContent = "unavailable";
-    });
-    reloadButtons.forEach((button) => button.addEventListener("click", reload));
-    fullscreen?.addEventListener("click", async () => {
-      try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else if (stage.requestFullscreen) await stage.requestFullscreen();
-        else window.open(frame.src, "_blank", "noopener,noreferrer");
-      } catch { window.open(frame.src, "_blank", "noopener,noreferrer"); }
-    });
-    document.addEventListener("fullscreenchange", () => {
-      if (fullscreen) fullscreen.setAttribute("aria-label", document.fullscreenElement ? "Exit demo fullscreen" : "View demo fullscreen");
-    });
-    setLoading();
+  import controlsCss from "../../styles/demo-controls.css?inline";
+
+  const stage = document.querySelector<HTMLElement>("[data-viewer-stage]")!;
+  const frame = stage.querySelector<HTMLIFrameElement>("[data-demo-frame]")!;
+  const loading = stage.querySelector<HTMLElement>("[data-loading]")!;
+  const error = stage.querySelector<HTMLElement>("[data-error]")!;
+  const status = stage.querySelector<HTMLElement>("[data-viewer-status]")!;
+  const fullscreen = stage.querySelector<HTMLButtonElement>("[data-fullscreen]")!;
+  let timeout = 0;
+
+  // Style just the controls of the local demos. Their data, canvases and standalone
+  // documents remain independent of the portfolio.
+  function matchTheme() {
+    const root = frame.contentDocument?.documentElement;
+    if (!root) return;
+    const palette = getComputedStyle(document.body);
+    for (const key of ["surface", "text", "muted", "rule", "line", "link", "highlight", "inset"]) {
+      root.style.setProperty("--" + key, palette.getPropertyValue("--" + key));
+    }
+    root.dataset.theme = document.documentElement.dataset.theme;
+  }
+
+  function finish(message: string, failed = false) {
+    clearTimeout(timeout);
+    loading.hidden = true;
+    error.hidden = !failed;
+    status.textContent = message;
+  }
+
+  function start() {
+    loading.hidden = false;
+    error.hidden = true;
+    status.textContent = "Loading demo…";
+    clearTimeout(timeout);
+    timeout = window.setTimeout(() => finish("Load delayed", true), 12000);
+  }
+
+  function ready() {
+    const doc = frame.contentDocument;
+    if (doc && !doc.getElementById("portfolio-controls")) {
+      const style = doc.createElement("style");
+      style.id = "portfolio-controls";
+      style.textContent = controlsCss;
+      doc.head.append(style);
+      matchTheme();
+      // The point cloud uses its container dimensions when projecting into a canvas.
+      frame.contentWindow?.dispatchEvent(new Event("resize"));
+    }
+    finish("Interactive");
+  }
+
+  frame.addEventListener("load", ready);
+  frame.addEventListener("error", () => finish("Unavailable", true));
+  new MutationObserver(matchTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  for (const button of stage.querySelectorAll("[data-reload], [data-error-reload]")) {
+    button.addEventListener("click", () => { start(); frame.src = frame.src; });
+  }
+  fullscreen.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await stage.requestFullscreen();
+    } catch {
+      window.open(frame.src, "_blank", "noopener,noreferrer");
+    }
   });
+  document.addEventListener("fullscreenchange", () => {
+    const active = document.fullscreenElement === stage;
+    fullscreen.textContent = active ? "Exit full screen" : "Full screen";
+    fullscreen.setAttribute("aria-label", active ? "Exit demo fullscreen" : "View demo fullscreen");
+  });
+  // A cached iframe can finish before the module executes.
+  if (frame.contentDocument?.readyState === "complete" && frame.contentDocument.URL !== "about:blank") ready();
+  else start();
 </script>
 
 <style>
-  .demo-viewer-page { min-height: 100vh; }
-  .demo-heading { margin-bottom: 1.15rem; padding: .2rem .1rem .5rem; }
-  .back-link { display: inline-block; margin-bottom: 1.1rem; font-family: var(--font-mono); font-size: var(--fs-label); }
-  .eyebrow, .related { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--w-teal); }
-  .demo-heading h1 { max-width: 58rem; margin: .35rem 0; font-family: var(--font-serif); font-size: clamp(2rem, 4.8vw, 3.7rem); line-height: 1.02; }
-  .related { color: var(--w-dim); }
-  .description { max-width: 58rem; margin: .9rem 0; color: var(--w-soft); font-size: .96rem; }
-  .heading-actions { display: flex; flex-wrap: wrap; gap: .7rem 1rem; margin-top: .8rem; font-family: var(--font-mono); font-size: .75rem; }
-  .viewer-stage { overflow: hidden; border: 1px solid #6c727a; border-radius: 12px; background: #202328; box-shadow: 0 14px 34px rgba(25,29,35,.22); color: #edf0f2; }
-  .viewer-toolbar, .viewer-context { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.9rem; padding: .55rem .8rem; background: #2b2f34; font-family: var(--font-mono); font-size: .68rem; color: #bfc5ca; }
-  .viewer-toolbar { border-bottom: 1px solid #454b52; }
-  .viewer-toolbar p { display: flex; align-items: center; gap: .45rem; }
-  .state-dot { width: .48rem; height: .48rem; border-radius: 50%; background: #79a8a0; }
-  .viewer-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .75rem; }
-  .viewer-controls button, .error-state button { padding: .32rem .45rem; border: 1px solid #626971; border-radius: 4px; background: #343940; color: #eef0f2; font: inherit; cursor: pointer; }
-  .viewer-controls button:hover, .viewer-controls button:focus-visible, .error-state button:hover, .error-state button:focus-visible { background: #424952; border-color: #9aa4ae; }
-  .viewer-controls a, .viewer-context a, .error-state a { color: #cbd9ef; }
-  .viewer-controls a:hover, .viewer-context a:hover, .error-state a:hover { background: transparent; color: #fff; }
-  .viewer-frame { position: relative; height: clamp(32rem, 72vh, 52rem); min-height: 30rem; background: #15171a; }
-  iframe { width: 100%; height: 100%; border: 0; background: #fff; }
-  .loading-state, .error-state { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; gap: .9rem; padding: 1.4rem; background: #1c1f23; color: #c8cdd2; text-align: center; font-family: var(--font-mono); font-size: .75rem; }
-  .loading-state[hidden], .error-state[hidden] { display: none; }
-  .loader { justify-self: center; width: 1.25rem; height: 1.25rem; border: 2px solid #5d646c; border-top-color: #90b4ae; border-radius: 50%; animation: viewer-spin .85s linear infinite; }
-  .error-state div { display: flex; justify-content: center; flex-wrap: wrap; gap: .7rem; }
-  .viewer-context { min-height: 2.6rem; border-top: 1px solid #454b52; }
-  .viewer-footer { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.6rem; padding-top: .8rem; border-top: 1px solid var(--w-edge-dk); color: var(--w-dim); font-family: var(--font-mono); font-size: var(--fs-label); }
-  :global(html:not([data-js])) .js-control, :global(html:not([data-js])) .loading-state { display: none; }
-  .viewer-stage:fullscreen { width: 100vw; height: 100vh; border: 0; border-radius: 0; }
-  .viewer-stage:fullscreen .viewer-frame { height: calc(100vh - 5.5rem); max-height: none; }
-  @keyframes viewer-spin { to { transform: rotate(360deg); } }
-  @media (max-width: 700px) {
-    .demo-heading h1 { font-size: clamp(2rem, 10vw, 3rem); }
-    .viewer-stage { border-radius: 10px; }
-    .viewer-frame { height: min(68dvh, 38rem); min-height: 26rem; }
-    .viewer-toolbar, .viewer-context { align-items: flex-start; flex-direction: column; gap: .45rem; }
-    .viewer-controls button span { display: none; }
-    .viewer-footer { flex-direction: column; }
+  .viewer-stage {
+    width: min(78rem, 100vw - 2.5rem);
+    position: relative;
+    left: 50%;
+    translate: -50%;
+    background: var(--surface);
   }
-  @media (prefers-reduced-motion: reduce) {
-    .loader { animation: none; border-top-color: #90b4ae; }
+  .viewer-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem; padding: .6rem 0; border-top: 1px solid var(--rule); }
+  .viewer-toolbar .resources { margin-left: auto; }
+  button { cursor: pointer; color: var(--link); text-decoration: underline 1px var(--line); text-underline-offset: .23em; }
+  button:hover, button:focus-visible { background: var(--highlight); text-decoration-color: currentColor; }
+  .viewer-frame { position: relative; height: clamp(32rem, 77dvh, 56rem); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+  iframe { width: 100%; height: 100%; border: 0; }
+  .viewer-frame div:not([hidden]):is(.loading-state, .error-state) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    background: var(--inset);
+    color: var(--muted);
+    gap: .7rem;
+    text-align: center;
+  }
+  .error-state .resources { justify-content: center; }
+  .back { margin-top: 1.5rem; font-size: .875rem; }
+  .viewer-stage:fullscreen { display: flex; flex-direction: column; width: 100%; height: 100%; translate: none; left: 0; }
+  .viewer-stage:fullscreen .viewer-frame { flex: 1; min-height: 0; }
+  .viewer-stage:fullscreen .viewer-toolbar { padding-inline: 1rem; }
+  :global(html:not([data-js])) :is(button, .loading-state, [data-viewer-status]) { display: none !important; }
+  @media (max-width: 36rem) {
+    .viewer-stage { width: calc(100% + 1.5rem); }
+    .viewer-toolbar { padding-inline: .75rem; }
+    .viewer-toolbar .resources { margin: 0; gap: .45rem .8rem; font-size: .8125rem; }
+    .viewer-toolbar .meta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
 </style>

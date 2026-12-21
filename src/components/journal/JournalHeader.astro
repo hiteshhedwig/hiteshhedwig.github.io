@@ -14,6 +14,7 @@ import { workstationTagTone } from "../../lib/workstation-projects";
 import WorkstationTag from "../workstation/WorkstationTag.astro";
 
 interface Props {
+  plain?: boolean;
   type?: string; // rendered only when provided (no reflexive "ARTICLE")
   title: string;
   subtitle?: string;
@@ -33,6 +34,7 @@ interface Props {
 }
 
 const {
+  plain = false,
   type,
   title,
   subtitle,
@@ -56,7 +58,7 @@ if (hero && hero.image.startsWith("/") && !hero.image.startsWith("//")) {
 }
 ---
 
-<header class:list={["journal-article-header", heroMode === "diffused" && "journal-hero-diffused"]}>
+<header class:list={["journal-article-header", plain && "plain", heroMode === "diffused" && "journal-hero-diffused"]}>
   {heroMode === "diffused" && (
     <img
       src={hero!.image}
@@ -70,9 +72,7 @@ if (hero && hero.image.startsWith("/") && !hero.image.startsWith("//")) {
   )}
 
   <div class="journal-header-copy">
-    <a href={backHref} class="journal-back-link">
-      &larr; Writing
-    </a>
+    {!plain && <a href={backHref} class="journal-back-link">&larr; Writing</a>}
 
     <div class="journal-title-block">
       {type && (
@@ -95,7 +95,7 @@ if (hero && hero.image.startsWith("/") && !hero.image.startsWith("//")) {
 
       {tags.length > 0 && (
         <div class="journal-tags" aria-label="Article topics">
-          {tags.map((tag) => <WorkstationTag tone={workstationTagTone(tag)}>{tag}</WorkstationTag>)}
+          {plain ? tags.join(" · ") : tags.map((tag) => <WorkstationTag tone={workstationTagTone(tag)}>{tag}</WorkstationTag>)}
         </div>
       )}
 
@@ -163,4 +163,13 @@ if (hero && hero.image.startsWith("/") && !hero.image.startsWith("//")) {
     h1 { font-size: clamp(2.125rem, 9vw, 2.625rem); line-height: 1.04; }
     .journal-contained-hero { padding-inline: 1.25rem; }
   }
+
+  .plain .journal-header-copy { padding: 0 0 1.25rem; }
+  .plain h1 { max-width: none; font-family: var(--font-sans); font-weight: 650; line-height: 1.25; letter-spacing: -.035em; }
+  .plain .journal-subtitle { margin-top: .7rem; font: inherit; color: var(--muted); }
+  .plain .journal-type, .plain .journal-meta { color: var(--muted); font-size: .78rem; letter-spacing: normal; text-transform: none; }
+  .plain .journal-meta { margin-top: .7rem; }
+  .plain .journal-meta span::before { content: none; }
+  .plain .journal-tags { margin-top: .35rem; font-size: .875rem; color: var(--muted); }
+  .plain .journal-contained-hero { padding: 0 0 1.25rem; }
 </style>

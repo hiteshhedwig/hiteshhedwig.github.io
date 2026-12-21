@@ -1,0 +1,182 @@
+/* Shared by the homepage and the public pages. The design lab keeps its own themes. */
+body {
+  --reading-width: 43rem;
+  --surface: #fcfcfa;
+  --text: #292e34;
+  --muted: #555f69;
+  --rule: #dadfe0;
+  --line: #8795a2;
+  --link: #354d62;
+  --highlight: #e9edf0;
+  --inset: #f2f4f4;
+  color-scheme: light;
+  background: var(--surface);
+  color: var(--text);
+
+  /* Keep the shared Markdown renderer, skip link and keyboard focus rings in sync. */
+  --color-cream: var(--surface);
+  --color-warm-white: var(--surface);
+  --color-cream-dark: var(--inset);
+  --color-paper: var(--inset);
+  --color-code-bg: var(--inset);
+  --color-ink: var(--text);
+  --color-ink-light: var(--muted);
+  --color-ink-lighter: var(--muted);
+  --color-border: var(--rule);
+  --color-border-dark: var(--line);
+  --color-accent: var(--link);
+  --color-accent-light: var(--highlight);
+  --color-accent-hover: var(--text);
+}
+html[data-theme="dark"] body {
+  color-scheme: dark;
+  --surface: #14171b;
+  --text: #dce0e5;
+  --muted: #adb6c1;
+  --rule: #353b43;
+  --line: #647586;
+  --link: #bdcad7;
+  --highlight: #272e36;
+  --inset: #1d2228;
+}
+
+.portfolio {
+  width: min(var(--reading-width), 100% - 2.5rem);
+  margin: 3.5rem auto;
+  font: 1rem/1.68 var(--font-sans);
+  letter-spacing: -.012em;
+  overflow-wrap: anywhere;
+}
+.portfolio .theme-toggle[data-binary] {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  cursor: pointer;
+}
+html:not([data-js]) .portfolio .theme-toggle { display: none; }
+.portfolio .theme-toggle[data-binary]:hover { color: var(--link); border-color: var(--line); }
+.portfolio .theme-toggle svg { width: 1.15rem; height: 1.15rem; }
+
+.portfolio :where(h1, h2, h3) { font-weight: 650; line-height: 1.25; letter-spacing: -.035em; }
+.portfolio h1 { font-size: 2.1rem; text-wrap: balance; }
+.portfolio :where(h2) { font-size: 1.38rem; }
+.portfolio :where(h3) { font-size: 1.06rem; letter-spacing: -.015em; }
+.portfolio :where(a) {
+  color: var(--link);
+  text-decoration: underline 1px var(--line);
+  text-underline-offset: .23em;
+}
+.portfolio :where(a:hover, a:focus-visible) {
+  background: var(--highlight);
+  text-decoration-color: currentColor;
+}
+.portfolio .heading, .portfolio .dated {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .6rem;
+}
+.portfolio .heading { border-bottom: 1px solid var(--rule); padding-bottom: .55rem; }
+.portfolio .heading a { flex: none; font-size: .875rem; }
+.portfolio .resources, .portfolio .site-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  font-size: .875rem;
+}
+.portfolio .site-footer { margin-top: 2.4rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+.portfolio .dated time, .portfolio .meta {
+  font: .78rem var(--font-mono);
+  color: var(--muted);
+}
+.portfolio .dated time { white-space: nowrap; }
+.portfolio .meta { line-height: 1.6; letter-spacing: normal; }
+.portfolio .intro { margin-top: .65rem; color: var(--muted); }
+.portfolio .block-section { margin-top: 2.5rem; }
+.portfolio .block-section > .heading { margin-bottom: 1rem; }
+.portfolio .stack > * + * { margin-top: 1em; }
+.portfolio .link-list > * + * { margin-top: .8rem; }
+.portfolio .byline { margin-top: .7rem; font-size: .875rem; color: var(--muted); }
+.portfolio .detail-header > .resources { margin-top: 1rem; }
+.portfolio .detail-header { margin-bottom: 1.8rem; }
+.portfolio .detail-header h1 { margin-bottom: .7rem; }
+.portfolio .detail-header .meta { display: flex; gap: .25rem 1.1rem; flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+  .portfolio { margin: 2rem auto; }
+  .portfolio h1 { font-size: clamp(1.5rem, 6.6vw, 1.85rem); }
+  .portfolio :where(h2) { font-size: 1.2rem; }
+  .portfolio .dated time { font-size: .7rem; }
+  .portfolio .block-section { margin-top: 2rem; }
+}
+
+/* The Markdown pipeline still owns figures, math, code, citations and tables. */
+.portfolio .prose {
+  --tw-prose-body: var(--text);
+  --tw-prose-bullets: var(--muted);
+  max-width: none;
+  font: inherit;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.portfolio .prose :where(h2, h3, h4) {
+  margin: 1.9em 0 .65em;
+  line-height: 1.35;
+  font-weight: 650;
+  scroll-margin-top: 2rem;
+}
+.portfolio .prose h2 { font-size: 1.38rem; }
+.portfolio .prose h3 { font-size: 1.12rem; }
+.portfolio .prose > :first-child { margin-top: 0; }
+.portfolio .prose > :last-child { margin-bottom: 0; }
+.portfolio .prose :where(p, ul, ol) { margin-block: 1em; }
+.portfolio .prose :where(li) { margin-block: .35em; }
+.portfolio .prose :where(li > p) { margin-block: .65em; }
+.portfolio .prose :where(a) { font-weight: inherit; }
+.portfolio .prose :where(pre, code, .katex) { letter-spacing: normal; }
+.portfolio .prose :where(pre, .md-figure img, .table-scroll) { border-radius: 4px; }
+.portfolio .prose .figure-missing-frame {
+  gap: .15rem;
+  padding: .65rem .9rem;
+  border: 0;
+  border-left: 2px solid var(--line);
+  border-radius: 0;
+  background: var(--inset);
+}
+.portfolio .prose .figure-missing-alt, .portfolio .prose blockquote.callout-quote p { font-family: inherit; }
+@media (max-width: 600px) {
+  .portfolio .prose h2 { font-size: 1.2rem; }
+  .portfolio .prose h3 { font-size: 1.06rem; }
+}
+
+/* Both project dialogs use the page palette without tinting the project media. */
+.portfolio dialog.inspection-dialog {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  box-shadow: none;
+}
+.portfolio dialog.inspection-dialog::backdrop { background: rgb(9 12 16 / 75%); backdrop-filter: none; }
+.portfolio dialog.inspection-dialog :is(.lightbox-canvas, .video-canvas, .lightbox-info) {
+  background: var(--surface);
+  border-color: var(--rule);
+  color: var(--muted);
+}
+.portfolio dialog.inspection-dialog .lightbox-title { color: var(--text); }
+.portfolio dialog.inspection-dialog .lightbox-info a { color: var(--link); font-size: .8rem; }
+.portfolio dialog.inspection-dialog .lightbox-canvas img { border-radius: 3px; border: none; box-shadow: none; }
+.portfolio dialog.inspection-dialog button {
+  background: var(--inset);
+  color: var(--text);
+  border: 1px solid var(--rule);
+  box-shadow: none;
+  cursor: pointer;
+}
+.portfolio dialog.inspection-dialog button:hover { background: var(--highlight); border-color: var(--line); }
+.portfolio dialog.inspection-dialog button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.portfolio dialog.inspection-dialog button.is-current { border-color: var(--link); }

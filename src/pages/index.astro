@@ -1,11 +1,162 @@
 ---
-import WorkstationHome from "../components/home/WorkstationHome.astro";
+import { Image } from "astro:assets";
+import { getCollection, getEntry } from "astro:content";
+import portrait from "../assets/profile/hitesh-kumar.jpg";
+import RobotVisitors from "../components/home/RobotVisitors.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 import Base from "../layouts/Base.astro";
+import { getWorkstationProjectRecords } from "../lib/workstation-projects";
+import { selectedProjects } from "../lib/selected-projects";
+import Papers from "../components/portfolio/Papers.astro";
+import ProjectRow from "../components/portfolio/ProjectRow.astro";
+import "../styles/portfolio.css";
+
+const records = getWorkstationProjectRecords(await getCollection("projects"));
+const projects = selectedProjects.flatMap(item => {
+  const record = records.find(p => p.id === item.id);
+  return record ? [record] : [];
+});
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
+const month = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
+const socials = (await getEntry("site", "config"))?.data.socials ?? [];
+const links = ["Email", "GitHub", "Twitter"].flatMap(label => socials.filter(s => s.label === label));
 ---
 
-<Base
-  title="Hitesh Kumar — Perception, Geometry & Robotics"
-  description="I build perception systems that turn pixels and points into spatial decisions — cameras, LiDAR, 3D geometry, calibration, and sensor fusion, moving toward robots that learn and act."
->
-  <WorkstationHome homeActive />
+<Base defaultTheme="dark" title="Hitesh Kumar | AI & Robotics Engineer"
+  description="I work on robot perception, camera calibration and 3D geometry. Explore my projects, interactive demos and writing.">
+  <main class="portfolio" id="main">
+    <header>
+      <Image src={portrait} alt="Hitesh Kumar" width={360} height={360} loading="eager" />
+      <div class="identity">
+        <h1>Hitesh Kumar</h1>
+        <ThemeToggle binary />
+      </div>
+      <p class="role">Member of Technical Staff II at <a href="https://www.eulermotors.com/">Euler Motors</a></p>
+      <nav aria-label="Contact">
+        {links.map(link => <a href={link.href}>{link.label}</a>)}
+      </nav>
+      <RobotVisitors />
+    </header>
+
+    <div class="bio">
+      <p>
+        I study how robots see, understand, and interact with the world. I want to
+        build smarter robots that can live and work safely alongside people.
+      </p>
+      <p>
+        In more than five years in the industry, I’ve seen robots run smoothly,
+        break down, and behave differently the next morning for no apparent reason.
+        I’ve had demos go beautifully and others go wrong (still embarrassing
+        every single time). As someone on Twitter put it, <em>everything is an
+        edge case in robotics.</em>
+      </p>
+      <p>
+        I used to ask myself, “How do I know if I’m passionate about robotics?”
+        It took me a while to work out my answer. So the answer was
+        this work doesn’t burn me out, and I don’t find myself comparing my
+        successes or failures to anyone else’s. I just want to get better at it
+        without limits!
+      </p>
+    </div>
+
+    <section aria-labelledby="experience">
+      <div class="heading"><h2 id="experience">Work and research</h2></div>
+      <div class="bio">
+        <p>
+          Currently, I am an Member of Technical Staff II at Euler Motors, where i
+          worked on end to end perception system, data collection, sensor fusion,
+          and system integration. A highlight for me was
+          <a href="https://www.youtube.com/watch?v=TSHvOHipT-A">launching the Storm EV</a>,
+          India’s first light commercial vehicle with advanced driver assistance
+          systems (ADAS).
+        </p>
+        <p class="press">
+          Launch coverage in
+          <a href="https://www.financialexpress.com/business/express-mobility-euler-motors-launches-indias-first-adas-equipped-electric-lcv-3621914/">The Financial Express</a>,
+          <a href="https://www.moneycontrol.com/news/business/euler-motors-enters-electric-lcv-market-launches-storm-ev-at-rs-8-99-lakh-12828874.html">Moneycontrol</a>,
+          <a href="https://www.deccanchronicle.com/business/autos/euler-brings-indias-first-adas-cargo-vehicle-1825963">Deccan Chronicle</a>,
+          <a href="https://www.team-bhp.com/news/euler-motors-launches-storm-ev-indias-first-lcv-adas">Team-BHP</a>, and
+          <a href="https://www.evoindia.com/article/euler-motors-launches-the-storm-ev-at-9-lakh">evo India</a>.
+        </p>
+        <p>
+          My work on night vision also led to a patent application,
+          <cite>System and Method for Night Vision Assistance for a Vehicle</cite>,
+          published in 2025.
+        </p>
+        <Papers />
+        <p>
+          I’m also an OpenCV contributor. My recent PRs, merged after upstream
+          code review, address camera calibration, projective geometry, and
+          numerical edge cases
+          <span class="pr-links">(<a href="https://github.com/opencv/opencv/pull/31613" aria-label="OpenCV PR #31613, fisheye stereo calibration view counts">#31613</a>,
+            <a href="https://github.com/opencv/opencv/pull/31645" aria-label="OpenCV PR #31645, finite epipoles in correctMatches">#31645</a>,
+            <a href="https://github.com/opencv/opencv/pull/31660" aria-label="OpenCV PR #31660, independent fisheye pose outputs">#31660</a>,
+            <a href="https://github.com/opencv/opencv/pull/31675" aria-label="OpenCV PR #31675, homography input validation">#31675</a>).</span>
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="projects">
+      <div class="heading">
+        <h2 id="projects">Selected projects</h2>
+        <a href="/projects/">All projects →</a>
+      </div>
+      {projects.map(project => <ProjectRow project={project} mode="selected" />)}
+    </section>
+
+    <section aria-labelledby="writing">
+      <div class="heading">
+        <h2 id="writing">Writing</h2>
+        <a href="/blog/">All writing →</a>
+      </div>
+      <ul>
+        {posts.map(({ id, data }) => (
+          <li class="dated">
+            <a href={`/blog/${id}/`}>{data.title}</a>
+            <time datetime={data.date.toISOString()}>{month.format(data.date)}</time>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="personal">
+      <div class="heading"><h2 id="personal">A personal note</h2></div>
+      <p>
+        When I started my undergrad, I didn’t dream very big. Somewhere around
+        the halfway mark, that changed. Now I want to be the best at what I do.
+        Looking back, I barely recognise the person I was in those first couple
+        of years. I’m proud of how much I’ve grown since then.
+      </p>
+    </section>
+
+    <footer class="site-footer">
+      <a href="/research/">Research notes</a>
+      <a href="/demos/">Demos</a>
+      <a href="/bookmarks/">Bookmarks</a>
+      <a href="/rss.xml">RSS</a>
+    </footer>
+  </main>
 </Base>
+
+<style>
+  header img { float: right; width: 9rem; margin: 0 0 1rem 2rem; border-radius: 5px; }
+  .identity { display: flex; align-items: center; gap: .85rem; }
+  .role { margin-top: .3rem; color: var(--muted); }
+  nav { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin: .75rem 0 1.7rem; font-size: .925rem; }
+  .heading + .bio, .heading + p { margin-top: 1rem; }
+  .press { font-size: .925rem; color: var(--muted); }
+  .pr-links { font-size: .85em; color: var(--muted); }
+  .pr-links a { color: inherit; }
+  .bio :global(p + p) { margin-top: 1em; }
+  section { margin-top: 2.5rem; }
+  ul { margin-top: 1rem; }
+  li + li { margin-top: .8rem; }
+  @media (max-width: 600px) {
+    header img { width: 25%; margin-left: .6rem; }
+    .identity { gap: .5rem; }
+    .identity h1 { font-size: clamp(1.25rem, 6.6vw, 1.85rem); }
+    .role { font-size: .925rem; }
+    nav { margin-bottom: 1.3rem; }
+  }
+</style>

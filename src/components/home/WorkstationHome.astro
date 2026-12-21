@@ -433,6 +433,7 @@ const WAVE_BARS = [6, 11, 8, 15, 10, 18, 7, 13, 9, 16, 12, 7, 17, 10, 14, 8, 19,
       : [];
 
     if (rail && header && words.length === 3) {
+      const scopeRail = rail;
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
       const compact = window.matchMedia("(max-width: 700px)");
       const velocities = [11, -9, -14];
@@ -488,7 +489,7 @@ const WAVE_BARS = [6, 11, 8, 15, 10, 18, 7, 13, 9, 16, 12, 7, 17, 10, 14, 8, 19,
 
       function measure(reset: boolean) {
         const previousWidth = railWidth;
-        railWidth = rail.clientWidth;
+        railWidth = scopeRail.clientWidth;
         states.forEach((state) => { state.width = state.element.offsetWidth; });
 
         if (reset || previousWidth === 0) {
@@ -558,13 +559,13 @@ const WAVE_BARS = [6, 11, 8, 15, 10, 18, 7, 13, 9, 16, 12, 7, 17, 10, 14, 8, 19,
         if (!shouldAnimate) {
           active = false;
           stopFrame();
-          rail.classList.remove("is-ready");
+          scopeRail.classList.remove("is-ready");
           return;
         }
         const reset = !active;
         active = true;
         measure(reset);
-        rail.classList.add("is-ready");
+        scopeRail.classList.add("is-ready");
         schedule();
       }
 

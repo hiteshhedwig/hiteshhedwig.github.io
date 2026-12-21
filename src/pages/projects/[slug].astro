@@ -1,7 +1,8 @@
 ---
-import { getCollection } from "astro:content";
-import ProjectExperience from "../../components/work/ProjectExperience.astro";
-import Base from "../../layouts/Base.astro";
+import { getCollection, render } from "astro:content";
+import Portfolio from "../../layouts/Portfolio.astro";
+import Adjacent from "../../components/portfolio/Adjacent.astro";
+import ProjectExperienceMedia from "../../components/work/ProjectExperienceMedia.astro";
 import { getWorkstationProjectRecords } from "../../lib/workstation-projects";
 
 export async function getStaticPaths() {
@@ -13,13 +14,84 @@ export async function getStaticPaths() {
 }
 
 const { record, previous, next } = Astro.props;
+const { Content } = await render(record.entry);
+const relatedWriting = (await getCollection("blog", ({ data }) => !data.draft && data.relatedProject === record.id))
+  .sort((a, b) => +b.data.date - +a.data.date);
+const { images, demoVideo } = record;
+const cover = images[0];
 ---
 
-<Base
-  title={`${record.title} — Hitesh`}
+<Portfolio
+  title={`${record.title} | Hitesh Kumar`}
   description={record.description}
-  ogImage={record.images[0]?.src}
+  ogImage={cover?.src}
   canonical={`/projects/${record.id}/`}
 >
-  <ProjectExperience record={record} previous={previous} next={next} routeMode="production" />
-</Base>
+  <article>
+    <header class="detail-header">
+      <h1>{record.title}</h1>
+      <p class="meta">{record.year} · {record.status}</p>
+      {record.description.toLowerCase() !== record.title.toLowerCase() && <p class="intro">{record.description}</p>}
+    </header>
+
+    {(cover || demoVideo || record.demoHref || record.links.length > 0) && (
+      <ProjectExperienceMedia images={images} title={record.title} recordId={record.recordId} demoVideo={demoVideo}>
+        <Fragment slot="preview">
+          <nav class="resources" aria-label="Project resources">
+            {record.demoHref && <a href={record.demoHref}>Open demo →</a>}
+            {record.links.map(link => <a href={link.href}>{link === record.repository ? "Code" : link.label}</a>)}
+            {demoVideo && <a href={`https://www.youtube.com/watch?v=${demoVideo}`} data-video-trigger>Watch video</a>}
+          </nav>
+          {cover && (
+            <figure>
+              <a class="project-image" href={cover.src} data-gallery-trigger aria-label={`Enlarge image for ${record.title}`}>
+                <img src={cover.src} alt={cover.alt} data-preview-image decoding="async" />
+              </a>
+              {images.length > 1 && (
+                <figcaption>
+                  {images.map((image, index) => (
+                    <a href={image.src} data-gallery-pick aria-current={index === 0 ? "true" : "false"}
+                      aria-label={`View image ${index + 1} of ${images.length}`}>
+                      <img src={image.src} alt="" width="72" height="46" decoding="async" />
+                    </a>
+                  ))}
+                </figcaption>
+              )}
+            </figure>
+          )}
+        </Fragment>
+      </ProjectExperienceMedia>
+    )}
+
+    {record.entry.body?.trim() && <div class="prose notes-prose"><Content /></div>}
+    {record.tags.length > 0 && <p class="byline">{record.tags.join(" · ")}</p>}
+    {relatedWriting.length > 0 && (
+      <section class="block-section">
+        <h2 class="heading">Related writing</h2>
+        <ul class="link-list">
+          {relatedWriting.map(post => <li><a href={`/blog/${post.id}/`}>{post.data.title}</a></li>)}
+        </ul>
+      </section>
+    )}
+    <Adjacent
+      section="projects"
+      previous={previous && { title: previous.title, href: previous.projectHref }}
+      next={next && { title: next.title, href: next.projectHref }}
+    />
+  </article>
+</Portfolio>
+
+<style>
+  .detail-header { margin-bottom: 1rem; }
+  .resources:empty { display: none; }
+  figure { margin-top: 1.6rem; }
+  .project-image { display: block; cursor: zoom-in; background: var(--inset); border-radius: 4px; }
+  .project-image img { max-height: 24rem; margin: auto; border-radius: 4px; object-fit: contain; }
+  figure:has(figcaption) .project-image img { width: 100%; aspect-ratio: 16 / 9; }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; margin-top: .9rem; }
+  figcaption a { opacity: .7; border-radius: 2px; }
+  figcaption a:is(:hover, :focus-visible, [aria-current="true"]) { opacity: 1; }
+  figcaption a[aria-current="true"] { outline: 1px solid var(--link); outline-offset: 2px; }
+  figcaption img { width: clamp(2.25rem, 10vw, 4.5rem); aspect-ratio: 1.56; object-fit: cover; border-radius: 2px; }
+  .byline { margin-top: 1.8rem; }
+</style>

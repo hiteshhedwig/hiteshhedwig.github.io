@@ -1,5 +1,8 @@
 ---
-// Cycles light -> dark -> system. "System" clears the stored preference and
+interface Props { binary?: boolean }
+const { binary = false } = Astro.props;
+
+// By default cycles light -> dark -> system. "System" clears the stored preference and
 // lets the prefers-color-scheme CSS in global.css take over.
 //
 // Uses a class, not an id: Nav renders this twice (desktop + mobile
@@ -9,6 +12,7 @@
 
 <button
   type="button"
+  data-binary={binary ? "" : undefined}
   class="theme-toggle w-8 h-8 grid place-items-center rounded-md border border-border text-ink-light hover:text-ink hover:border-border-dark transition-colors"
   aria-label="Toggle color theme"
 >
@@ -32,12 +36,21 @@
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".theme-toggle"));
 
   function current(): Mode {
-    const stored = localStorage.getItem(KEY);
+    const stored = document.documentElement.dataset.theme;
     return stored === "light" || stored === "dark" ? stored : "system";
   }
 
   function paint(mode: Mode) {
     for (const btn of buttons) {
+      if (btn.hasAttribute("data-binary")) {
+        const target = mode === "dark" ? "light" : "dark";
+        btn.querySelectorAll<SVGElement>("[data-icon]").forEach(icon => {
+          icon.classList.toggle("hidden", icon.dataset.icon !== target);
+        });
+        btn.title = `Switch to ${target} mode`;
+        btn.setAttribute("aria-label", btn.title);
+        continue;
+      }
       const icons = {
         light: btn.querySelector('[data-icon="light"]')!,
         dark: btn.querySelector('[data-icon="dark"]')!,
@@ -55,10 +68,10 @@
 
   function apply(mode: Mode) {
     if (mode === "system") {
-      localStorage.removeItem(KEY);
+      try { localStorage.removeItem(KEY); } catch {}
       document.documentElement.removeAttribute("data-theme");
     } else {
-      localStorage.setItem(KEY, mode);
+      try { localStorage.setItem(KEY, mode); } catch {}
       document.documentElement.setAttribute("data-theme", mode);
     }
     paint(mode);
@@ -68,7 +81,9 @@
 
   for (const btn of buttons) {
     btn.addEventListener("click", () => {
-      const next = order[(order.indexOf(current()) + 1) % order.length];
+      const next = btn.hasAttribute("data-binary")
+        ? (current() === "dark" ? "light" : "dark")
+        : order[(order.indexOf(current()) + 1) % order.length];
       apply(next);
     });
   }

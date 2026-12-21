@@ -1,12 +1,19 @@
 ---
-import Base from "../../layouts/Base.astro";
-import DemoLab from "../../components/demos/DemoLab.astro";
+import { getCollection } from "astro:content";
+import Portfolio from "../../layouts/Portfolio.astro";
+import ProjectRow from "../../components/portfolio/ProjectRow.astro";
+import { getWorkstationProjectRecords } from "../../lib/workstation-projects";
+
+const demos = getWorkstationProjectRecords(await getCollection("projects")).filter(project => project.demoPath);
 ---
 
-<Base
-  title="Demos — Hitesh"
-  description="Interactive systems for inspecting perception, geometry, visualization, and risk projects in the browser."
+<Portfolio
+  title="Demos | Hitesh Kumar"
+  description="Interactive visualizations from my robotics and computer vision projects."
   canonical="/demos/"
+  visitors
 >
-  <DemoLab />
-</Base>
+  <h1>Demos</h1>
+  <p class="intro">Explore the camera images, LiDAR scans, and predictions behind my <a href="/projects/">projects</a>.</p>
+  {demos.map(project => <ProjectRow project={project} mode="demo" />)}
+</Portfolio>
